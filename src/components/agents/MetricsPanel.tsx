@@ -8,14 +8,14 @@ import { Table, Td, Th, Thead, Tr } from "@/components/ui/Table";
 import { Kpi, MetricChart, Tabs } from "@/components/mlops/ui";
 import { AgentChip, KIND_COLOR, KIND_LABEL } from "@/components/agents/bits";
 import { download, metricsCsv } from "@/lib/agents/export";
-import { agentSeries, fleetSeries, slowestSpans, sumBy, timeByKind, type MetricWindow } from "@/lib/agents/observe";
+import { agentSeries, fleetSeries, seriesFromTraces, slowestSpans, sumBy, timeByKind, type MetricWindow } from "@/lib/agents/observe";
 import type { Agent, StepKind, Trace } from "@/lib/agents/types";
 import { compact, dur, int, pct, usd } from "@/lib/agents/format";
 
 /** Rate, errors, latency percentiles, cost and tool use for one agent or all of them, plus where the time goes inside a run. */
-export function MetricsPanel({ agents, agent, traces, colors }: { agents: Agent[]; agent: Agent | null; traces: Trace[]; colors: Record<string, string> }) {
+export function MetricsPanel({ agents, agent, traces, colors, live }: { agents: Agent[]; agent: Agent | null; traces: Trace[]; colors: Record<string, string>; live?: boolean }) {
   const [win, setWin] = useState<MetricWindow>("7d");
-  const rows = useMemo(() => (agent ? agentSeries(agent, win) : fleetSeries(agents, win)), [agent, agents, win]);
+  const rows = useMemo(() => (live ? seriesFromTraces(traces, agent?.id ?? null, win) : agent ? agentSeries(agent, win) : fleetSeries(agents, win)), [live, traces, agent, agents, win]);
   const runs = sumBy(rows, (r) => r.runs); const failed = sumBy(rows, (r) => r.failed);
   const lat = (k: "p50" | "p95" | "p99") => { const w = rows.filter((r) => r.runs); return w.length ? Math.round(sumBy(w, (r) => r[k] * r.runs) / Math.max(1, sumBy(w, (r) => r.runs))) : 0; };
   const scope = useMemo(() => traces.filter((t) => t.kind === "run" && (!agent || t.agentIds.includes(agent.id))), [traces, agent]);

@@ -17,7 +17,8 @@ import { planSwitch, rollbackNote, switchNote, type Plan, type Strategy } from "
 import { assess, memberCounts, membersOf, presetConfig, sampleNetworkConfigs, sampleNetworks, validateNetwork, type AgentNetwork, type NetworkConfig } from "./network";
 import { blockers as meshBlockers, sampleMeshes, validateMesh, type Mesh, type MeshStatus } from "./mesh";
 import type { Exposure, Link, Live, Policy } from "./topology";
-import type { Agent, AgentState, ControlLevel, Trace, Workflow, WorkflowPattern } from "./types";
+import type { Agent, AgentState, ControlLevel, StepInput, Trace, Workflow, WorkflowField, WorkflowPattern } from "./types";
+import { validateFlow } from "./conductor";
 import type { ForgeSpec } from "./codegen";
 import { validateSpec } from "./codegen";
 
@@ -179,15 +180,27 @@ export const agents = {
 };
 
 export const workflows = {
-  save(input: { name: string; description: string; pattern: WorkflowPattern; agents: string[]; timeoutSec: number; budgetUsd: number; owner: string }): Result<Workflow> {
+  save(input: { name: string; description: string; pattern: WorkflowPattern; agents: string[]; timeoutSec: number; budgetUsd: number; owner: string; request?: WorkflowField[]; flow?: StepInput[] }): Result<Workflow> {
     if (!input.name.trim()) return { ok: false, error: "Give the workflow a name." };
     if (input.agents.length < 2) return { ok: false, error: "A workflow needs at least two agents." };
     if (new Set(input.agents).size !== input.agents.length) return { ok: false, error: "An agent is listed twice." };
     if (!(input.budgetUsd > 0) || !(input.timeoutSec > 0)) return { ok: false, error: "Set a timeout and a budget above zero." };
+    const bad = validateFlow(input, get().agents).find((i) => i.level === "error"); if (bad) return { ok: false, error: bad.message };
     const w: Workflow = { ...input, id: nid("wf"), createdAt: new Date().toISOString(), runs: [] };
     set({ workflows: [w, ...get().workflows] });
     return { ok: true, value: w };
   },
+  /** Replaces the definition and keeps the runs. */
+  update(id: string, input: { name: string; description: string; pattern: WorkflowPattern; agents: string[]; timeoutSec: number; budgetUsd: number; owner: string; request?: WorkflowField[]; flow?: StepInput[] }): Result<Workflow> {
+    const cur = get().workflows.find((x) => x.id === id); if (!cur) return { ok: false, error: "That workflow does not exist." };
+    if (!input.name.trim()) return { ok: false, error: "Give the workflow a name." };
+    if (input.agents.length < 2) return { ok: false, error: "A workflow needs at least two agents." };
+    if (new Set(input.agents).size !== input.agents.length) return { ok: false, error: "An agent is listed twice." };
+    if (!(input.budgetUsd > 0) || !(input.timeoutSec > 0)) return { ok: false, error: "Set a timeout and a budget above zero." };
+    const bad = validateFlow(input, get().agents).find((i) => i.level === "error"); if (bad) return { ok: false, error: bad.message };
+    const next = { ...cur, ...input }; set({ workflows: get().workflows.map((x) => (x.id === id ? next : x)) }); return { ok: true, value: next };
+  },
+  remove(id: string): Result { set({ workflows: get().workflows.filter((x) => x.id !== id) }); return { ok: true, value: undefined }; },
   /** In the sample workspace a run is simulated from each agent's typical cost and latency. It calls nothing. */
   run(id: string): Result {
     const w = get().workflows.find((x) => x.id === id);

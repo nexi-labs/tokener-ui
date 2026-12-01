@@ -14,7 +14,8 @@ import { Kpi, Notice, Tabs } from "@/components/mlops/ui";
 import { AgentChip, FrameworkMark, RiskBadge, useAgentColors } from "@/components/agents/bits";
 import { ConnectorMark, resolveKey } from "@/components/agents/ConnectorMark";
 import { DocumentViewer } from "@/components/agents/DocumentViewer";
-import { agentsStoreApprovals, useAgents } from "@/lib/agents/store";
+import { useApprovalData, useApprovalOps } from "@/components/agents/networkData";
+import { useAgentsCan, useAgentsSnapshot } from "@/lib/agents/live/store";
 import { useHub } from "@/lib/agents/hub";
 import { isOpen, minutesLeft, reviewOf, STATUS_LABEL, type Approval, type ApprovalStatus } from "@/lib/agents/approvals";
 import { PACK_BY_REF, type Check as ClaimCheck } from "@/lib/agents/claims";
@@ -33,13 +34,13 @@ function left(a: Approval) {
 const STATUS_TONE: Record<ApprovalStatus, "healthy" | "degraded" | "down" | "info" | "neutral"> = { pending: "degraded", "awaiting-second": "info", approved: "healthy", declined: "down", changes: "neutral" };
 
 export default function ApprovalsPage() {
-  const s = useAgents(); const colors = useAgentColors();
+  const s = useApprovalData(); const live = s.live; const me = useAgentsSnapshot().me; const colors = useAgentColors();
   const params = useSearchParams();
   const [filter, setFilter] = useState<"open" | "decided" | "all">("open");
   const [agent, setAgent] = useState("all"); const [q, setQ] = useState("");
   const [sel, setSel] = useState<string | null>(params.get("id"));
   const PEOPLE = [DEMO_USER.name, "Priya Nair"];
-  const [actor, setActor] = useState<string>(PEOPLE[0]);
+  const [person, setActor] = useState<string>(PEOPLE[0]); const actor = live ? me?.userId ?? "you" : person;
   const byAgent = useMemo(() => new Map(s.agents.map((a) => [a.id, a])), [s.agents]);
 
   const open = s.approvals.filter(isOpen); const late = open.filter((a) => minutesLeft(a) < 0).length; const second = s.approvals.filter((a) => a.status === "awaiting-second").length;
@@ -56,17 +57,19 @@ export default function ApprovalsPage() {
           <h1 className="text-xl font-semibold tracking-tight">Approvals</h1>
           <p className="text-sm text-text-secondary mt-1 max-w-2xl">Where an agent stops and asks a person. Each request keeps the run saved, shows what the agent relied on, and records who decided and why.</p>
         </div>
-        <label className="flex items-center gap-2 text-xs text-text-secondary">
+        {!live && <label className="flex items-center gap-2 text-xs text-text-secondary">
           Acting as
-          <Select aria-label="Act as" value={actor} onChange={(e) => setActor(e.target.value)} className="!w-48">{PEOPLE.map((p) => <option key={p}>{p}</option>)}</Select>
-        </label>
+          <Select aria-label="Act as" value={person} onChange={(e) => setActor(e.target.value)} className="!w-48">{PEOPLE.map((p) => <option key={p}>{p}</option>)}</Select>
+        </label>}
       </div>
-      <Notice title="Sample workspace">Requests, claim packs and people are invented. Switch the person above to give a second approval, which has to come from someone other than the first approver.</Notice>
+      {live
+        ? <Notice title="Your requests">Decisions are recorded under your name, and a second approval must come from someone else. Requests arrive from the API. The agent does not resume from a saved run yet: the runtime is a simulation, so a decision is recorded and audited but nothing waits on it.</Notice>
+        : <Notice title="Sample workspace">Requests, claim packs and people are invented. Switch the person above to give a second approval, which has to come from someone other than the first approver.</Notice>}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label="Waiting for a decision" value={open.length} sub="across all agents" />
         <Kpi label="Past their time" value={late} tone={late ? "bad" : undefined} sub={late ? "They escalate to the next group" : "All within their time"} />
-        <Kpi label="Waiting for a second approval" value={second} sub="Payouts above 5,000" />
+        <Kpi label="Waiting for a second approval" value={second} sub={live ? "Above the second-approval limit" : "Payouts above 5,000"} />
         <Kpi label="Decided" value={s.approvals.length - open.length} sub="with the reason on record" />
       </div>
 
@@ -104,24 +107,24 @@ export default function ApprovalsPage() {
         </div>
 
         <div className="min-w-0">
-          {current ? <Detail key={current.id} a={current} actor={actor} /> : <EmptyState icon={ClipboardCheck} title="Choose a request" description="Pick one from the list to read what the agent found and decide." />}
+          {current ? <Detail key={current.id} a={current} actor={actor} live={live} /> : <EmptyState icon={ClipboardCheck} title="Choose a request" description="Pick one from the list to read what the agent found and decide." />}
         </div>
       </div>
     </div>
   );
 }
 
-function Detail({ a, actor }: { a: Approval; actor: string }) {
-  const s = useAgents(); const hub = useHub(); const colors = useAgentColors();
+function Detail({ a, actor, live }: { a: Approval; actor: string; live: boolean }) {
+  const s = useApprovalData(); const ops = useApprovalOps(live); const can = useAgentsCan(); const mayDecide = !live || can("approval_decide"); const [busy, setBusy] = useState(false); const hub = useHub(); const colors = useAgentColors();
   const agent = s.agents.find((x) => x.id === a.agentId);
   const review = reviewOf(a); const pack = a.packRef ? PACK_BY_REF[a.packRef] : null;
-  const [tab, setTab] = useState<"findings" | "fields" | "activity">(pack ? "findings" : "activity");
+  const found = a.findings ?? []; const [tab, setTab] = useState<"findings" | "fields" | "activity">(pack || found.length ? "findings" : "activity");
   const [field, setField] = useState<string | null>(null);
   const [reason, setReason] = useState(""); const [err, setErr] = useState<string | null>(null);
-  const t = left(a); const flagged = review ? [...new Set(review.checks.filter((c) => c.result === "fail").flatMap((c) => c.fields))] : [];
+  const t = left(a); const flagged = review ? [...new Set(review.checks.filter((c) => c.result === "fail").flatMap((c) => c.fields))] : found.some((f) => f.result === "fail") ? ["finding"] : [];
   const first = a.decisions.find((d) => d.round === "first");
-  const decide = (outcome: "approved" | "declined" | "changes") => {
-    const r = agentsStoreApprovals.decide(a.id, actor, outcome, reason);
+  const decide = async (outcome: "approved" | "declined" | "changes") => {
+    setBusy(true); const r = await ops.decide(a.id, actor, outcome, reason); setBusy(false);
     if (!r.ok) { setErr(r.error); return; }
     setErr(null); setReason("");
     toast(r.value.status === "awaiting-second" ? "Approved. A second approver has been asked" : r.value.status === "approved" ? "Approved. The agent has resumed" : r.value.status === "declined" ? "Declined. The agent has stopped" : "Sent back to the agent for changes", "success");
@@ -157,7 +160,7 @@ function Detail({ a, actor }: { a: Approval; actor: string }) {
         {pack && <DocumentViewer title={pack.ref} pages={pack.pages} pdf={pack.pdf} fields={pack.fields} active={field} onActive={(k) => { setField(k); if (k) setTab("fields"); }} flagged={flagged} />}
 
         <div className="space-y-5 min-w-0">
-          <Tabs<"findings" | "fields" | "activity"> label="Detail" value={tab} onChange={setTab} tabs={[...(pack ? [{ id: "findings" as const, label: "What the agent found" }, { id: "fields" as const, label: "Extracted values", count: pack.fields.length }] : []), { id: "activity" as const, label: "Activity", count: a.activity.length }]} />
+          <Tabs<"findings" | "fields" | "activity"> label="Detail" value={tab} onChange={setTab} tabs={[...(pack || found.length ? [{ id: "findings" as const, label: "What the agent found" }] : []), ...(pack ? [{ id: "fields" as const, label: "Extracted values", count: pack.fields.length }] : []), { id: "activity" as const, label: "Activity", count: a.activity.length }]} />
 
           {tab === "findings" && review && (
             <div className="space-y-4">
@@ -176,6 +179,17 @@ function Detail({ a, actor }: { a: Approval; actor: string }) {
               <ul className="space-y-2.5">{review.checks.map((c) => <CheckRow key={c.id} c={c} onField={(k) => setField(k)} />)}</ul>
               <p className="text-[11px] text-text-tertiary">Rules come from the Claims guidelines RAG index. <Link href="/mlops/rag/claims-guidelines" className="underline underline-offset-2">Open it</Link></p>
             </div>
+          )}
+
+          {tab === "findings" && !review && found.length > 0 && (
+            <ul className="space-y-2.5">{found.map((f, i) => {
+              const Icon = f.result === "pass" ? CheckCircle2 : f.result === "warn" ? AlertTriangle : XCircle;
+              return (
+                <li key={i} className={clsx("rounded-lg border p-3.5", f.result === "fail" ? "border-status-down/40 bg-status-down/5" : "border-border bg-surface")}>
+                  <div className="flex items-start gap-2.5"><Icon size={16} className={clsx("mt-0.5 shrink-0", f.result === "pass" ? "text-status-healthy" : f.result === "warn" ? "text-status-degraded" : "text-status-down")} /><div className="min-w-0"><div className="text-sm font-medium">{f.label}</div>{f.note && <p className="text-[13px] text-text-secondary mt-0.5">{f.note}</p>}</div></div>
+                </li>
+              );
+            })}</ul>
           )}
 
           {tab === "fields" && pack && (
@@ -220,14 +234,16 @@ function Detail({ a, actor }: { a: Approval; actor: string }) {
             <div className="flex items-center justify-between gap-3 mb-2"><h3 className="text-sm font-semibold">Your decision</h3><span className="text-xs text-text-tertiary">as {actor}</span></div>
             {a.status === "awaiting-second" && first && <Notice tone="info" title={`${first.by} approved first`}>A second approver, someone other than {first.by}, must approve before the payout is released. {first.reason && `Their reason: ${first.reason}`}</Notice>}
             {a.status === "pending" && review?.needsSecond && <p className="text-xs text-text-secondary mb-2">This payout is above {money(review.secondApprovalAbove)}. After you approve, a second person must approve too.</p>}
+            {a.status === "pending" && !review && a.needsSecond && <p className="text-xs text-text-secondary mb-2">This request is above the second-approval limit. After you approve, a second person must approve too.</p>}
+            {!mayDecide && <Notice tone="info" title="You can read this but not decide it">Deciding a request needs the approver role.</Notice>}
             <label className="block text-xs text-text-secondary mb-1.5" htmlFor={`why-${a.id}`}>Reason{a.requireReason ? " (needed)" : ""}</label>
             <textarea id={`why-${a.id}`} value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder={flagged.length ? "To approve despite the findings, say why it is acceptable" : "Why you are deciding this way. It is kept with the decision."} className="w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/40" />
             {err && <p className="text-xs text-status-down mt-2" role="alert">{err}</p>}
             <div className="flex flex-wrap items-center gap-2 mt-3">
-              <Button variant="primary" onClick={() => decide("approved")}><Check size={15} /> {a.status === "awaiting-second" ? "Give second approval" : "Approve"}</Button>
-              <Button onClick={() => decide("changes")}><Undo2 size={15} /> Send back</Button>
-              <Button onClick={() => decide("declined")}><X size={15} /> Decline</Button>
-              <span className="text-xs text-text-tertiary ml-auto">The agent resumes from its saved run.</span>
+              <Button variant="primary" disabled={busy || !mayDecide} onClick={() => decide("approved")}><Check size={15} /> {a.status === "awaiting-second" ? "Give second approval" : "Approve"}</Button>
+              <Button disabled={busy || !mayDecide} onClick={() => decide("changes")}><Undo2 size={15} /> Send back</Button>
+              <Button disabled={busy || !mayDecide} onClick={() => decide("declined")}><X size={15} /> Decline</Button>
+              <span className="text-xs text-text-tertiary ml-auto">{live ? "The decision is recorded and audited." : "The agent resumes from its saved run."}</span>
             </div>
           </>
         ) : (
@@ -237,7 +253,7 @@ function Detail({ a, actor }: { a: Approval; actor: string }) {
           </div>
         )}
       </div>
-      <div className="text-xs text-text-tertiary flex items-center gap-1.5"><FrameworkMark id={agent?.framework ?? ""} size={12} /> Run on {agent?.title}. <Link href={`/agents/traces?agent=${a.agentId}`} className="underline underline-offset-2">See its runs</Link></div>
+      <div className="text-xs text-text-tertiary flex items-center gap-1.5"><FrameworkMark id={agent?.framework ?? ""} size={12} /> Run on {agent?.title}. {live ? null : <Link href={`/agents/traces?agent=${a.agentId}`} className="underline underline-offset-2">See its runs</Link>}</div>
     </div>
   );
 }

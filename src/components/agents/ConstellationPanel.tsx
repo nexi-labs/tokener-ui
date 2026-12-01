@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/Button";
 import { KeyValue, MetricChart, Tabs } from "@/components/mlops/ui";
 import { ControlBadge, FrameworkMark, RiskBadge, ShareBar, StateBadge } from "@/components/agents/bits";
 import { ADAPTER_BY_ID } from "@/lib/agents/adapters";
-import { agents as actions, budgetShare, liveOf, sum, totals, useAgents } from "@/lib/agents/store";
+import { agents as actions, budgetShare, liveOf, sum, totals } from "@/lib/agents/store";
+import { useConstellationData } from "./networkData";
 import { ROLE_LABEL, usage } from "@/lib/agents/connectors";
 import { useHub } from "@/lib/agents/hub";
 import { ConnectorMark } from "@/components/agents/ConnectorMark";
@@ -46,7 +47,7 @@ const Stat = ({ label, value, tone }: { label: string; value: React.ReactNode; t
 );
 
 function Body({ sel, tab, setTab, onClose, onSelect, replicas }: { sel: Selection; tab: Tab; setTab: (t: Tab) => void; onClose: () => void; onSelect: (s: Selection) => void; replicas?: Record<string, number> }) {
-  const store = useAgents(); const { agents, links, exposures, policies } = store; const live = useMemo(() => liveOf(store), [store]);
+  const store = useConstellationData(); const isLive = store.isLive; const { agents, links, exposures, policies } = store; const live = useMemo(() => liveOf(store), [store]);
   const hub = useHub(); const use = useMemo(() => usage(agents, hub), [agents, hub]);
   const byId = useMemo(() => new Map(agents.map((a) => [a.id, a])), [agents]);
 
@@ -99,7 +100,7 @@ function Body({ sel, tab, setTab, onClose, onSelect, replicas }: { sel: Selectio
 
   const a = byId.get(sel.id); if (!a) return null;
   const networks = store.networks; const posture = assess(a, a.network, networks, memberCounts(Object.fromEntries(agents.map((x) => [x.id, x.network]))));
-  const t = totals(a); const t7 = totals(a, 7); const h = healthOf(a); const measured = a.control !== "inventory";
+  const t = totals(a); const t7 = totals(a, 7); const h = healthOf(a); const measured = a.control !== "inventory" && !isLive;
   const mine = links.filter((l) => l.from === a.id || l.to === a.id); const exp = exposures.find((e) => e.agentId === a.id);
   const pol = policiesFor(a, policies); const l = live[a.id]; const share = budgetShare(a);
   const days = a.daily.map((d, i) => ({ t: new Date(Date.now() - (29 - i) * 86_400_000).toLocaleDateString("en-GB", { day: "2-digit", month: "short" }), runs: d.executions, failed: d.failures, cost: d.costUsd }));
@@ -120,7 +121,7 @@ function Body({ sel, tab, setTab, onClose, onSelect, replicas }: { sel: Selectio
         </div>
         {a.budget.monthlyUsd > 0 && <div><div className="flex justify-between text-[13px] mb-1.5"><span className="font-medium">Monthly budget</span><span className="tabular-nums text-text-secondary">{usd(a.budget.spentUsd, 0)} of {usd(a.budget.monthlyUsd, 0)}</span></div><ShareBar value={share} tone={share >= 1 ? "bad" : share >= 0.9 ? "warn" : undefined} label={`${Math.round(share * 100)}% used`} /></div>}
         {l && l.pendingApprovals > 0 && <p className="text-[13px] rounded-md bg-[#FEF3C7] text-[#7A4B00] px-3 py-2">{l.pendingApprovals} {l.pendingApprovals === 1 ? "action is" : "actions are"} waiting for a person to approve.</p>}
-        {a.execution && <RunsAs a={a} now={replicas?.[a.id]} />}
+        {a.execution && !isLive && <RunsAs a={a} now={replicas?.[a.id]} />}
         {use.edges.some((e) => e.agentId === a.id) && <div><div className="text-[13px] font-medium mb-2">Uses</div>
           <div className="space-y-1.5">{use.edges.filter((e) => e.agentId === a.id).map((e) => { const n = use.nodes.find((x) => x.key === e.nodeKey)!; return (
             <button key={e.key} onClick={() => onSelect({ kind: "resource", id: n.key })} className="w-full flex items-center gap-3 rounded-md border border-border px-3 py-2 text-left hover:bg-surface-subtle"><ConnectorMark iconKey={n.iconKey} integrationId={n.integrationId} />
@@ -165,8 +166,8 @@ function Body({ sel, tab, setTab, onClose, onSelect, replicas }: { sel: Selectio
     </div>
     <div className="px-5 py-3 border-t border-border bg-surface-subtle flex items-center justify-between gap-2">
       <Link href={`/agents/registry/${a.id}`} className="text-[13px] font-medium inline-flex items-center gap-1.5 hover:underline">Open agent <ArrowRight size={13} /></Link>
-      {a.state === "active" && <Button onClick={() => { actions.setState(a.id, "suspended"); toast(`${a.title} is suspended`, "info"); }}><Pause size={14} /> Suspend</Button>}
-      {a.state === "suspended" && <Button onClick={() => { actions.setState(a.id, "active"); toast(`${a.title} is active again`, "success"); }}><Play size={14} /> Resume</Button>}
+      {!isLive && a.state === "active" && <Button onClick={() => { actions.setState(a.id, "suspended"); toast(`${a.title} is suspended`, "info"); }}><Pause size={14} /> Suspend</Button>}
+      {!isLive && a.state === "suspended" && <Button onClick={() => { actions.setState(a.id, "active"); toast(`${a.title} is active again`, "success"); }}><Play size={14} /> Resume</Button>}
     </div>
   </>;
 }

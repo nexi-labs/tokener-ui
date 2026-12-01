@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { Check } from "lucide-react";
 import { Select } from "@/components/ui/Form";
-import { SENSITIVE, useAgents } from "@/lib/agents/store";
+import { SENSITIVE } from "@/lib/agents/store";
+import { useNetworkData } from "@/components/agents/networkData";
 import { assess, memberCounts, presetConfig, validateNetwork, type NetworkConfig, type PresetId } from "@/lib/agents/network";
 import type { ControlLevel, ToolGrant } from "@/lib/agents/types";
 import { PostureBadge, REACH_ICON, SeverityChip } from "./NetworkBits";
@@ -23,7 +24,7 @@ const CHOICES: { id: PresetId | "none"; label: string; blurb: string; icon?: "pr
  * The choice is judged as the person makes it, so they see the grade it earns and what is still open before they commit.
  */
 export function NetworkSetup({ subject, value, onChange }: { subject: Subject; value: NetworkConfig | undefined; onChange: (v: NetworkConfig | undefined) => void }) {
-  const { networks, agents } = useAgents();
+  const { networks, agents } = useNetworkData();
   const agent = useMemo(() => ({
     name: subject.name || "new-agent", control: subject.control, models: subject.models,
     tools: subject.tools.flatMap((t) => t.allow.map((tool): ToolGrant => ({ server: t.server, tool, sensitive: SENSITIVE.test(tool), approval: false }))),

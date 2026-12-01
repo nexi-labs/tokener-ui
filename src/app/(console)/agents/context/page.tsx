@@ -13,7 +13,8 @@ import { useOrgDirectory } from "@/lib/org/useOrgDirectory";
 import { Confirm, Kpi, Modal, Notice, Tabs } from "@/components/mlops/ui";
 import { FrameworkMark } from "@/components/agents/bits";
 import { useHub } from "@/lib/agents/hub";
-import { contexts, useAgents } from "@/lib/agents/store";
+import { useSpaceData, useSpaceOps } from "@/components/agents/networkData";
+import { useAgentsCan } from "@/lib/agents/live/store";
 import { SCOPES, TIERS, defaultSpace, planWrite, sampleItems, validateSpace, type Access, type PayloadKind, type Scope, type Space, type Tier } from "@/lib/agents/context";
 import { ago, int } from "@/lib/agents/format";
 import { toast } from "@/lib/mlops/toast";
@@ -25,7 +26,7 @@ const kb = (b: number) => (b >= 1_048_576 ? `${(b / 1_048_576).toFixed(1)} MB` :
 const num = (v: string, d = 0) => (Number.isFinite(Number(v)) && v !== "" ? Number(v) : d);
 
 export default function ContextPage() {
-  const store = useAgents(); const { agents, spaces } = store; const hub = useHub();
+  const store = useSpaceData(); const { agents, spaces, live } = store; const hub = useHub(); const ops = useSpaceOps(live); const can = useAgentsCan(); const mayEdit = !live || can("context");
   const [id, setId] = useState(spaces[0]?.id ?? ""); const [tab, setTab] = useState<Tab>("items");
   const [create, setCreate] = useState(false); const [del, setDel] = useState(false);
   const space = spaces.find((s) => s.id === id) ?? spaces[0];
@@ -37,12 +38,12 @@ export default function ContextPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><h1 className="text-xl font-semibold tracking-tight">Context</h1><p className="text-sm text-text-secondary mt-1 max-w-2xl">Shared memory for agents that work on the same case. A space keeps its state in a fast cache, records it in a durable store, and keeps large files in object storage so agents pass a reference and not the file.</p></div>
-        <Button variant="primary" onClick={() => setCreate(true)}><Plus size={14} /> New space</Button>
+        <Button variant="primary" disabled={!mayEdit} onClick={() => setCreate(true)}><Plus size={14} /> New space</Button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label="Spaces" value={spaces.length} /><Kpi label="Agents sharing context" value={sharing} />
-        <Kpi label="Hot cache budget" value={`${int(spaces.filter((s) => s.hot.enabled).reduce((n, s) => n + s.hot.maxMb, 0))} MB`} sub="Across spaces, evicted or expired" /><Kpi label="Claim-checked payloads" value={allItems.filter((i) => i.placement.claimCheck).length} sub="Files passed by reference" />
+        <Kpi label="Hot cache budget" value={`${int(spaces.filter((s) => s.hot.enabled).reduce((n, s) => n + s.hot.maxMb, 0))} MB`} sub="Across spaces, evicted or expired" /><Kpi label="Claim-checked payloads" value={live ? "n/a" : allItems.filter((i) => i.placement.claimCheck).length} sub={live ? "Items are not held by the service" : "Files passed by reference"} />
       </div>
 
       <Card><CardHeader title="How context moves" subtitle="Every read and write passes the context gateway, where access, masking, versions and limits apply." />
@@ -72,26 +73,26 @@ export default function ContextPage() {
           {spaces.length === 0 && <p className="text-sm text-text-tertiary rounded-lg border border-dashed border-border p-5">No spaces yet. Create one so agents on the same case can share what they know.</p>}
         </div>
 
-        {space && <SpacePanel key={space.id} space={space} tab={tab} setTab={setTab} onDelete={() => setDel(true)} byId={byId} />}
+        {space && <SpacePanel key={space.id} space={space} tab={tab} setTab={setTab} onDelete={() => setDel(true)} byId={byId} live={live} mayEdit={mayEdit} />}
       </div>
 
       <NewSpace open={create} onClose={() => setCreate(false)} onCreated={(s) => { setId(s); setTab("members"); }} />
       <Confirm open={del} onClose={() => setDel(false)} title={`Delete ${space?.name}?`} confirmLabel="Delete space" danger phrase={space?.id} body={<p>The space and its hot items stop being readable now. Items in the warm and blob tiers are removed by the retention job within a day.</p>}
-        onConfirm={() => { const r = contexts.remove(space!.id); setDel(false); if (r.ok) { toast("Space deleted", "info"); setId(""); } else toast(r.error, "error"); }} />
+        onConfirm={async () => { const r = await ops.remove(space!.id); setDel(false); if (r.ok) { toast("Space deleted", "info"); setId(""); } else toast(r.error, "error"); }} />
     </div>
   );
 }
 
-function SpacePanel({ space, tab, setTab, onDelete, byId }: { space: Space; tab: Tab; setTab: (t: Tab) => void; onDelete: () => void; byId: Map<string, ReturnType<typeof useAgents>["agents"][number]> }) {
+function SpacePanel({ space, tab, setTab, onDelete, byId, live, mayEdit }: { space: Space; tab: Tab; setTab: (t: Tab) => void; onDelete: () => void; byId: Map<string, ReturnType<typeof useSpaceData>["agents"][number]>; live: boolean; mayEdit: boolean }) {
   const { dir } = useOrgDirectory();
-  const { agents } = useAgents(); const hub = useHub();
+  const { agents } = useSpaceData(); const hub = useHub(); const ops = useSpaceOps(live); const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<Space>(space);
   const dirty = JSON.stringify(draft) !== JSON.stringify(space);
-  const issues = useMemo(() => validateSpace(draft, agents, hub), [draft, agents, hub]);
+  const issues = useMemo(() => validateSpace(draft, agents, hub, live ? "named" : "full"), [draft, agents, hub, live]);
   const errors = issues.filter((i) => i.level === "error");
   const items = useMemo(() => sampleItems(draft), [draft]);
   const set = (p: Partial<Space>) => setDraft((d) => ({ ...d, ...p }));
-  const save = () => { const r = contexts.save(draft, hub); if (!r.ok) toast(r.error, "error"); else toast("Space saved", "success"); };
+  const save = async () => { setBusy(true); const r = await ops.save(draft, hub, false); setBusy(false); if (!r.ok) toast(r.error, "error"); else toast("Space saved", "success"); };
   const conns = (ids: string[]) => hub.connections.filter((c) => ids.includes(c.integrationId));
   const free = agents.filter((a) => a.state !== "retired" && !draft.members.some((m) => m.agentId === a.id));
   const [pick, setPick] = useState("");
@@ -100,10 +101,11 @@ function SpacePanel({ space, tab, setTab, onDelete, byId }: { space: Space; tab:
   return (
     <div className="space-y-4 min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 className="text-lg font-semibold truncate">{draft.name}</h2><p className="text-xs text-text-tertiary font-mono mt-0.5">ctx://{draft.id}</p></div>
-        <Button variant="ghost" onClick={onDelete}><Trash2 size={14} /> Delete</Button></div>
+        <Button variant="ghost" disabled={!mayEdit} onClick={onDelete}><Trash2 size={14} /> Delete</Button></div>
       <Tabs<Tab> label="Space sections" value={tab} onChange={setTab} tabs={tabs} />
 
-      {tab === "items" && <Card>{items.length === 0 ? <CardBody><p className="text-sm text-text-tertiary">Nothing stored yet.</p></CardBody> : <Table><Thead><tr><Th>Key</Th><Th>Kind</Th><Th className="text-right">Size</Th><Th>Stored in</Th><Th>Written by</Th><Th>Version</Th><Th>When</Th></tr></Thead>
+      {tab === "items" && live && <Notice title="Items are not held here">Agents write items into the stores this space names. The Agent OS service holds the space's configuration (members, tiers, retention) and not what is written into it, so there is nothing to list yet. Use Plan a write to see where a payload would go.</Notice>}
+      {tab === "items" && !live && <Card>{items.length === 0 ? <CardBody><p className="text-sm text-text-tertiary">Nothing stored yet.</p></CardBody> : <Table><Thead><tr><Th>Key</Th><Th>Kind</Th><Th className="text-right">Size</Th><Th>Stored in</Th><Th>Written by</Th><Th>Version</Th><Th>When</Th></tr></Thead>
         <tbody>{items.map((i) => { const a = byId.get(i.by); return <Tr key={i.key}><Td className="min-w-[230px]"><div className="font-mono text-xs break-all">{i.key}</div><div className="text-[11px] text-text-tertiary">{i.note}</div></Td><Td className="text-[13px]">{i.kind === "document" ? <span className="inline-flex items-center gap-1"><FileText size={12} /> Document</span> : i.kind === "state" ? "State" : "Message"}</Td><Td className="text-right tabular-nums text-[13px] whitespace-nowrap">{kb(i.bytes)}</Td>
           <Td><div className="flex flex-wrap gap-1"><span className={clsx("text-[10.5px] font-medium rounded px-1.5 py-0.5", TIER_TONE[i.placement.tier])}>{i.placement.tier}</span>{i.placement.also.map((t) => <span key={t} className={clsx("text-[10.5px] font-medium rounded px-1.5 py-0.5 opacity-70", TIER_TONE[t])}>{t}</span>)}</div>{i.placement.ref && <div className="text-[10.5px] font-mono text-text-tertiary mt-1" title="The claim check that agents pass in place of the file">{i.placement.ref.slice(0, 30)}…</div>}</Td>
           <Td className="text-[13px]">{a ? <span className="inline-flex items-center gap-1.5"><FrameworkMark id={a.framework} size={14} />{a.title}</span> : i.by}</Td><Td className="text-xs tabular-nums">v{i.version}</Td><Td className="text-xs text-text-secondary whitespace-nowrap">{ago(i.at)}</Td></Tr>; })}</tbody></Table>}
@@ -129,7 +131,7 @@ function SpacePanel({ space, tab, setTab, onDelete, byId }: { space: Space; tab:
         <Card><CardHeader title="Hot tier" subtitle="Fast and temporary." action={<Toggle checked={draft.hot.enabled} onChange={(v) => set({ hot: { ...draft.hot, enabled: v } })} label="On" />} />
           {draft.hot.enabled && <CardBody className="grid sm:grid-cols-3 gap-4">
             <Field label="Kept in"><Select value={draft.hot.backend} onChange={(e) => set({ hot: { ...draft.hot, backend: e.target.value as "managed", connection: undefined } })}><option value="managed">tok∑ner managed cache</option><option value="redis">Redis, from Integrations</option></Select></Field>
-            {draft.hot.backend === "redis" && <Field label="Redis connection"><Select value={draft.hot.connection ?? ""} onChange={(e) => set({ hot: { ...draft.hot, connection: e.target.value || undefined } })}><option value="">Choose one</option>{conns(["redis"]).map((c) => <option key={c.id} value={c.id}>{c.name}, {c.env}</option>)}</Select></Field>}
+            {draft.hot.backend === "redis" && <Field label="Redis connection"><Select value={draft.hot.connection ?? ""} onChange={(e) => set({ hot: { ...draft.hot, connection: e.target.value || undefined } })}><option value="">Choose one</option>{draft.hot.connection && !hub.connections.some((c) => c.id === draft.hot.connection) && <option value={draft.hot.connection}>{draft.hot.connection}</option>}{conns(["redis"]).map((c) => <option key={c.id} value={c.id}>{c.name}, {c.env}</option>)}</Select></Field>}
             <Field label="Expires after, seconds" hint="Every hot item expires."><Input type="number" min={10} value={draft.hot.ttlSec} onChange={(e) => set({ hot: { ...draft.hot, ttlSec: num(e.target.value) } })} /></Field>
             <Field label="Size limit, MB"><Input type="number" min={1} value={draft.hot.maxMb} onChange={(e) => set({ hot: { ...draft.hot, maxMb: num(e.target.value) } })} /></Field>
             <Field label="When it is full"><Select value={draft.hot.eviction} onChange={(e) => set({ hot: { ...draft.hot, eviction: e.target.value as "lru" } })}><option value="lru">Drop the least recently used</option><option value="ttl">Drop the soonest to expire</option><option value="reject">Refuse new writes</option></Select></Field></CardBody>}</Card>
@@ -137,12 +139,12 @@ function SpacePanel({ space, tab, setTab, onDelete, byId }: { space: Space; tab:
         <Card><CardHeader title="Warm tier" subtitle="Durable. The record of the space." action={<Toggle checked={draft.warm.enabled} onChange={(v) => set({ warm: { ...draft.warm, enabled: v } })} label="On" />} />
           {draft.warm.enabled && <CardBody className="grid sm:grid-cols-3 gap-4">
             <Field label="Kept in"><Select value={draft.warm.backend} onChange={(e) => set({ warm: { ...draft.warm, backend: e.target.value as "managed", connection: undefined } })}><option value="managed">tok∑ner managed store</option><option value="pgvector">PostgreSQL, from Integrations</option></Select></Field>
-            {draft.warm.backend === "pgvector" && <Field label="PostgreSQL connection"><Select value={draft.warm.connection ?? ""} onChange={(e) => set({ warm: { ...draft.warm, connection: e.target.value || undefined } })}><option value="">Choose one</option>{conns(["pgvector", "postgres"]).map((c) => <option key={c.id} value={c.id}>{c.name}, {c.env}</option>)}</Select></Field>}
+            {draft.warm.backend === "pgvector" && <Field label="PostgreSQL connection"><Select value={draft.warm.connection ?? ""} onChange={(e) => set({ warm: { ...draft.warm, connection: e.target.value || undefined } })}><option value="">Choose one</option>{draft.warm.connection && !hub.connections.some((c) => c.id === draft.warm.connection) && <option value={draft.warm.connection}>{draft.warm.connection}</option>}{conns(["pgvector", "postgres"]).map((c) => <option key={c.id} value={c.id}>{c.name}, {c.env}</option>)}</Select></Field>}
             <Field label="Keep for, days" hint="Leave empty to keep until the space is deleted."><Input type="number" min={1} value={draft.warm.retentionDays ?? ""} onChange={(e) => set({ warm: { ...draft.warm, retentionDays: e.target.value === "" ? null : num(e.target.value, 1) } })} /></Field></CardBody>}</Card>
 
         <Card><CardHeader title="Blob tier" subtitle="Large files, passed by reference." action={<Toggle checked={draft.blob.enabled} onChange={(v) => set({ blob: { ...draft.blob, enabled: v } })} label="On" />} />
           {draft.blob.enabled && <CardBody className="grid sm:grid-cols-3 gap-4">
-            <Field label="Object storage connection" hint="Needs write access."><Select value={draft.blob.connection ?? ""} onChange={(e) => set({ blob: { ...draft.blob, connection: e.target.value || undefined } })}><option value="">Choose one</option>{conns(["s3"]).map((c) => <option key={c.id} value={c.id}>{c.name}, {c.permissions}</option>)}</Select></Field>
+            <Field label="Object storage connection" hint="Needs write access."><Select value={draft.blob.connection ?? ""} onChange={(e) => set({ blob: { ...draft.blob, connection: e.target.value || undefined } })}><option value="">Choose one</option>{draft.blob.connection && !hub.connections.some((c) => c.id === draft.blob.connection) && <option value={draft.blob.connection}>{draft.blob.connection}</option>}{conns(["s3"]).map((c) => <option key={c.id} value={c.id}>{c.name}, {c.permissions}</option>)}</Select></Field>
             <Field label="Pass by reference above, KB" hint="Smaller payloads travel inline."><Input type="number" min={4} value={draft.blob.claimCheckAboveKb} onChange={(e) => set({ blob: { ...draft.blob, claimCheckAboveKb: num(e.target.value) } })} /></Field>
             <Field label="Keep files for, days"><Input type="number" min={1} value={draft.blob.retentionDays ?? ""} onChange={(e) => set({ blob: { ...draft.blob, retentionDays: e.target.value === "" ? null : num(e.target.value, 1) } })} /></Field></CardBody>}</Card>
       </div>}
@@ -151,7 +153,7 @@ function SpacePanel({ space, tab, setTab, onDelete, byId }: { space: Space; tab:
 
       {issues.length > 0 && <Notice tone={errors.length ? "bad" : "warn"} title={errors.length ? "Fix these before saving" : "Worth a look"}><ul className="space-y-1">{issues.map((i, k) => <li key={k}>{i.message}</li>)}</ul></Notice>}
       <div className="flex items-center justify-end gap-2 sticky bottom-0 bg-surface-subtle/90 backdrop-blur border-t border-border py-3"><span className="text-xs text-text-tertiary mr-auto">{dirty ? "Unsaved changes" : "Saved"}</span>
-        <Button disabled={!dirty} onClick={() => setDraft(space)}>Discard</Button><Button variant="primary" disabled={!dirty || errors.length > 0} onClick={save}>Save space</Button></div>
+        <Button disabled={!dirty} onClick={() => setDraft(space)}>Discard</Button><Button variant="primary" disabled={!dirty || errors.length > 0 || busy || !mayEdit} onClick={save}>Save space</Button></div>
     </div>
   );
 }
@@ -178,12 +180,12 @@ function Planner({ space }: { space: Space }) {
 }
 
 function NewSpace({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (id: string) => void }) {
-  const { spaces } = useAgents(); const hub = useHub();
+  const { spaces, live } = useSpaceData(); const hub = useHub(); const ops = useSpaceOps(live); const [busy, setBusy] = useState(false);
   const [name, setName] = useState(""); const [scope, setScope] = useState<Scope>("case"); const [project, setProject] = useState(""); const { dir } = useOrgDirectory();
   const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
   const taken = spaces.some((s) => s.id === id);
-  const make = () => { const s = { ...defaultSpace(id, name.trim()), scope, project: project || undefined }; const r = contexts.save(s, hub); if (!r.ok) return toast(r.error, "error"); toast("Space created", "success"); onCreated(id); setName(""); onClose(); };
-  return <Modal open={open} onClose={onClose} title="New context space" footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!name.trim() || id.length < 2 || taken} onClick={make}>Create space</Button></>}>
+  const make = async () => { const s = { ...defaultSpace(id, name.trim()), scope, project: project || undefined }; setBusy(true); const r = await ops.save(s, hub, true); setBusy(false); if (!r.ok) return toast(r.error, "error"); toast("Space created", "success"); onCreated(id); setName(""); onClose(); };
+  return <Modal open={open} onClose={onClose} title="New context space" footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!name.trim() || id.length < 2 || taken || busy} onClick={make}>Create space</Button></>}>
     <div className="space-y-4"><Field label="Name"><Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Claims case file" /></Field>
       <p className="text-xs text-text-tertiary -mt-2">{id ? <>Address: <code>ctx://{id}</code>{taken && <span className="text-status-down"> is already used.</span>}</> : "The address is made from the name."}</p>
       <Field label="Scope" hint={SCOPES.find((s) => s.id === scope)?.help}><Select value={scope} onChange={(e) => setScope(e.target.value as Scope)}>{SCOPES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</Select></Field>

@@ -15,7 +15,12 @@ import { compact, int, pct, usd } from "@/lib/agents/format";
 
 const LEVELS: ControlLevel[] = ["governed", "observed", "inventory"];
 
-export default function ControlArena() {
+import { LiveOverview } from "@/components/agents/live/Overview";
+import { useAgentsLive } from "@/lib/agents/live/store";
+
+export default function Page() { return useAgentsLive() ? <LiveOverview /> : <ControlArena />; }
+
+function ControlArena() {
   const { agents } = useAgents();
   const live = useMemo(() => agents.filter((a) => a.state !== "retired"), [agents]);
   const k = useMemo(() => {

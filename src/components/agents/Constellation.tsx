@@ -5,7 +5,8 @@ import NextLink from "next/link";
 import { Activity, AlertTriangle, ChevronDown, ChevronUp, Cloud, ClipboardList, Eye, Hammer, Hourglass, Layers as Stack, Maximize, Maximize2, Minimize2, Moon, Network, Pause, Plug, RotateCcw, Search, ShieldAlert, ShieldCheck, Sun, Waypoints, X, ZoomIn, ZoomOut } from "lucide-react";
 import { NodeIcon } from "@/components/studio/icons";
 import { ADAPTER_BY_ID } from "@/lib/agents/adapters";
-import { liveOf, totals, useAgents } from "@/lib/agents/store";
+import { liveOf, totals } from "@/lib/agents/store";
+import { useConstellationData } from "./networkData";
 import { NODE, ROLE_LABEL, layoutResources, usage, type UsageNode } from "@/lib/agents/connectors";
 import { useHub } from "@/lib/agents/hub";
 import { useLive } from "@/lib/agents/useLive";
@@ -43,7 +44,7 @@ const surface = "rgb(var(--c-surface))";
 const border = "rgb(var(--c-border-strong))";
 
 export function Constellation({ initialSelect, trace, onSwitchView, full, onToggleFull }: { initialSelect?: string; trace?: string; onSwitchView?: () => void; full?: boolean; onToggleFull?: () => void }) {
-  const store = useAgents();
+  const store = useConstellationData(); const isLive = store.isLive;
   const { agents, links, exposures, policies, traces, networks, meshes } = store;
   const live = useMemo(() => liveOf(store), [store]);
   const hub = useHub();
@@ -57,7 +58,7 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
   const [highlight, setHighlight] = useState<Highlight>(null);
   const [off, setOff] = useState<{ protocols: Protocol[]; policies: PolicyKind[] }>({ protocols: [], policies: [] });
   const [layers, setLayers] = useState<Layers>({ groups: true, exposure: true, labels: true, traffic: true, retired: false, connectors: true, security: true, zones: true, meshBadges: true, meshEdges: false });
-  const [liveOn, setLiveOn] = useState(true);
+  const [liveOn, setLiveOn] = useState(!isLive);
   const [filters, setFilters] = useState<{ control: "all" | ControlLevel; dept: string; q: string }>({ control: "all", dept: "all", q: "" });
   const [reduced, setReduced] = useState(false);
   // The black theme belongs to this canvas only. It is remembered per browser, and the page works without storage.
@@ -117,7 +118,7 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
   const bandCount = useMemo(() => Object.fromEntries(res.bands.map((b) => [b.id, visNodes.filter((n) => n.kind === b.id).length])) as Record<string, number>, [res, visNodes]);
 
   // Live: recent traces replayed as activity, with the autoscaler running on the load they create.
-  const flight = useLive({ enabled: liveOn, agents: all, traces, only: trace });
+  const flight = useLive({ enabled: liveOn && !isLive, agents: all, traces, only: trace });
   const byTitle = useMemo(() => new Map(agents.map((a) => [a.id, a.title])), [agents]);
   const deptPolicies = useMemo(() => new Map(boxes.map((b) => [b.name, policies.filter((p) => "department" in p.scope && p.scope.department === b.name && !off.policies.includes(p.kind))])), [boxes, policies, off.policies]);
 
@@ -419,10 +420,10 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
           className="h-8 inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-[13px] font-medium text-text-secondary hover:bg-surface-muted"><Network size={14} /> Graph</button>}
         <button type="button" aria-pressed={dark} onClick={toggleDark} onPointerDown={(e) => e.stopPropagation()} title={dark ? "Switch the canvas to the light theme" : "Switch the canvas to the black theme"} aria-label={dark ? "Light theme" : "Black theme"}
           className="h-8 w-8 grid place-items-center rounded-md border border-border-strong bg-surface text-text-secondary hover:bg-surface-muted">{dark ? <Sun size={15} /> : <Moon size={15} />}</button>
-        <button type="button" aria-pressed={liveOn} onClick={() => setLiveOn((v) => !v)} onPointerDown={(e) => e.stopPropagation()} title="Replay recent runs on the canvas, with agents changing state and replicas following the autoscaler."
+        {!isLive && <button type="button" aria-pressed={liveOn} onClick={() => setLiveOn((v) => !v)} onPointerDown={(e) => e.stopPropagation()} title="Replay recent runs on the canvas, with agents changing state and replicas following the autoscaler."
           className={`h-8 inline-flex items-center gap-2 rounded-md border px-3 text-[13px] font-medium ${liveOn ? "border-[#2563EB] bg-[#2563EB]/10 text-[#1D4ED8]" : "border-border-strong bg-surface text-text-secondary"}`}>
           <span className="relative flex h-2 w-2"><span className={`absolute inline-flex h-full w-full rounded-full ${liveOn && !reduced ? "animate-ping" : ""}`} style={{ background: liveOn ? LIVE_COLOR : "rgb(var(--c-text-tertiary))", opacity: 0.6 }} /><span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: liveOn ? LIVE_COLOR : "rgb(var(--c-text-tertiary))" }} /></span>
-          Live{liveOn && flight.playing ? `, ${flight.playing} ${flight.playing === 1 ? "run" : "runs"}` : ""}</button>
+          Live{liveOn && flight.playing ? `, ${flight.playing} ${flight.playing === 1 ? "run" : "runs"}` : ""}</button>}
         <div className="relative"><Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary" />
           <input value={filters.q} onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))} onKeyDown={(e) => { if (e.key === "Enter" && match?.size) { const id = [...match][0]; setSel({ kind: "agent", id }); focus(id); } }}
             placeholder="Find an agent" aria-label="Find an agent" className="h-8 w-44 rounded-md border border-border-strong bg-surface pl-8 pr-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-accent-500/40" /></div>

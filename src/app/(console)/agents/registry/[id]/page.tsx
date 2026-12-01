@@ -29,7 +29,15 @@ import { toast } from "@/lib/mlops/toast";
 
 type Tab = "overview" | "runs" | "runtime" | "network" | "memory" | "connections" | "governance" | "connection" | "versions";
 
-export default function AgentDetail() {
+import { LiveAgentPage } from "@/components/agents/live/AgentPage";
+import { useAgentsLive } from "@/lib/agents/live/store";
+
+export default function Page() {
+  const { id } = useParams<{ id: string }>(); const q = useSearchParams(); const live = useAgentsLive();
+  return live ? <LiveAgentPage id={id} initialTab={q.get("tab")} /> : <AgentDetail />;
+}
+
+function AgentDetail() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { agents, traces, links, exposures, policies } = useAgents();

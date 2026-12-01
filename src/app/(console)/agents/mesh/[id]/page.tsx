@@ -13,7 +13,8 @@ import { Field, Input, Select, Toggle } from "@/components/ui/Form";
 import { Table, Td, Th, Thead, Tr } from "@/components/ui/Table";
 import { Confirm, Kpi, Notice, Tabs } from "@/components/mlops/ui";
 import { MeshCanvas } from "@/components/agents/MeshCanvas";
-import { meshes, useAgents } from "@/lib/agents/store";
+import { useAgentsCan } from "@/lib/agents/live/store";
+import { useMeshData, useMeshOps } from "@/components/agents/networkData";
 import { assess, memberCounts, pathOf, PATH_LABEL } from "@/lib/agents/network";
 import { blockers, CARRY_LABEL, describeWhen, meshStats, objectives, PATTERNS, ROLE_LABEL, ROLES, runCase, validateMesh, whenTags, type Carry, type Mesh, type MeshRole } from "@/lib/agents/mesh";
 import { dur, usd } from "@/lib/agents/format";
@@ -27,7 +28,7 @@ const num = (s: string, d: number) => { const n = Number(s); return Number.isFin
 
 export default function MeshDetail() {
   const { id } = useParams<{ id: string }>(); const router = useRouter();
-  const { agents, networks, meshes: list } = useAgents(); const saved = list.find((m) => m.id === id);
+  const { agents, networks, meshes: list, live: isLive } = useMeshData(); const ops = useMeshOps(isLive); const can = useAgentsCan(); const mayEdit = !isLive || can("mesh"); const mayLive = !isLive || can("mesh_live"); const saved = list.find((m) => m.id === id); const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<Mesh | null>(null); const [tab, setTab] = useState<Tab>("live"); const [confirm, setConfirm] = useState(false);
   useEffect(() => { if (saved && !draft) setDraft(structuredClone(saved)); }, [saved, draft]);
   if (!saved || !draft) return <EmptyState icon={Waypoints} title="Mesh not found" description="It may have been deleted." action={<Link href="/agents/mesh"><Button variant="secondary">Back to meshes</Button></Link>} />;
@@ -35,8 +36,8 @@ export default function MeshDetail() {
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const issues = validateMesh(draft, agents, networks, list); const errs = blockers(issues);
   const set = (patch: Partial<Mesh>) => setDraft({ ...draft, ...patch });
-  const save = () => { const { id: _i, createdAt: _c, status: _s, ...rest } = draft; void _i; void _c; void _s; const r = meshes.update(saved.id, rest); if (!r.ok) { toast(r.error); return; } setDraft(structuredClone(r.value)); toast("Mesh saved"); };
-  const toggleLive = () => { const r = meshes.setStatus(saved.id, saved.status === "live" ? "paused" : "live"); if (!r.ok) toast(r.error); else { setDraft({ ...draft, status: r.value.status }); toast(r.value.status === "live" ? "The mesh is live" : "The mesh is paused"); } };
+  const save = async () => { const { id: _i, createdAt: _c, status: _s, ...rest } = draft; void _i; void _c; void _s; setBusy(true); const r = await ops.save(saved.id, rest); setBusy(false); if (!r.ok) { toast(r.error); return; } setDraft(structuredClone(r.mesh)); toast("Mesh saved"); };
+  const toggleLive = async () => { setBusy(true); const r = await ops.setStatus(saved.id, saved.status === "live" ? "paused" : "live"); setBusy(false); if (!r.ok) toast(r.error); else { setDraft({ ...draft, status: r.mesh.status }); toast(r.mesh.status === "live" ? "The mesh is live" : "The mesh is paused"); } };
 
   return (
     <div className="space-y-5">
@@ -48,9 +49,9 @@ export default function MeshDetail() {
           <div className="text-xs text-text-tertiary mt-1">{saved.industry}. Starts when: {saved.trigger.label}. Owned by {saved.owner}.</div>
         </div>
         <div className="flex items-center gap-2">
-          {dirty && <><Button variant="secondary" onClick={() => setDraft(structuredClone(saved))}>Discard</Button><Button onClick={save}>Save changes</Button></>}
-          <Button variant={saved.status === "live" ? "secondary" : "primary"} onClick={toggleLive} disabled={dirty}>{saved.status === "live" ? "Pause" : "Go live"}</Button>
-          <Button variant="secondary" onClick={() => setConfirm(true)} aria-label="Delete mesh"><Trash2 size={15} /></Button>
+          {dirty && <><Button variant="secondary" onClick={() => setDraft(structuredClone(saved))}>Discard</Button><Button onClick={() => void save()} disabled={busy || !mayEdit}>Save changes</Button></>}
+          <Button variant={saved.status === "live" ? "secondary" : "primary"} onClick={() => void toggleLive()} disabled={dirty || busy || !mayLive} title={mayLive ? undefined : "Needs the approver role"}>{saved.status === "live" ? "Pause" : "Go live"}</Button>
+          <Button variant="secondary" onClick={() => setConfirm(true)} aria-label="Delete mesh" disabled={!mayEdit}><Trash2 size={15} /></Button>
         </div>
       </div>
       {errs.length > 0 && <Notice tone="bad" title={`${errs.length} ${errs.length === 1 ? "thing" : "things"} to fix before this goes live`}>{errs[0].message}{errs.length > 1 ? ` And ${errs.length - 1} more, on the Health tab.` : ""}</Notice>}
@@ -60,7 +61,7 @@ export default function MeshDetail() {
       {tab === "design" && <Design mesh={draft} set={set} />}
       {tab === "limits" && <Limits mesh={draft} set={set} />}
       {tab === "health" && <Health mesh={draft} />}
-      <Confirm open={confirm} onClose={() => setConfirm(false)} title={`Delete ${saved.name}?`} body="The agents stay as they are. Only the mesh, its handoff rules and its limits are removed." confirmLabel="Delete mesh" danger onConfirm={() => { const r = meshes.remove(saved.id); if (!r.ok) { toast(r.error); setConfirm(false); return; } toast("Mesh deleted"); router.push("/agents/mesh"); }} />
+      <Confirm open={confirm} onClose={() => setConfirm(false)} title={`Delete ${saved.name}?`} body="The agents stay as they are. Only the mesh, its handoff rules and its limits are removed." confirmLabel="Delete mesh" danger onConfirm={async () => { const r = await ops.remove(saved.id); if (!r.ok) { toast(r.error); setConfirm(false); return; } toast("Mesh deleted"); router.push("/agents/mesh"); }} />
     </div>
   );
 }
@@ -68,9 +69,9 @@ export default function MeshDetail() {
 // ---- the live view: run a sample case through the mesh and watch it
 
 function LiveView({ mesh }: { mesh: Mesh }) {
-  const { agents, networks } = useAgents();
+  const { agents, networks, live: isLive } = useMeshData();
   const [scId, setScId] = useState(mesh.scenarios[0]?.id ?? ""); const sc = mesh.scenarios.find((s) => s.id === scId) ?? mesh.scenarios[0];
-  const run = useMemo(() => (sc ? runCase(mesh, agents, sc) : null), [mesh, agents, sc]); const stats = useMemo(() => meshStats(mesh, agents), [mesh, agents]);
+  const run = useMemo(() => (sc && !isLive ? runCase(mesh, agents, sc) : null), [mesh, agents, sc, isLive]); const stats = useMemo(() => (isLive ? undefined : meshStats(mesh, agents)), [mesh, agents, isLive]);
   const [progress, setProgress] = useState(0); const [playing, setPlaying] = useState(true); const [speed, setSpeed] = useState(1); const [sel, setSel] = useState<string | null>(null);
   const total = run?.steps.length ?? 0; const last = useRef(0);
   useEffect(() => { setProgress(0); setPlaying(true); }, [scId, mesh.id]);
@@ -85,6 +86,7 @@ function LiveView({ mesh }: { mesh: Mesh }) {
   const seenSteps = run ? run.steps.filter((_, i) => i <= Math.min(idx, total - 1) || atEnd) : [];
   const spent = seenSteps.reduce((s, x) => s + x.costUsd, 0);
 
+  if (isLive) return <LiveMap mesh={mesh} sel={sel} setSel={setSel} />;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -142,8 +144,34 @@ function LiveView({ mesh }: { mesh: Mesh }) {
   );
 }
 
+/** The mesh at rest, for a signed-in workspace: who is in it, how a case may move and whether the networks allow each handoff. A replay would need each agent's recorded runs, which the service does not hold yet. */
+function LiveMap({ mesh, sel, setSel }: { mesh: Mesh; sel: string | null; setSel: (s: string | null) => void }) {
+  const { agents, networks } = useMeshData(); const selMember = mesh.members.find((m) => m.agentId === sel);
+  const cfgs = Object.fromEntries(agents.map((x) => [x.id, x.network])); const title = (id: string) => agents.find((a) => a.id === id)?.title ?? id;
+  return (
+    <div className="space-y-4">
+      <Notice tone="info" title="No replay in this workspace yet">A replay is worked out from each agent&apos;s recorded time, cost and failure rate, and the service does not hold those yet. What you see here is the design as saved, and the checks read the agents&apos; real network setups.</Notice>
+      <MeshCanvas mesh={mesh} agents={agents} selected={sel} onSelect={(x) => setSel(x === sel ? null : x)} />
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <Card className="xl:col-span-2">
+          <CardHeader title="Handoffs and the networks they cross" subtitle="A handoff into a private agent works only from its own network or one peered with it." />
+          <Table><Thead><tr><Th>From</Th><Th>To</Th><Th>When</Th><Th>Through</Th></tr></Thead><tbody>
+            {mesh.handoffs.map((h) => { const p = pathOf({ id: h.id, from: h.from, to: h.to }, cfgs, networks); return (
+              <Tr key={h.id}><Td className="whitespace-nowrap">{title(h.from)}</Td><Td className="whitespace-nowrap">{title(h.to)}</Td><Td className="text-xs text-text-secondary">{describeWhen(h.when, title)}</Td>
+                <Td><Badge tone={p.state === "blocked" ? "down" : p.state === "open" ? "degraded" : "healthy"}>{PATH_LABEL[p.state]}</Badge><div className="text-[11px] text-text-tertiary mt-1 max-w-[320px]">{p.detail}</div></Td></Tr>); })}
+            {mesh.handoffs.length === 0 && <Tr><Td colSpan={4} className="text-text-tertiary">No handoff rules.</Td></Tr>}
+          </tbody></Table>
+        </Card>
+        <Card><CardBody>
+          {selMember ? <AgentPanel mesh={mesh} agentId={selMember.agentId} /> : <p className="text-sm text-text-secondary">Select an agent in the picture to see its role, what it may hand on, and how the network lets it do that.</p>}
+        </CardBody></Card>
+      </div>
+    </div>
+  );
+}
+
 function AgentPanel({ mesh, agentId }: { mesh: Mesh; agentId: string }) {
-  const { agents, networks } = useAgents(); const a = agents.find((x) => x.id === agentId)!; const m = mesh.members.find((x) => x.agentId === agentId)!;
+  const { agents, networks } = useMeshData(); const a = agents.find((x) => x.id === agentId)!; const m = mesh.members.find((x) => x.agentId === agentId)!;
   const cfgs = Object.fromEntries(agents.map((x) => [x.id, x.network])); const post = assess(a, a.network, networks, memberCounts(cfgs));
   const title = (id: string) => agents.find((x) => x.id === id)?.title ?? id;
   const outs = mesh.handoffs.filter((h) => h.from === agentId); const ins = mesh.handoffs.filter((h) => h.to === agentId);
@@ -164,7 +192,7 @@ function AgentPanel({ mesh, agentId }: { mesh: Mesh; agentId: string }) {
 // ---- design: who is in, in which role, and the handoff rules
 
 function Design({ mesh, set }: { mesh: Mesh; set: (p: Partial<Mesh>) => void }) {
-  const { agents } = useAgents(); const title = (id: string) => agents.find((a) => a.id === id)?.title ?? id;
+  const { agents } = useMeshData(); const title = (id: string) => agents.find((a) => a.id === id)?.title ?? id;
   const free = agents.filter((a) => a.state !== "retired" && !mesh.members.some((m) => m.agentId === a.id));
   const tags = [...new Set([...mesh.scenarios.flatMap((s) => s.tags), ...mesh.handoffs.flatMap((h) => whenTags(h))])];
   const setMember = (i: number, p: Partial<Mesh["members"][number]>) => set({ members: mesh.members.map((m, k) => (k === i ? { ...m, ...p } : m)) });
@@ -214,7 +242,7 @@ function Design({ mesh, set }: { mesh: Mesh; set: (p: Partial<Mesh>) => void }) 
 // ---- limits, context and objectives
 
 function Limits({ mesh, set }: { mesh: Mesh; set: (p: Partial<Mesh>) => void }) {
-  const { agents } = useAgents(); const title = (id: string) => agents.find((a) => a.id === id)?.title ?? id; const g = mesh.guardrails;
+  const { agents } = useMeshData(); const title = (id: string) => agents.find((a) => a.id === id)?.title ?? id; const g = mesh.guardrails;
   const setG = (p: Partial<Mesh["guardrails"]>) => set({ guardrails: { ...g, ...p } });
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -249,18 +277,26 @@ function Limits({ mesh, set }: { mesh: Mesh; set: (p: Partial<Mesh>) => void }) 
 // ---- health
 
 function Health({ mesh }: { mesh: Mesh }) {
-  const { agents, networks, meshes: list } = useAgents(); const title = (id: string) => agents.find((a) => a.id === id)?.title ?? id;
-  const st = useMemo(() => meshStats(mesh, agents), [mesh, agents]); const obj = objectives(mesh, st); const issues = validateMesh(mesh, agents, networks, list);
+  const { agents, networks, meshes: list } = useMeshData(); const title = (id: string) => agents.find((a) => a.id === id)?.title ?? id;
+  const { live: isLive } = useMeshData(); const st = useMemo(() => meshStats(mesh, agents), [mesh, agents]); const obj = objectives(mesh, st); const issues = validateMesh(mesh, agents, networks, list);
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {isLive ? (<>
+          <Kpi label="Members" value={mesh.members.length} sub={`${mesh.handoffs.length} handoff rules`} />
+          <Kpi label="Cases that finish" value={`${mesh.slo.successPct}%`} sub="Aim" />
+          <Kpi label="Time for a case" value={`${mesh.slo.p95Min} min`} sub="Aim, 95th percentile" />
+          <Kpi label="Cost of a case" value={`$${mesh.slo.costPerCaseUsd.toFixed(2)}`} sub="Aim" />
+        </>) : (<>
         <Kpi label="Cases, last 7 days" value={st.cases7d.toLocaleString("en-US")} sub={`Through ${title(mesh.members[0]?.agentId ?? "")}`} />
         {obj.map((o) => <Kpi key={o.id} label={o.label} value={o.actual} tone={o.state === "missed" ? "bad" : o.state === "close" ? "warn" : undefined} sub={`Aim: ${o.target}`} />)}
+        </>)}
       </div>
       <Card><CardHeader title="Checks" subtitle="Errors stop a mesh from going live. Warnings are worth reading." />
         {issues.length === 0 ? <CardBody><p className="text-sm text-status-healthy">Nothing to fix.</p></CardBody> : (
           <ul className="divide-y divide-border">{issues.map((i, k) => <li key={k} className="flex items-start gap-3 px-5 py-3 text-sm"><Badge tone={i.level === "error" ? "down" : "degraded"}>{i.level === "error" ? "Fix" : "Look"}</Badge><span>{i.message}</span></li>)}</ul>)}
       </Card>
+      {!isLive && (<>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <Card><CardHeader title="How each sample case goes" subtitle="Worked out from each agent's recorded figures." />
           <Table><Thead><tr><Th>Case</Th><Th>Result</Th><Th>Working time</Th><Th>Cost</Th><Th>Handoffs</Th></tr></Thead><tbody>
@@ -272,6 +308,7 @@ function Health({ mesh }: { mesh: Mesh }) {
           </tbody></Table></Card>
       </div>
       <p className="text-xs text-text-tertiary flex items-center gap-1.5"><User size={12} />Figures are replays of your sample cases using each agent's recorded time, cost and failure rate. A mesh runtime would report the same measures from real cases.</p>
+      </>)}
     </div>
   );
 }

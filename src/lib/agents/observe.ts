@@ -222,6 +222,25 @@ export function agentSeries(a: Agent, win: MetricWindow, now = Date.now()): Metr
   });
 }
 
+/** The same rows, counted from real traces (a signed-in workspace). One trace is one run; a trace that reached several agents counts for each of them when one agent is picked. */
+export function seriesFromTraces(traces: Trace[], agentId: string | null, win: MetricWindow, now = Date.now()): MetricRow[] {
+  const hourly = win === "24h"; const n = hourly ? 24 : win === "7d" ? 7 : 30; const step = hourly ? 3_600_000 : DAY;
+  const start = hourly ? Math.floor(now / step) * step - (n - 1) * step : (() => { const d = new Date(now); d.setHours(0, 0, 0, 0); return d.getTime() - (n - 1) * DAY; })();
+  const buckets: Trace[][] = Array.from({ length: n }, () => []);
+  for (const t of traces) {
+    if (t.kind !== "run" || (agentId && !t.agentIds.includes(agentId))) continue;
+    const i = Math.floor((new Date(t.startedAt).getTime() - start) / step);
+    if (i >= 0 && i < n) buckets[i].push(t);
+  }
+  return buckets.map((b, i) => {
+    const at = start + i * step; const runs = b.length; const failed = b.filter((t) => t.status === "error").length; const ds = b.map((t) => t.durationMs);
+    const d = new Date(at);
+    return { t: hourly ? `${String(d.getHours()).padStart(2, "0")}:00` : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" }), at, runs, failed, errorPct: runs ? Math.round((failed / runs) * 1000) / 10 : 0,
+      p50: runs ? Math.round(percentile(ds, 50)) : 0, p95: runs ? Math.round(percentile(ds, 95)) : 0, p99: runs ? Math.round(percentile(ds, 99)) : 0,
+      tokens: sumBy(b, (t) => t.tokens), costUsd: Math.round(sumBy(b, (t) => t.costUsd) * 100) / 100, toolCalls: sumBy(b, (t) => t.spans.filter((x) => x.kind === "tool" || x.kind === "mcp").length) };
+  });
+}
+
 /** All agents together. Latency is weighted by runs. */
 export function fleetSeries(list: Agent[], win: MetricWindow, now = Date.now()): MetricRow[] {
   const per = list.filter((a) => a.state !== "retired" && a.control !== "inventory").map((a) => agentSeries(a, win, now));

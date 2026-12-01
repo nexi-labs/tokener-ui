@@ -92,6 +92,10 @@ export type Trace = {
   spans: Span[];
 };
 
+/** One field of the request a workflow starts with. */
+export type WorkflowField = { name: string; type: "text" | "number" | "flag" | "record"; required: boolean; description?: string };
+/** What one step receives. from is request.name for a request field, or agentId.result and a path for what an earlier agent returned. */
+export type StepInput = { agentId: string; inputs: { name: string; from: string }[] };
 export type WorkflowPattern = "sequential" | "parallel" | "supervisor";
 export type Workflow = {
   id: string; name: string; description: string; pattern: WorkflowPattern;
@@ -99,8 +103,12 @@ export type Workflow = {
   agents: string[];
   timeoutSec: number; budgetUsd: number; owner: string; createdAt: string;
   runs: WorkflowRun[];
+  /** The fields of the request. Optional: a workflow without a data flow passes each result on whole. */
+  request?: WorkflowField[];
+  /** What each step receives. A step with no entry receives the whole result of the step before it. */
+  flow?: StepInput[];
 };
-export type WorkflowRun = { id: string; startedAt: string; durationMs: number; costUsd: number; status: "succeeded" | "failed" | "canceled" | "running"; steps: { agentId: string; durMs: number; costUsd: number; status: "ok" | "error" | "skipped" }[] };
+export type WorkflowRun = { id: string; startedAt: string; /** The id its traces carry, when the runtime reported one. */ correlationId?: string; durationMs: number; costUsd: number; status: "succeeded" | "failed" | "canceled" | "running"; steps: { agentId: string; durMs: number; costUsd: number; status: "ok" | "error" | "skipped" }[] };
 
 export const CONTROL_LABEL: Record<ControlLevel, string> = { governed: "Governed", observed: "Observed", inventory: "Inventory" };
 export const CONTROL_HELP: Record<ControlLevel, string> = {

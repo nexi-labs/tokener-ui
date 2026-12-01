@@ -9,6 +9,7 @@ import clsx from "clsx";
 import { NAV_GROUPS, TOP_NAV, itemActive, type NavItem } from "@/lib/nav";
 import { RECENT_OPEN_KEY, RECENT_KEY, pushRecent, readRecent, visibleRecent, type RecentEntry } from "@/lib/recent";
 import { agentsNow } from "@/lib/agents/store";
+import { isAgentsLive, useAgentsSnapshot } from "@/lib/agents/live/store";
 import { useShell } from "./ShellContext";
 import { AccountFooter } from "./AccountFooter";
 
@@ -31,7 +32,8 @@ export function Sidebar() {
   }, [pathname]);
   useEffect(() => { try { if (localStorage.getItem(RECENT_OPEN_KEY) === "0") setRecentOpen(false); } catch { /* storage unavailable */ } }, []);
   const toggleRecent = () => setRecentOpen((v) => { try { localStorage.setItem(RECENT_OPEN_KEY, v ? "0" : "1"); } catch { /* storage unavailable */ } return !v; });
-  const agentName = (path: string) => { const m = /^\/agents\/registry\/([^/]+)/.exec(path); if (m) return agentsNow().agents.find((a) => a.id === m[1])?.title; const k = /^\/agents\/mesh\/([^/]+)/.exec(path); return k ? agentsNow().meshes.find((x) => x.id === k[1])?.name : undefined; };
+  const liveSnap = useAgentsSnapshot();
+  const agentName = (path: string) => { const m = /^\/agents\/registry\/([^/]+)/.exec(path); if (isAgentsLive()) { if (m) return liveSnap.agents.find((a) => a.id === m[1])?.title; const lk = /^\/agents\/mesh\/([^/]+)/.exec(path); return lk ? liveSnap.meshes.find((x) => x.id === lk[1])?.name : undefined; } if (m) return agentsNow().agents.find((a) => a.id === m[1])?.title; const k = /^\/agents\/mesh\/([^/]+)/.exec(path); return k ? agentsNow().meshes.find((x) => x.id === k[1])?.name : undefined; };
   const recents = visibleRecent(recent, pathname, agentName);
 
   // The group holding the active route opens itself; the rest stay closed.

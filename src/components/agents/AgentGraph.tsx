@@ -9,6 +9,7 @@ import {
   Sun, Telescope, TrendingUp, Users, X, ZoomIn, ZoomOut, type LucideIcon,
 } from "lucide-react";
 import { totals, useAgents } from "@/lib/agents/store";
+import { useConstellationData } from "./networkData";
 import { usage } from "@/lib/agents/connectors";
 import { useHub } from "@/lib/agents/hub";
 import { useLive } from "@/lib/agents/useLive";
@@ -44,7 +45,7 @@ type Section = { id: string; label: string; color: string; ids: string[]; agents
 const OVERVIEW = 0.62;
 
 export function AgentGraph({ initialSelect, onSwitchView, fullPage, onToggleFull }: { initialSelect?: string; onSwitchView?: () => void; fullPage?: boolean; onToggleFull?: () => void }) {
-  const store = useAgents(); const hub = useHub(); const { agents, links, traces } = store;
+  const store = useConstellationData(); const hub = useHub(); const { agents, links, traces } = store;
   const posture = useMemo(() => { const counts = memberCounts(Object.fromEntries(agents.map((x) => [x.id, x.network]))); return new Map(agents.map((x) => [x.id, assess(x, x.network, store.networks, counts)])); }, [agents, store.networks]);
   const [by, setBy] = useState<ColorBy>("department");
   const [resources, setResources] = useState(true); const [retired, setRetired] = useState(false);
@@ -52,7 +53,7 @@ export function AgentGraph({ initialSelect, onSwitchView, fullPage, onToggleFull
   const [sel, setSel] = useState<string | null>(initialSelect ?? null); const [hover, setHover] = useState<string | null>(null);
   const [local, setLocal] = useState({ on: false, depth: 1 });
   const [forces, setForces] = useState<Forces>(DEFAULT_FORCES); const [disp, setDisp] = useState<Display>({ size: 1, link: 1, fade: 0.55 });
-  const [liveOn, setLiveOn] = useState(true); const [pinned, setPinned] = useState<Set<string>>(new Set()); const [placed, setPlaced] = useState<Set<string>>(new Set());
+  const [liveOn, setLiveOn] = useState(!store.isLive); const [pinned, setPinned] = useState<Set<string>>(new Set()); const [placed, setPlaced] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState({ filters: true, groups: true, display: false, forces: false }); const [collapsed, setCollapsed] = useState(false);
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 }); const viewRef = useRef(view); viewRef.current = view;
   const [size, setSize] = useState({ w: 900, h: 600 });
@@ -98,7 +99,7 @@ export function AgentGraph({ initialSelect, onSwitchView, fullPage, onToggleFull
   }, [shown.nodes, full.groups, byId, T.haloGrey]);
   const sectionOf = useRef(new Map<string, string[]>()); sectionOf.current = new Map(sections.map((s) => [s.id, s.ids]));
 
-  const live = useLive({ enabled: liveOn, agents: pool, traces });
+  const live = useLive({ enabled: liveOn && !store.isLive, agents: pool, traces });
 
   // ---- the simulation. Positions live in a ref and are written straight to the elements, so a frame costs no re-render.
   const sim = useRef<{ nodes: SimNode[]; idx: Map<string, number>; edges: { a: number; b: number; w: number }[]; groups: number[]; alpha: number; raf: number; drag: string | null }>({ nodes: [], idx: new Map(), edges: [], groups: [], alpha: 0, raf: 0, drag: null });
@@ -403,10 +404,10 @@ export function AgentGraph({ initialSelect, onSwitchView, fullPage, onToggleFull
 
       <div data-nodrag className="absolute top-3 flex items-center gap-2" style={{ right: (selNode ? 356 : 12) + (fullPage ? 46 : 0) }} onPointerDown={(e) => e.stopPropagation()}>
         {fullPage && <button type="button" onClick={onToggleFull} aria-label="Close full page" title="Close full page (Esc)" className="fixed top-3 z-[80] h-9 w-9 grid place-items-center rounded-full border border-border-strong bg-surface text-text-primary shadow-popover hover:bg-surface-muted" style={{ right: selNode ? 356 : 12 }}><X size={17} /></button>}
-        <button type="button" aria-pressed={liveOn} onClick={() => setLiveOn((v) => !v)} title="Replay recent runs: agents pulse while they work and packets travel along a line while one agent calls another or uses a resource"
+        {!store.isLive && <button type="button" aria-pressed={liveOn} onClick={() => setLiveOn((v) => !v)} title="Replay recent runs: agents pulse while they work and packets travel along a line while one agent calls another or uses a resource"
           className={`h-8 inline-flex items-center gap-2 rounded-md border px-3 text-[13px] font-medium ${liveOn ? "border-[#12B58A] text-[#0E9F77] bg-[#12B58A]/10" : "border-border-strong bg-surface text-text-secondary"}`}>
           <span className="relative flex h-2 w-2"><span className={`absolute inline-flex h-full w-full rounded-full ${liveOn && !reduced ? "animate-ping" : ""}`} style={{ background: liveOn ? "#12B58A" : "#6B7480", opacity: 0.6 }} /><span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: liveOn ? "#12B58A" : "#6B7480" }} /></span>
-          Live{liveOn && live.playing ? `, ${live.playing} ${live.playing === 1 ? "run" : "runs"}` : ""}</button>
+          Live{liveOn && live.playing ? `, ${live.playing} ${live.playing === 1 ? "run" : "runs"}` : ""}</button>}
         {onSwitchView && <button type="button" onClick={onSwitchView} aria-label="Map view" title="Show these agents on the Constellation map"
           className="h-8 inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-surface px-2.5 text-[13px] font-medium text-text-secondary hover:bg-surface-muted"><Orbit size={14} /> Map</button>}
         <button type="button" onClick={toggleLight} aria-pressed={light} aria-label={light ? "Black theme" : "Light theme"} title={light ? "Switch the canvas to the black theme" : "Switch the canvas to the light theme"}
@@ -464,12 +465,13 @@ function HoverCard({ n, agent, live, replicas, edges, nodeBy }: { n: GNode; agen
   const out = edges.filter((e) => e.kind === "agent" && e.from === n.id).map((e) => e.to), inn = edges.filter((e) => e.kind === "agent" && e.to === n.id).map((e) => e.from);
   const res = edges.filter((e) => e.kind === "resource" && (e.from === n.id || e.to === n.id)).map((e) => (e.from === n.id ? e.to : e.from));
   const Icon = ICONS[n.icon] ?? Bot;
+  const isLiveWs = useConstellationData().isLive;
   if (!agent) return (
     <div className="rounded-lg border border-border bg-surface p-3 shadow-popover text-[13px] space-y-1.5"><div className="flex items-center gap-2"><Icon size={15} className="text-text-secondary" /><span className="font-semibold truncate">{n.label}</span></div>
       <div className="text-xs text-text-tertiary">{RES_LABEL[n.icon]} · {n.sub}</div>{row("Used by", names(res))}{n.status && n.status !== "ready" && <p className={`text-xs ${n.status === "problem" ? "text-status-down" : "text-[#E0A82E]"}`}>{n.status === "problem" ? "Has a problem" : "Needs a look"}</p>}
       <div className="text-[11px] text-text-tertiary pt-1 border-t border-border">Click for details. Drag to move.</div></div>
   );
-  const t = totals(agent, 7); const today = agent.daily[agent.daily.length - 1]; const h = healthOf(agent); const measured = agent.control !== "inventory";
+  const t = totals(agent, 7); const today = agent.daily[agent.daily.length - 1]; const h = healthOf(agent); const measured = agent.control !== "inventory" && !isLiveWs;
   return (
     <div className="rounded-lg border border-border bg-surface p-3 shadow-popover text-[13px] space-y-2">
       <div className="flex items-start gap-2.5"><span className="h-8 w-8 rounded-full grid place-items-center shrink-0" style={{ background: n.color }}><Icon size={17} color="#05080C" strokeWidth={2.2} /></span>
@@ -488,7 +490,7 @@ function HoverCard({ n, agent, live, replicas, edges, nodeBy }: { n: GNode; agen
 
 /** The panel for the chosen node, in the manner of Obsidian's backlinks: what it is, who it talks to, and what it uses. */
 function Details({ n, onClose, onSelect, onLocal, all, edges }: { n: GNode; onClose: () => void; onSelect: (id: string) => void; onLocal: () => void; all: Map<string, GNode>; edges: GEdge[] }) {
-  const store = useAgents(); const { agents, links } = store; const a = n.kind === "agent" ? agents.find((x) => x.id === n.id) : undefined;
+  const store = useConstellationData(); const { agents, links } = store; const a = n.kind === "agent" ? agents.find((x) => x.id === n.id) : undefined;
   const Icon = ICONS[n.icon] ?? Bot; const t = a ? totals(a, 7) : null; const today = a?.daily[a.daily.length - 1];
   const out = edges.filter((e) => e.kind === "agent" && e.from === n.id), inn = edges.filter((e) => e.kind === "agent" && e.to === n.id);
   const res = edges.filter((e) => e.kind === "resource" && (e.from === n.id || e.to === n.id));
@@ -511,7 +513,7 @@ function Details({ n, onClose, onSelect, onLocal, all, edges }: { n: GNode; onCl
             <p className="text-text-secondary">{a.description}</p>
             <div className="space-y-1.5">{row("Department", a.department)}{row("Framework", a.framework)}{row("Control", CONTROL_LABEL[a.control])}{row("State", HEALTH_LABEL[healthOf(a)])}{row("Network security", <PostureBadge p={assess(a, a.network, store.networks, memberCounts(Object.fromEntries(agents.map((x) => [x.id, x.network]))))} />)}{row("Owner", a.owner)}{row("Models", a.models.length ? a.models.join(", ") : "Not reported")}{row("Tools", a.tools.length)}</div>
             {a.control !== "inventory" && t && today && <div className="grid grid-cols-2 gap-2">
-              {[["Runs today", int(today.executions)], ["Failed, 7 days", t.executions ? pct(t.failureRate) : "n/a"], ["p95 time", a.p95Ms ? dur(a.p95Ms) : "n/a"], ["Cost today", usd(today.costUsd, 2)]].map(([k, v]) => <div key={k} className="rounded-md border border-border px-2.5 py-2"><div className="text-[11px] text-text-tertiary">{k}</div><div className="text-sm font-semibold tabular-nums">{v}</div></div>)}</div>}
+              {(store.isLive ? [["Runs today", "n/a"], ["Failed, 7 days", "n/a"], ["p95 time", a.p95Ms ? dur(a.p95Ms) : "n/a"], ["Cost today", "n/a"]] : [["Runs today", int(today.executions)], ["Failed, 7 days", t.executions ? pct(t.failureRate) : "n/a"], ["p95 time", a.p95Ms ? dur(a.p95Ms) : "n/a"], ["Cost today", usd(today.costUsd, 2)]]).map(([k, v]) => <div key={k} className="rounded-md border border-border px-2.5 py-2"><div className="text-[11px] text-text-tertiary">{k}</div><div className="text-sm font-semibold tabular-nums">{v}</div></div>)}</div>}
           </>
         ) : <>
           <p className="text-text-secondary">{n.sub}</p>

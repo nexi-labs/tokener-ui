@@ -18,6 +18,8 @@ export type Approval = {
   requestedAt: string; dueAt: string; status: ApprovalStatus; decisions: DecisionRecord[]; activity: Activity[]; channelKeys: string[]; details: [string, string][];
   /** Why the agent stopped: the sensitive tool it wants to call, or low confidence. */
   trigger: string; assignee: string; requireReason: boolean;
+  /** Set by the service: what the agent checked before it stopped, and whether two people must approve. The sample requests get both from their claim pack. */
+  findings?: { label: string; result: "pass" | "warn" | "fail"; note: string }[]; needsSecond?: boolean;
 };
 
 export const isOpen = (a: Approval) => a.status === "pending" || a.status === "awaiting-second";

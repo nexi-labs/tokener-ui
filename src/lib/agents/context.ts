@@ -85,7 +85,8 @@ function hash(s: string) { let h = 2166136261; for (const c of s) { h ^= c.charC
 
 export type SpaceIssue = { level: "error" | "warning"; message: string; path?: string };
 
-export function validateSpace(s: Space, agents: Pick<Agent, "id" | "title" | "project" | "state" | "control">[], hub: Hub): SpaceIssue[] {
+/** mode "named" only asks that a connection is chosen. A signed-in workspace uses it, because the Agent OS service cannot see Integrations and the console's list of connections may be stale. */
+export function validateSpace(s: Space, agents: Pick<Agent, "id" | "title" | "project" | "state" | "control">[], hub: Hub, mode: "full" | "named" = "full"): SpaceIssue[] {
   const out: SpaceIssue[] = []; const err = (message: string, path?: string) => out.push({ level: "error", message, path }); const warn = (message: string, path?: string) => out.push({ level: "warning", message, path });
   if (!/^[a-z][a-z0-9-]{1,62}$/.test(s.id)) err("Use 2 to 63 lowercase letters, digits and hyphens for the id.", "id");
   if (!s.name.trim()) err("Give the space a name.", "name");
@@ -97,6 +98,7 @@ export function validateSpace(s: Space, agents: Pick<Agent, "id" | "title" | "pr
     if (s.hot.backend === "redis") {
       const c = hub.connections.find((x) => x.id === s.hot.connection);
       if (!s.hot.connection) err("Choose the Redis connection from Integrations.", "hot.connection");
+      else if (mode === "named") { /* named is enough */ }
       else if (!c) err("That connection is not in Integrations any more.", "hot.connection");
       else { if (c.integrationId !== "redis") err(`${c.name} is ${c.integrationName}, not Redis.`, "hot.connection"); if (c.permissions === "read-only") err(`${c.name} is read-only, and the hot tier must write.`, "hot.connection"); if (c.health === "failed" || c.health === "offline") err(`${c.name} is not reachable: ${c.healthDetail}`, "hot.connection"); }
     }
@@ -105,12 +107,15 @@ export function validateSpace(s: Space, agents: Pick<Agent, "id" | "title" | "pr
   }
   if (s.warm.enabled && s.warm.backend === "pgvector") {
     const c = hub.connections.find((x) => x.id === s.warm.connection);
-    if (!s.warm.connection || !c) err("Choose the PostgreSQL connection from Integrations.", "warm.connection");
+    if (!s.warm.connection) err("Choose the PostgreSQL connection from Integrations.", "warm.connection");
+    else if (mode === "named") { /* named is enough */ }
+    else if (!c) err("Choose the PostgreSQL connection from Integrations.", "warm.connection");
     else { if (!["pgvector", "postgres"].includes(c.integrationId)) err(`${c.name} is ${c.integrationName}, not PostgreSQL.`, "warm.connection"); if (c.env !== "production") warn(`${c.name} is a ${c.env} database.`, "warm.connection"); }
   }
   if (s.blob.enabled) {
     const c = hub.connections.find((x) => x.id === s.blob.connection);
     if (!s.blob.connection) err("Choose the object storage connection from Integrations.", "blob.connection");
+    else if (mode === "named") { /* named is enough */ }
     else if (!c) err("That connection is not in Integrations any more.", "blob.connection");
     else { if (c.integrationId !== "s3") err(`${c.name} is ${c.integrationName}, not object storage.`, "blob.connection"); if (c.permissions === "read-only") err(`${c.name} is read-only, and claim-check payloads must be written.`, "blob.connection"); }
     if (!(s.blob.claimCheckAboveKb >= 4 && s.blob.claimCheckAboveKb <= HOT_MAX_KB)) err(`Set the claim-check threshold between 4 and ${HOT_MAX_KB} KB.`, "blob.claimCheckAboveKb");

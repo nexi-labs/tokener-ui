@@ -131,8 +131,13 @@ export function sampleWorkflows(now = Date.now()): Workflow[] {
       return { id: `run_${id.slice(-2)}${i}`, startedAt: new Date(now - (i * 5 + 1) * 3_600_000).toISOString(), durationMs: pattern === "parallel" ? Math.max(...steps.map((s) => s.durMs)) : steps.reduce((x, s) => x + s.durMs, 0), costUsd: Math.round(steps.reduce((x, s) => x + s.costUsd, 0) * 100) / 100, status: failed ? "failed" as const : "succeeded" as const, steps };
     }),
   });
+  const withFlow = (w: Workflow, request: NonNullable<Workflow["request"]>, flow: NonNullable<Workflow["flow"]>): Workflow => ({ ...w, request, flow });
   return [
-    mk("wf_01", "Refund request", "Triage the request, check the invoice, then prepare the refund for a person to approve.", "sequential", ["agt_01", "agt_05", "agt_02"], 300, 2, "payments-ops", 50),
+    withFlow(mk("wf_01", "Refund request", "Triage the request, check the invoice, then prepare the refund for a person to approve.", "sequential", ["agt_01", "agt_05", "agt_02"], 300, 2, "payments-ops", 50),
+      [{ name: "orderId", type: "text", required: true, description: "The order the customer is asking about" }, { name: "customer", type: "text", required: true }, { name: "message", type: "text", required: true, description: "What the customer wrote" }],
+      [{ agentId: "agt_01", inputs: [{ name: "text", from: "request.message" }, { name: "orderId", from: "request.orderId" }] },
+       { agentId: "agt_05", inputs: [{ name: "order", from: "request.orderId" }, { name: "claim", from: "agt_01.result.claim" }] },
+       { agentId: "agt_02", inputs: [{ name: "invoice", from: "agt_05.result.invoiceId" }, { name: "customer", from: "request.customer" }, { name: "reason", from: "agt_01.result.claim" }] }]),
     mk("wf_02", "New customer brief", "Research the account and the pricing at the same time, then combine.", "parallel", ["agt_06", "agt_13"], 120, 1, "revenue-operations", 20),
     mk("wf_03", "Contract intake", "A supervisor sends each contract to the reviewer and the data watcher as needed.", "supervisor", ["agt_03", "agt_12", "agt_07"], 600, 5, "legal-ops", 9),
   ];

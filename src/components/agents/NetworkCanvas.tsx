@@ -4,7 +4,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Globe, Lock, Network as NetIcon, Pencil, Plus, Shield, ShieldAlert, ShieldCheck, Users } from "lucide-react";
-import { useAgents } from "@/lib/agents/store";
+import { useNetworkData } from "@/components/agents/networkData";
 import { assess, GRADE_COLOR, memberCounts, type AgentNetwork, type Posture } from "@/lib/agents/network";
 import type { Agent } from "@/lib/agents/types";
 
@@ -40,7 +40,7 @@ export function useEdges(deps: unknown[]) {
 export const curve = (a: [number, number], b: [number, number]) => { const dx = Math.max(24, (b[0] - a[0]) * 0.5); return `M ${a[0]} ${a[1]} C ${a[0] + dx} ${a[1]}, ${b[0] - dx} ${b[1]}, ${b[0]} ${b[1]}`; };
 
 export function NetworkCanvas({ network, onEdit }: { network: AgentNetwork | null; onEdit?: (n: AgentNetwork) => void }) {
-  const { agents, networks } = useAgents();
+  const { agents, networks } = useNetworkData();
   const model = useMemo(() => {
     const live = agents.filter((a) => a.state !== "retired");
     const counts = memberCounts(Object.fromEntries(agents.map((a) => [a.id, a.network])));

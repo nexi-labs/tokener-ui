@@ -12,9 +12,10 @@ import { Table, Td, Th, Thead, Tr } from "@/components/ui/Table";
 import { Kpi, Tabs } from "@/components/mlops/ui";
 import { AgentChip, CopyId, useAgentColors } from "@/components/agents/bits";
 import { AgentStrip, AgentTrail, ExportMenu, LogTable, SpanInspector, TraceGraph, Waterfall } from "@/components/agents/TraceViews";
-import { ServiceGraph } from "@/components/agents/ServiceGraph";
+import { DependencyCanvas } from "@/components/agents/DependencyCanvas";
 import { MetricsPanel } from "@/components/agents/MetricsPanel";
-import { useAgents } from "@/lib/agents/store";
+import { useMeshData, useTraceData } from "@/components/agents/networkData";
+import { useAgentsLive } from "@/lib/agents/live/store";
 import { hops, percentile, sameCorrelation, searchTraces, serviceGraph, traceEnd, traceparentOf, type TraceQuery } from "@/lib/agents/observe";
 import { PROTOCOLS, PROTOCOL_BY_ID } from "@/lib/agents/topology";
 import type { Agent, Trace } from "@/lib/agents/types";
@@ -28,22 +29,22 @@ export default function TracesPage() { return <Suspense fallback={null}><Inner /
 
 function Inner() {
   const sp = useSearchParams(); const id = sp.get("trace");
-  const { agents, traces } = useAgents(); const colors = useAgentColors();
+  const { agents, traces, live } = useTraceData(); const colors = useAgentColors();
   const trace = id ? traces.find((t) => t.id === id) : undefined;
   if (id) return trace ? <Detail trace={trace} traces={traces} agents={agents} colors={colors} /> : (
     <div className="max-w-xl py-10"><h2 className="text-lg font-semibold">That trace is not here</h2><p className="text-sm text-text-secondary mt-2">It may have aged out of the retention period, or the id was mistyped.</p><Link href="/agents/traces" className="inline-block mt-4 text-sm underline">Back to traces</Link></div>
   );
-  return <List traces={traces} agents={agents} colors={colors} />;
+  return <List traces={traces} agents={agents} colors={colors} live={live} />;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------
 
-function List({ traces, agents, colors }: { traces: Trace[]; agents: Agent[]; colors: Record<string, string> }) {
+function List({ traces, agents, colors, live }: { traces: Trace[]; agents: Agent[]; colors: Record<string, string>; live: boolean }) {
   const router = useRouter(); const sp = useSearchParams();
   const [view, setView] = useState<View>("traces");
   const [q, setQ] = useState(sp.get("q") ?? ""); const [agent, setAgent] = useState(sp.get("agent") ?? ""); const [status, setStatus] = useState(""); const [kind, setKind] = useState("");
   const [scope, setScope] = useState(""); const [protocol, setProtocol] = useState(""); const [minMs, setMinMs] = useState(""); const [win, setWin] = useState("3d"); const [limit, setLimit] = useState(25);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null); const netData = useMeshData();
   const query: TraceQuery = { text: q, agent: agent || undefined, status: (status || undefined) as TraceQuery["status"], kind: (kind || undefined) as TraceQuery["kind"], multiAgent: scope === "multi" || undefined, protocol: (protocol || undefined) as TraceQuery["protocol"], minMs: minMs ? Number(minMs) : undefined, sinceMs: WINDOWS[win] };
   const found = useMemo(() => searchTraces(traces, query, agents), [traces, q, agent, status, kind, scope, protocol, minMs, win, agents]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = picked ? found.filter((t) => t.agentIds.includes(picked)) : found;
@@ -117,8 +118,8 @@ function List({ traces, agents, colors }: { traces: Trace[]; agents: Agent[]; co
 
       {view === "dependencies" && (
         <div className="space-y-5">
-          <p className="text-sm text-text-secondary max-w-3xl">Built from the {found.length} traces that match. Click an agent to see only its neighbours, then open the list to read its traces.</p>
-          <ServiceGraph traces={found} agents={agents} colors={colors} selected={picked} onPick={setPicked} />
+          <p className="text-sm text-text-secondary max-w-3xl">Built from the {found.length} traces that match. Hover for the facts, click an agent or a line to read the traces through it, double click to open it.</p>
+          <DependencyCanvas traces={found} agents={agents} networks={netData.networks} meshes={netData.meshes} colors={colors} />
           <Card>
             <CardHeader title="Hand-offs" subtitle="Each pair of agents and the protocol between them" />
             <Table>
@@ -131,7 +132,7 @@ function List({ traces, agents, colors }: { traces: Trace[]; agents: Agent[]; co
               </tbody>
             </Table>
           </Card>
-          {picked && <div className="flex items-center gap-3"><Button onClick={() => setView("traces")}>Open the {shown.length} traces through {agents.find((a) => a.id === picked)?.title}</Button></div>}
+          
         </div>
       )}
 
@@ -139,7 +140,7 @@ function List({ traces, agents, colors }: { traces: Trace[]; agents: Agent[]; co
         <div className="space-y-5">
           <div className="flex items-center gap-2"><label className="text-[13px] text-text-secondary" htmlFor="m-agent">Show</label>
             <Select id="m-agent" className="h-9 !w-56 text-[13px]" value={agent} onChange={(e) => setAgent(e.target.value)}><option value="">All agents together</option>{measured.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}</Select></div>
-          <MetricsPanel agents={agents} agent={agents.find((a) => a.id === agent) ?? null} traces={traces} colors={colors} />
+          <MetricsPanel live={live} agents={agents} agent={agents.find((a) => a.id === agent) ?? null} traces={traces} colors={colors} />
         </div>
       )}
     </div>
@@ -168,6 +169,7 @@ function usePlayhead(total: number) {
 }
 
 function Detail({ trace, traces, agents, colors }: { trace: Trace; traces: Trace[]; agents: Agent[]; colors: Record<string, string> }) {
+  const liveMode = useAgentsLive();
   const router = useRouter();
   const [view, setView] = useState<DView>("waterfall"); const [sel, setSel] = useState<string | null>(null); const [focus, setFocus] = useState<string | null>(null); const [flow, setFlow] = useState(false);
   const total = traceEnd(trace); const pl = usePlayhead(total);
@@ -185,7 +187,7 @@ function Detail({ trace, traces, agents, colors }: { trace: Trace; traces: Trace
           <p className="text-sm text-text-secondary mt-1">{trace.trigger}, for {trace.behalfOf}, {new Date(trace.startedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "medium" })}</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Link href={`/agents/constellation?trace=${trace.id}`}><Button><Waypoints size={14} /> Play on Constellation</Button></Link>
+          {!liveMode && <Link href={`/agents/constellation?trace=${trace.id}`}><Button><Waypoints size={14} /> Play on Constellation</Button></Link>}
           <ExportMenu traces={[trace]} agents={agents} />
         </div>
       </div>

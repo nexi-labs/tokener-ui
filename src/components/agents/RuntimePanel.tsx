@@ -19,6 +19,7 @@ import { toast } from "@/lib/mlops/toast";
 import { ToolCallingCard } from "@/components/agents/ToolCallingCard";
 import { SwitchRuntimeButton, UndoSwitch } from "@/components/agents/SwitchRuntime";
 import { AutoSwitchCard } from "@/components/agents/AutoSwitchCard";
+import { agentsDriver, useAgentsCan, useAgentsLive } from "@/lib/agents/live/store";
 
 const GATE: { id: GateWhen; label: string }[] = [{ id: "always", label: "Every run" }, { id: "low-confidence", label: "Low confidence" }, { id: "sensitive-tool", label: "Before a sensitive tool" }, { id: "cost", label: "Cost above a limit" }, { id: "policy", label: "A policy asks" }];
 const TRIGGERS: TriggerKind[] = ["webhook", "topic", "queue", "dataset", "cdc", "file", "email"];
@@ -27,7 +28,7 @@ const num = (v: string, d = 0) => (Number.isFinite(Number(v)) && v !== "" ? Numb
 
 /** The Runtime tab of an agent: where it runs, what starts it, and how many copies follow the work. Saved settings change how tok∑ner runs a governed agent. */
 export function RuntimePanel({ a }: { a: Agent }) {
-  const hub = useHub();
+  const hub = useHub(); const live = useAgentsLive(); const may = useAgentsCan();
   const saved = a.execution ?? defaultExecution("serverless");
   const [draft, setDraft] = useState<Execution>(saved);
   // A switch of runtime changes the saved settings from outside this form, so the form follows it.
@@ -49,7 +50,14 @@ export function RuntimePanel({ a }: { a: Agent }) {
     const d = defaultExecution(k); const keep = Object.fromEntries(Object.entries(e.modes).filter(([m]) => RUNTIME_BY_ID[k].modes.includes(m as ModeId)));
     return { ...d, autoSwitch: e.autoSwitch, modes: Object.keys(keep).length ? keep : d.modes };
   });
-  const save = () => { const r = actions.setExecution(a.id, draft); if (!r.ok) toast(r.error, "error"); else toast("Runtime settings saved", "success"); };
+  const save = async () => {
+    if (live) {
+      const r = await agentsDriver().saveRuntime(a.id, draft);
+      if (!r.ok) toast(r.error, "error"); else toast(r.warnings.length ? `Runtime settings saved. ${r.warnings[0].message}` : "Runtime settings saved", r.warnings.length ? "info" : "success");
+      return;
+    }
+    const r = actions.setExecution(a.id, draft); if (!r.ok) toast(r.error, "error"); else toast("Runtime settings saved", "success");
+  };
 
   // The same autoscaler the Constellation runs, on a working day with one busy period, every 15 minutes.
   const preview = useMemo(() => {
@@ -72,7 +80,7 @@ export function RuntimePanel({ a }: { a: Agent }) {
   const connections = hub.connections;
   const on = enabledModes(draft);
   const m = draft.modes;
-  const lock = !governed;
+  const lock = !governed || (live && !may("runtime"));
   const sec = "grid sm:grid-cols-2 lg:grid-cols-3 gap-4";
 
   return (
@@ -203,7 +211,7 @@ export function RuntimePanel({ a }: { a: Agent }) {
       {(errors.length > 0 || warns.length > 0) && <Notice tone={errors.length ? "bad" : "warn"} title={errors.length ? "Fix these before saving" : "Worth a look"}><ul className="space-y-1">{[...errors, ...warns].map((i, k) => <li key={k}>{i.message}</li>)}</ul></Notice>}
       <div className="flex items-center justify-end gap-2 sticky bottom-0 bg-surface-subtle/90 backdrop-blur border-t border-border -mx-1 px-1 py-3">
         <span className="text-xs text-text-tertiary mr-auto">{dirty ? "Unsaved changes" : "Saved"}</span>
-        <Button disabled={!dirty} onClick={() => setDraft(saved)}>Discard</Button><Button variant="primary" disabled={!dirty || !governed || errors.length > 0} onClick={save}>Save runtime settings</Button></div>
+        <Button disabled={!dirty} onClick={() => setDraft(saved)}>Discard</Button><Button variant="primary" disabled={!dirty || lock || errors.length > 0} onClick={save}>Save runtime settings</Button></div>
     </div>
   );
 }

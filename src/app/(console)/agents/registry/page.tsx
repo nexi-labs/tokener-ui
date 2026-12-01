@@ -17,7 +17,12 @@ import { ago, int, pct, usd } from "@/lib/agents/format";
 import { CONTROL_LABEL, type ControlLevel } from "@/lib/agents/types";
 import { PageHeader } from "@/components/ui/PageHeader";
 
-export default function Registry() {
+import { LiveRegistry } from "@/components/agents/live/Registry";
+import { useAgentsLive } from "@/lib/agents/live/store";
+
+export default function Page() { return useAgentsLive() ? <LiveRegistry /> : <Registry />; }
+
+function Registry() {
   const { agents } = useAgents();
   const [q, setQ] = useState(""); const [control, setControl] = useState<"all" | ControlLevel>("all"); const [state, setState] = useState("active"); const [dept, setDept] = useState("all");
   const [open, setOpen] = useState(false);

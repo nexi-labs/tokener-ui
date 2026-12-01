@@ -11,6 +11,8 @@ import { RUNTIMES, RUNTIME_BY_ID, type RuntimeKind } from "@/lib/agents/executio
 import { STRATEGIES, estimateInFlight, fmtSeconds, planSwitch, progressAt, remainingOnOld, type Plan, type Strategy } from "@/lib/agents/switching";
 import type { Agent } from "@/lib/agents/types";
 import { toast } from "@/lib/mlops/toast";
+import { agentsDriver, useAgentsCan, useAgentsLive } from "@/lib/agents/live/store";
+import { LiveSwitchDialog } from "@/components/agents/live/SwitchDialog";
 
 /** The sample clock runs this many times faster than a real switch would, so the steps can be watched. */
 const SPEED = 4;
@@ -18,24 +20,26 @@ const SPEED = 4;
 /** A button that opens the switch flow, and a line that offers to undo the last switch. Shown only for an agent tok∑ner runs. */
 export function SwitchRuntimeButton({ a, compact }: { a: Agent; compact?: boolean }) {
   const [open, setOpen] = useState(false);
+  const live = useAgentsLive(); const may = useAgentsCan();
   const can = a.control === "governed" && a.state !== "retired" && !!a.execution;
   if (!can) return null;
   return (
     <>
-      <Button onClick={() => setOpen(true)} className={compact ? "h-8 px-3 text-[13px]" : undefined}><Repeat2 size={14} /> Switch runtime</Button>
-      {open && <SwitchRuntimeDialog a={a} onClose={() => setOpen(false)} />}
+      <Button onClick={() => setOpen(true)} disabled={live && !may("runtime")} title={live && !may("runtime") ? "Needs the developer role" : undefined} className={compact ? "h-8 px-3 text-[13px]" : undefined}><Repeat2 size={14} /> Switch runtime</Button>
+      {open && (live ? <LiveSwitchDialog a={a} onClose={() => setOpen(false)} /> : <SwitchRuntimeDialog a={a} onClose={() => setOpen(false)} />)}
     </>
   );
 }
 
 /** Offered after a switch, for as long as nothing else about how the agent runs has been changed. */
 export function UndoSwitch({ a }: { a: Agent }) {
+  const live = useAgentsLive(); const may = useAgentsCan();
   if (!a.lastSwitch) return null;
   const back = RUNTIME_BY_ID[a.lastSwitch.from.runtime].label.toLowerCase(); const was = a.execution ? RUNTIME_BY_ID[a.execution.runtime].label.toLowerCase() : "";
   return (
     <Notice tone="info" title="Runtime switched">
       <div className="flex flex-wrap items-center justify-between gap-3"><span>Moved from {back} to {was} on {new Date(a.lastSwitch.at).toLocaleString()}. The earlier settings are kept until you change how the agent runs.</span>
-        <Button className="h-8 px-3 text-[13px]" onClick={() => { const r = actions.undoSwitch(a.id); if (!r.ok) toast(r.error, "error"); else toast(`Back on ${back}`, "success"); }}><Undo2 size={14} /> Undo the switch</Button></div>
+        <Button className="h-8 px-3 text-[13px]" disabled={live && !may("runtime")} onClick={async () => { const r = live ? await agentsDriver().undo(a.id) : actions.undoSwitch(a.id); if (!r.ok) toast(r.error, "error"); else toast(`Back on ${back}`, "success"); }}><Undo2 size={14} /> Undo the switch</Button></div>
     </Notice>
   );
 }

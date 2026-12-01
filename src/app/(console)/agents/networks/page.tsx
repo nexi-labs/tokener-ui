@@ -14,7 +14,9 @@ import { OwnerSelect } from "@/components/org/OrgSelect";
 import { AgentChip, useAgentColors } from "@/components/agents/bits";
 import { PostureBadge, REACH_ICON } from "@/components/agents/NetworkBits";
 import { NetworkCanvas } from "@/components/agents/NetworkCanvas";
-import { agentNetworks, useAgents } from "@/lib/agents/store";
+import { useAgents } from "@/lib/agents/store";
+import { useAgentsCan } from "@/lib/agents/live/store";
+import { useNetworkData, useNetworkOps } from "@/components/agents/networkData";
 import { PATH_LABEL, assess, membersOf, memberCounts, pathOf, type AgentNetwork, type PathState } from "@/lib/agents/network";
 import { PROTOCOL_BY_ID } from "@/lib/agents/topology";
 import { toast } from "@/lib/mlops/toast";
@@ -22,7 +24,8 @@ import { toast } from "@/lib/mlops/toast";
 const PATH_TONE: Record<PathState, "healthy" | "degraded" | "down" | "info" | "neutral"> = { private: "healthy", peered: "healthy", public: "info", internal: "neutral", open: "degraded", blocked: "down" };
 
 export default function AgentNetworksPage() {
-  const { agents, networks, links } = useAgents(); const colors = useAgentColors();
+  const { links: sampleLinks } = useAgents(); const { agents, networks, live: isLive } = useNetworkData(); const colors = useAgentColors(); const ops = useNetworkOps(isLive); const can = useAgentsCan();
+  const links = isLive ? [] : sampleLinks; const mayManage = !isLive || can("networks");
   const [editing, setEditing] = useState<AgentNetwork | "new" | null>(null);
   const [members, setMembers] = useState<AgentNetwork | null>(null);
   const [peering, setPeering] = useState<AgentNetwork | null>(null);
@@ -43,7 +46,7 @@ export default function AgentNetworksPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Agent networks" description="Decide which agents can reach which. A private network is closed to everything outside it, with certificates between members. Agents that face the public sit behind the tok∑ner edge." action={<Button variant="primary" onClick={() => setEditing("new")}><Plus size={14} className="mr-1.5" />New network</Button>} />
+      <PageHeader title="Agent networks" description="Decide which agents can reach which. A private network is closed to everything outside it, with certificates between members. Agents that face the public sit behind the tok∑ner edge." action={<Button variant="primary" disabled={!mayManage} title={mayManage ? undefined : "Needs the approver role"} onClick={() => setEditing("new")}><Plus size={14} className="mr-1.5" />New network</Button>} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Kpi label="Agents with a network setup" value={`${setUp.length} of ${live.length}`} sub={live.length ? `${Math.round((setUp.length / live.length) * 100)}% covered` : undefined} tone={bare.length ? "warn" : undefined} />
@@ -64,8 +67,8 @@ export default function AgentNetworksPage() {
                   <div className="min-w-0 flex-1"><div className="flex items-center gap-2 flex-wrap"><h3 className="text-[15px] font-semibold">{n.name}</h3><Badge tone={n.kind === "private" ? "healthy" : "info"}>{n.kind === "private" ? "Private" : "Shared"}</Badge></div>
                     <p className="text-xs text-text-secondary mt-1">{n.description || "No description."}</p></div>
                   <div className="flex gap-0.5 shrink-0">
-                    <button type="button" aria-label={`Edit ${n.name}`} onClick={() => setEditing(n)} className="h-7 w-7 grid place-items-center rounded text-text-tertiary hover:text-text-primary hover:bg-surface-muted"><Pencil size={14} /></button>
-                    <button type="button" aria-label={`Delete ${n.name}`} onClick={() => setRemoving(n)} className="h-7 w-7 grid place-items-center rounded text-text-tertiary hover:text-status-down hover:bg-surface-muted"><Trash2 size={14} /></button>
+                    <button type="button" aria-label={`Edit ${n.name}`} disabled={!mayManage} onClick={() => setEditing(n)} className="h-7 disabled:opacity-40 w-7 grid place-items-center rounded text-text-tertiary hover:text-text-primary hover:bg-surface-muted"><Pencil size={14} /></button>
+                    <button type="button" aria-label={`Delete ${n.name}`} disabled={!mayManage} onClick={() => setRemoving(n)} className="h-7 disabled:opacity-40 w-7 grid place-items-center rounded text-text-tertiary hover:text-status-down hover:bg-surface-muted"><Trash2 size={14} /></button>
                   </div>
                 </div>
                 <dl className="grid grid-cols-2 gap-3 text-xs"><div><dt className="text-text-tertiary">Members prove who they are with</dt><dd className="mt-0.5 font-medium text-[13px]">{n.identity === "mtls" ? "Client certificates (mTLS)" : "Signed tokens (OIDC)"}</dd></div><div><dt className="text-text-tertiary">Owner</dt><dd className="mt-0.5 font-medium text-[13px]">{n.owner}</dd></div></dl>
@@ -90,10 +93,14 @@ export default function AgentNetworksPage() {
             {networks.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
             <option value="none">Outside every network</option>
           </Select>} />
-        <CardBody><NetworkCanvas network={canvasId === "none" ? null : canvasNet} onEdit={(n) => setEditing(n)} /></CardBody>
+        <CardBody><NetworkCanvas network={canvasId === "none" ? null : canvasNet} onEdit={mayManage ? (n) => setEditing(n) : undefined} /></CardBody>
       </Card>
 
       {/* paths */}
+      {isLive ? (
+        <Card><CardHeader title="Paths between agents" subtitle="How each call between agents crosses the network boundaries." />
+          <CardBody><p className="text-sm text-text-secondary">Paths come from the calls and links between agents, which are held in Agent Mesh. Agent Mesh is not connected to your workspace yet, so no paths are listed here. Networks, peering and each agent&apos;s setup above are live.</p></CardBody></Card>
+      ) : (
       <Card>
         <CardHeader title="Paths between agents" subtitle="How each call between agents crosses the network boundaries." action={
           <Select aria-label="Show paths" className="!w-40 !h-8 text-xs" value={pathFilter} onChange={(e) => setPathFilter(e.target.value as "all" | PathState)}>
@@ -115,6 +122,7 @@ export default function AgentNetworksPage() {
           </table>
         </div>
       </Card>
+      )}
 
       {/* coverage */}
       <Card>
@@ -142,19 +150,20 @@ export default function AgentNetworksPage() {
       <PeersDialog net={peering} onClose={() => setPeering(null)} />
       <Confirm open={!!removing} onClose={() => setRemoving(null)} danger title={`Delete ${removing?.name ?? "network"}?`} confirmLabel="Delete network"
         body={removing ? `Agents in it stay, and lose their place in the network. Peering with ${removing.peers.length} other ${removing.peers.length === 1 ? "network" : "networks"} ends.` : ""}
-        onConfirm={() => { if (!removing) return; const r = agentNetworks.remove(removing.id); if (!r.ok) toast(r.error, "error"); else toast(`${removing.name} deleted`, "success"); setRemoving(null); }} />
+        onConfirm={async () => { if (!removing) return; const r = await ops.remove(removing.id); if (!r.ok) toast(r.error, "error"); else toast(`${removing.name} deleted`, "success"); setRemoving(null); }} />
     </div>
   );
 }
 
 function NetworkDialog({ open, net, onClose }: { open: boolean; net: AgentNetwork | null; onClose: () => void }) {
+  const { live: isLive } = useNetworkData(); const ops = useNetworkOps(isLive); const [busy, setBusy] = useState(false);
   const [f, setF] = useState({ name: "", description: "", kind: "private" as AgentNetwork["kind"], identity: "mtls" as AgentNetwork["identity"], owner: "" });
   const [err, setErr] = useState(""); const [key, setKey] = useState("");
   // The form starts from the network being edited each time the dialog opens.
   const k = open ? (net?.id ?? "new") : ""; if (k !== key) { setKey(k); if (open) { setF(net ? { name: net.name, description: net.description, kind: net.kind, identity: net.identity, owner: net.owner } : { name: "", description: "", kind: "private", identity: "mtls", owner: "" }); setErr(""); } }
-  const submit = () => { const r = net ? agentNetworks.update(net.id, f) : agentNetworks.create(f); if (!r.ok) { setErr(r.error); return; } toast(net ? "Network updated" : `${f.name} created`, "success"); onClose(); };
+  const submit = async () => { setBusy(true); const r = net ? await ops.update(net.id, f) : await ops.create(f); setBusy(false); if (!r.ok) { setErr(r.error); return; } toast(net ? "Network updated" : `${f.name} created`, "success"); onClose(); };
   return (
-    <Modal open={open} onClose={onClose} title={net ? `Edit ${net.name}` : "New network"} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={submit}>{net ? "Save" : "Create network"}</Button></>}>
+    <Modal open={open} onClose={onClose} title={net ? `Edit ${net.name}` : "New network"} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={busy} onClick={() => void submit()}>{net ? "Save" : "Create network"}</Button></>}>
       <div className="space-y-4">
         {err && <Notice tone="bad">{err}</Notice>}
         <Field label="Name"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Finance core" /></Field>
@@ -170,7 +179,7 @@ function NetworkDialog({ open, net, onClose }: { open: boolean; net: AgentNetwor
 }
 
 function MembersDialog({ net, onClose }: { net: AgentNetwork | null; onClose: () => void }) {
-  const { agents } = useAgents();
+  const { agents, live: isLive } = useNetworkData(); const ops = useNetworkOps(isLive); const can = useAgentsCan(); const may = !isLive || can("network");
   const live = agents.filter((a) => a.state !== "retired");
   return (
     <Modal open={!!net} onClose={onClose} title={net ? `Members of ${net.name}` : "Members"} footer={<Button variant="primary" onClick={onClose}>Done</Button>}>
@@ -179,7 +188,7 @@ function MembersDialog({ net, onClose }: { net: AgentNetwork | null; onClose: ()
         <ul className="divide-y divide-border rounded-md border border-border">
           {live.map((a) => { const inIt = a.network?.network === net.id; const priv = inIt && a.network?.reach === "private"; return (
             <li key={a.id} className="flex items-center gap-3 px-3 py-2">
-              <input id={`m-${a.id}`} type="checkbox" className="accent-[#07191E]" checked={inIt} disabled={priv} onChange={(e) => { const r = agentNetworks.setMember(net.id, a.id, e.target.checked); if (!r.ok) toast(r.error, "error"); }} />
+              <input id={`m-${a.id}`} type="checkbox" className="accent-[#07191E]" checked={inIt} disabled={priv || !may} onChange={async (e) => { const r = await ops.setMember(net.id, a.id, e.target.checked); if (!r.ok) toast(r.error, "error"); }} />
               <label htmlFor={`m-${a.id}`} className="flex-1 text-[13px]"><span className="font-medium">{a.title}</span><span className="text-text-tertiary"> {a.department}</span></label>
               {priv && <span className="text-xs text-text-tertiary">Private to it</span>}
               {!inIt && a.network?.network && <span className="text-xs text-text-tertiary">In {agents.length ? "another network" : ""}</span>}
@@ -191,7 +200,7 @@ function MembersDialog({ net, onClose }: { net: AgentNetwork | null; onClose: ()
 }
 
 function PeersDialog({ net, onClose }: { net: AgentNetwork | null; onClose: () => void }) {
-  const { networks } = useAgents();
+  const { networks, live: isLive } = useNetworkData(); const ops = useNetworkOps(isLive); const can = useAgentsCan(); const may = !isLive || can("networks");
   const cur = networks.find((n) => n.id === net?.id);
   return (
     <Modal open={!!net} onClose={onClose} title={net ? `Peering for ${net.name}` : "Peering"} footer={<Button variant="primary" onClick={onClose}>Done</Button>}>
@@ -200,7 +209,7 @@ function PeersDialog({ net, onClose }: { net: AgentNetwork | null; onClose: () =
         <ul className="divide-y divide-border rounded-md border border-border">
           {networks.filter((n) => n.id !== cur.id).map((n) => { const on = cur.peers.includes(n.id); return (
             <li key={n.id} className="flex items-center gap-3 px-3 py-2">
-              <input id={`p-${n.id}`} type="checkbox" className="accent-[#07191E]" checked={on} onChange={(e) => agentNetworks.setPeers(cur.id, e.target.checked ? [...cur.peers, n.id] : cur.peers.filter((x) => x !== n.id))} />
+              <input id={`p-${n.id}`} type="checkbox" className="accent-[#07191E]" checked={on} disabled={!may} onChange={async (e) => { const r = await ops.setPeers(cur.id, e.target.checked ? [...cur.peers, n.id] : cur.peers.filter((x) => x !== n.id)); if (!r.ok) toast(r.error, "error"); }} />
               <label htmlFor={`p-${n.id}`} className="flex-1 text-[13px]"><span className="font-medium">{n.name}</span><span className="text-text-tertiary"> {n.kind}</span></label>
               {on && <Check size={14} className="text-status-healthy" />}
             </li>); })}

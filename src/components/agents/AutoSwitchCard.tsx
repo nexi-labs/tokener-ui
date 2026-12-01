@@ -10,6 +10,8 @@ import { PRESETS, SIGNALS, SIGNAL_BY_ID, defaultAutoSwitch, describeCondition, e
 import { RUNTIMES, RUNTIME_BY_ID, type RuntimeKind } from "@/lib/agents/execution";
 import { REAL_TICK_MS, SCENARIOS, loadSim, useLoadSim } from "@/lib/agents/loadsim";
 import type { Agent } from "@/lib/agents/types";
+import { useAgentsLive } from "@/lib/agents/live/store";
+import { LiveWatching } from "@/components/agents/live/Watching";
 
 /** The form components fill their container, so a width is given to a wrapper. */
 const Sel = ({ w, ...p }: React.SelectHTMLAttributes<HTMLSelectElement> & { w?: string }) => <div className={w}><Select {...p} /></div>;
@@ -23,6 +25,7 @@ const clock = (t: number) => new Date(t).toISOString().slice(11, 16);
  * it is saved with them. Beneath it, for a saved policy, is what the platform is seeing now, what it decided, and every move it has made.
  */
 export function AutoSwitchCard({ a, value, onChange, lock, saved, dirty }: { a: Agent; value: AutoSwitch | undefined; onChange: (v: AutoSwitch) => void; lock: boolean; saved: AutoSwitch | undefined; dirty: boolean }) {
+  const live = useAgentsLive();
   const v = value ?? defaultAutoSwitch(); const durable = !!a.execution?.durable;
   const issues = validateAutoSwitch(value); const errors = issues.filter((i) => i.level === "error"); const warns = issues.filter((i) => i.level === "warning");
   const set = (p: Partial<AutoSwitch>) => onChange({ ...v, ...p });
@@ -90,7 +93,7 @@ export function AutoSwitchCard({ a, value, onChange, lock, saved, dirty }: { a: 
         {warns.length > 0 && <Notice tone="warn" title="Worth a look"><ul className="list-disc pl-4 space-y-0.5">{warns.map((i, k) => <li key={k}>{i.message}</li>)}</ul></Notice>}
         {v.enabled && dirty && <p className="text-xs text-text-tertiary">Changes to the rules apply when you save the runtime settings.</p>}
 
-        {saved?.enabled && <Watching a={a} />}
+        {saved?.enabled && (live ? <LiveWatching a={a} /> : <Watching a={a} />)}
       </CardBody>
     </Card>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useAgentsLive, useLiveAgents } from "@/lib/agents/live/store";
 import clsx from "clsx";
 import { Badge } from "@/components/ui/Badge";
 import { NodeIcon } from "@/components/studio/icons";
@@ -57,7 +58,8 @@ export function Section({ title, hint, action, children, className }: { title: s
 
 /** One colour for each agent, the same on every screen. */
 export function useAgentColors(): Record<string, string> {
-  const { agents } = useAgents();
+  const sample = useAgents().agents; const live = useAgentsLive(); const liveAgents = useLiveAgents();
+  const agents = live ? liveAgents : sample;
   return useMemo(() => agentColors(agents), [agents]);
 }
 

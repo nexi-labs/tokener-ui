@@ -12,7 +12,7 @@ export function DocsNav({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
   const [open, setOpen] = useState<Set<string>>(new Set());
   useEffect(() => {
-    const s = SECTIONS.find((x) => path.startsWith(`/docs/${x.id}/`));
+    const s = SECTIONS.find((x) => path === `/docs/${x.id}` || path.startsWith(`/docs/${x.id}/`));
     if (s) setOpen((p) => (p.has(s.id) ? p : new Set(p).add(s.id)));
   }, [path]);
   const toggle = (id: string) => setOpen((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
@@ -23,9 +23,10 @@ export function DocsNav({ onNavigate }: { onNavigate?: () => void }) {
         const isOpen = open.has(s.id);
         return (
           <div key={s.id} className="mt-1">
-            <button type="button" onClick={() => toggle(s.id)} aria-expanded={isOpen} className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-left text-[13px] font-semibold text-text-primary hover:bg-surface-subtle">
-              <span>{s.title}</span><ChevronDown size={14} className={clsx("text-text-tertiary transition-transform", !isOpen && "-rotate-90")} aria-hidden />
-            </button>
+            <div className={clsx("flex items-center rounded-md hover:bg-surface-subtle", path === `/docs/${s.id}` && "bg-surface-muted")}>
+              <Link href={`/docs/${s.id}`} onClick={onNavigate} className="flex-1 min-w-0 px-2.5 py-1.5 text-[13px] font-semibold text-text-primary">{s.title}</Link>
+              <button type="button" onClick={() => toggle(s.id)} aria-expanded={isOpen} aria-label={`${isOpen ? "Collapse" : "Expand"} ${s.title}`} className="h-7 w-7 mr-1 grid place-items-center rounded text-text-tertiary hover:text-text-primary"><ChevronDown size={14} className={clsx("transition-transform", !isOpen && "-rotate-90")} aria-hidden /></button>
+            </div>
             {isOpen && (
               <ul className="list-none m-0 p-0 ml-2.5 pl-2.5 border-l border-border mb-1.5">
                 {s.pages.map((p) => {

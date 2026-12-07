@@ -3,10 +3,13 @@
 import { useMemo } from "react";
 import { agentNetworks, meshes as sampleMeshOps, useAgents, type AgentsState } from "@/lib/agents/store";
 import type { Mesh, MeshStatus } from "@/lib/agents/mesh";
-import { agentsDriver, toApproval, useAgentsLive, useLiveAgents, useLiveApprovals, useLiveMeshes, useLiveNetworks, useLiveSpaces, useLiveTraces, useLiveWorkflows } from "@/lib/agents/live/store";
+import { agentsDriver, toApproval, useLiveEvals, useAgentsLive, useLiveAgents, useLiveApprovals, useLiveMeshes, useLiveNetworks, useLiveSpaces, useLiveTraces, useLiveWorkflows } from "@/lib/agents/live/store";
 import { agentsStoreApprovals } from "@/lib/agents/store";
 import type { Approval, Outcome as DecisionOutcome } from "@/lib/agents/approvals";
-import { contexts, workflows as wfSample } from "@/lib/agents/store";
+import { agents as agentsSample, contexts, evals as evalSample, workflows as wfSample } from "@/lib/agents/store";
+import type { ForgeSpec } from "@/lib/agents/codegen";
+import type { NetworkConfig } from "@/lib/agents/network";
+import { DEFAULT_SCORERS, nextCaseId, type EvalRun, type EvalSuite } from "@/lib/agents/evals";
 import type { Space } from "@/lib/agents/context";
 import type { Trace, Workflow } from "@/lib/agents/types";
 import type { Hub } from "@/lib/agents/connectors";
@@ -146,3 +149,66 @@ export function useWorkflowOps(live: boolean) {
 }
 /** "Run now" in the sample workspace: a simulated run from each agent's typical cost and speed. It calls nothing, and a signed-in workspace does not offer it. */
 export function useWorkflowSimulator() { return (id: string) => wfSample.run(id); }
+
+/** The evaluation suites and runs a screen shows: the service's in a signed-in workspace, the sample store's in the demo. */
+export function useEvalData(): { agents: Agent[]; suites: EvalSuite[]; runs: EvalRun[]; live: boolean } {
+  const live = useAgentsLive(); const sample = useAgents(); const la = useLiveAgents(); const le = useLiveEvals();
+  return live ? { agents: la, suites: le.suites, runs: le.runs, live } : { agents: sample.agents, suites: sample.evalSuites, runs: sample.evalRuns, live };
+}
+export type EvalOutcome = { ok: true; id: string } | { ok: false; error: string };
+const evalBody = (s: EvalSuite, cases = s.cases) => ({ agentId: s.agentId, name: s.name, description: s.description, scorers: s.scorers, cases: cases.map(({ wrong: _w, ...c }) => c) });
+/**
+ * Creating a suite, adding and removing its cases, deleting it, and running it. In a signed-in workspace the first four are calls to the service. A run is not: the service does not run an agent,
+ * it keeps what an evaluation runner reports, so only the sample workspace offers "Run suite".
+ */
+export function useEvalOps(live: boolean) {
+  return {
+    createSuite: async (agentId: string, name: string): Promise<EvalOutcome> => {
+      if (!live) { const r = evalSample.createSuite(agentId, name); return r.ok ? { ok: true, id: r.value.id } : { ok: false, error: r.error }; }
+      const r = await agentsDriver().createEvalSuite({ agentId, name, description: "", scorers: DEFAULT_SCORERS, cases: [] });
+      return r.ok ? { ok: true, id: r.suite.id } : { ok: false, error: r.error };
+    },
+    addCase: async (suite: EvalSuite, input: string, expected: string): Promise<EvalOutcome> => {
+      if (!live) { const r = evalSample.addCase(suite.id, { input, expected }); return r.ok ? { ok: true, id: r.value.id } : { ok: false, error: r.error }; }
+      if (!input.trim() || !expected.trim()) return { ok: false, error: "A case needs an input and the answer you expect." };
+      const id = nextCaseId(suite.cases);
+      const r = await agentsDriver().saveEvalSuite(suite.id, evalBody(suite, [...suite.cases, { id, input: input.trim(), expected: expected.trim(), wrong: "", tags: [] }]));
+      return r.ok ? { ok: true, id } : { ok: false, error: r.error };
+    },
+    removeCase: async (suite: EvalSuite, caseId: string): Promise<EvalOutcome> => {
+      if (!live) { evalSample.removeCase(suite.id, caseId); return { ok: true, id: caseId }; }
+      const r = await agentsDriver().saveEvalSuite(suite.id, evalBody(suite, suite.cases.filter((c) => c.id !== caseId)));
+      return r.ok ? { ok: true, id: caseId } : { ok: false, error: r.error };
+    },
+    remove: async (suiteId: string): Promise<EvalOutcome> => {
+      if (!live) { evalSample.removeSuite(suiteId); return { ok: true, id: suiteId }; }
+      const r = await agentsDriver().deleteEvalSuite(suiteId); return r.ok ? { ok: true, id: suiteId } : { ok: false, error: r.error };
+    },
+    run: (suiteId: string) => evalSample.run(suiteId),
+  };
+}
+
+/** The agents Agent Forge opens and edits: the service's in a signed-in workspace, the sample store's in the demo. */
+export function useForgeData(): { agents: Agent[]; live: boolean } {
+  const live = useAgentsLive(); const sample = useAgents(); const la = useLiveAgents();
+  return { agents: live ? la : sample.agents, live };
+}
+export type ForgeOutcome = { ok: true; id: string; title: string } | { ok: false; error: string };
+/**
+ * Building an agent in Forge and saving it again. In a signed-in workspace both are calls to the service, which registers or updates the agent and keeps the spec; the network settings chosen in Forge
+ * are saved to the agent right after it is built. Generating the project stays in the console.
+ */
+export function useForgeOps(live: boolean) {
+  return {
+    create: async (spec: ForgeSpec, network?: NetworkConfig): Promise<ForgeOutcome> => {
+      if (!live) { const r = agentsSample.createFromForge(spec, network); return r.ok ? { ok: true, id: r.value.id, title: r.value.title } : { ok: false, error: r.error }; }
+      const r = await agentsDriver().buildForge(spec); if (!r.ok) return { ok: false, error: r.error };
+      if (network) { const n = await agentsDriver().saveSetup(r.agent.id, network); if (!n.ok) return { ok: false, error: `${r.agent.title} was created, but its network settings were refused: ${n.error}` }; }
+      return { ok: true, id: r.agent.id, title: r.agent.title };
+    },
+    update: async (id: string, spec: ForgeSpec): Promise<ForgeOutcome> => {
+      if (!live) { const r = agentsSample.updateFromForge(id, spec); return r.ok ? { ok: true, id: r.value.id, title: r.value.title } : { ok: false, error: r.error }; }
+      const r = await agentsDriver().saveForge(id, spec); return r.ok ? { ok: true, id: r.agent.id, title: r.agent.title } : { ok: false, error: r.error };
+    },
+  };
+}

@@ -1,11 +1,10 @@
-import { ConsoleLink } from "@/components/auth/ConsoleLink";
 import { DemoLink } from "@/components/auth/DemoLink";
 import Link from "next/link";
 import { siOpenai, siAnthropic, siGooglegemini, siAmazonwebservices, siGooglecloud, siOllama, siHuggingface, siKubernetes, siVault, siStripe, siSlack, siOkta, siKeycloak } from "simple-icons";
 import { ShieldCheck, Gauge, KeyRound, Network, Cloud, Server, Lock, Boxes, Plane } from "lucide-react";
 import { SimpleIcon } from "@/components/icons/SimpleIcon";
 import { Container, Eyebrow, H2, Lead, LinkButton, TextLink, Screenshot, CtaBand, GridBackdrop } from "@/components/site/ui";
-import { HeroCarousel } from "@/components/site/HeroCarousel";
+import { ControlPlaneDiagram } from "@/components/site/ControlPlaneDiagram";
 import { CodeTabs } from "@/components/site/CodeTabs";
 import { Pipeline } from "@/components/flow/Pipeline";
 import { PRODUCTS, SOLUTIONS } from "@/lib/site";
@@ -13,7 +12,6 @@ import { MLOPS_TOPICS } from "@/lib/mlops-site";
 import { AGENT_OS_TOPICS } from "@/lib/agent-os-site";
 import { USE_CASE_CATALOG } from "@/lib/usecases/catalog";
 import { KeyRound as K2, FileSearch, Calculator, Route, Receipt, Wallet, Shrink } from "lucide-react";
-import Image from "next/image";
 import { FlowScene } from "@/components/site/FlowScene";
 import { SCENES } from "@/lib/scenes";
 import { IntegrationHub } from "@/components/site/IntegrationHub";
@@ -79,31 +77,27 @@ const DEPLOY = [
 export default function HomePage() {
   return (
     <>
-      <section className="bg-ink-800 relative overflow-hidden">
-        <GridBackdrop />
-        <Container className="relative pt-16 sm:pt-24 pb-16 grid lg:grid-cols-[1.1fr_1fr] gap-12 lg:gap-16 items-center">
-          <div>
-            <Eyebrow dark>The enterprise AI control plane</Eyebrow>
-            <h1 className="text-[2.3rem] sm:text-[3rem] xl:text-[3.4rem] text-balance leading-[1.06] font-semibold tracking-[-0.03em] text-text-inverse">
-              One control plane for all your AI.
-            </h1>
-            <Lead dark>
-              Govern the gateway, the models and the agents in one place.
-            </Lead>
-            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <LinkButton href="/signup" arrow>Get started free</LinkButton>
-              <LinkButton href="/demo" variant="ghost-dark">Book a demo</LinkButton>
-              <DemoLink href="/dashboard" className="text-sm font-semibold text-text-inverse/80 hover:text-text-inverse underline underline-offset-4 decoration-white/25 hover:decoration-accent-500 transition-colors">Try the sample workspace</DemoLink>
-            </div>
+      <section className="relative overflow-hidden">
+        <Container className="relative pt-20 sm:pt-28 pb-14 sm:pb-20 text-center flex flex-col items-center">
+          <Eyebrow>The enterprise AI control plane</Eyebrow>
+          <h1 className="font-canela max-w-5xl text-[2.8rem] sm:text-[4.2rem] xl:text-[5rem] leading-[1.02] font-light tracking-[-0.02em] text-text-primary">
+            <span className="block"><span className="inline-block">Every model.</span> <span className="inline-block">Every agent.</span></span>
+            <span className="block">Under control.</span>
+          </h1>
+          <p className="mt-7 max-w-xl text-base sm:text-lg leading-relaxed text-text-secondary text-balance">
+            Route, govern and audit all your AI from one place. Know who used what, cap what it costs, and stop what should not run.
+          </p>
+          <div className="mt-10 flex flex-wrap justify-center items-center gap-3">
+            <LinkButton href="/signup" arrow>Get started free</LinkButton>
+            <LinkButton href="/demo" variant="outline">Book a demo</LinkButton>
           </div>
-          <HeroCarousel />
+          <DemoLink href="/dashboard" className="mt-6 text-sm font-semibold text-text-secondary hover:text-text-primary underline underline-offset-4 decoration-border-strong hover:decoration-accent-500 transition-colors">Try the sample workspace</DemoLink>
         </Container>
       </section>
 
-      {/* Product shot straddles the dark and light backgrounds */}
-      <div className="bg-[linear-gradient(to_bottom,#07191E_45%,#ffffff_45%)]">
+      <div className="pb-20 sm:pb-24">
         <Container>
-          <Screenshot src="/screens/dashboard.webp" url="app.tokener.io/dashboard" alt="tok∑ner dashboard showing spend, live tokens, and provider health" priority />
+          <ControlPlaneDiagram />
         </Container>
       </div>
 
@@ -121,12 +115,12 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-24 border-b border-border">
+      <section className="py-20 sm:py-28 border-b border-border">
         <Container>
           <Eyebrow>Why a control plane</Eyebrow>
           <H2>The same questions, answered in seconds instead of weeks.</H2>
           <div className="mt-12 grid lg:grid-cols-2 gap-6">
-            <div className="rounded-2xl border border-border p-8">
+            <div className="rounded-2xl border border-border p-8 bg-surface">
               <h3 className="text-sm font-mono uppercase tracking-[0.14em] text-text-tertiary">Without tok&#8721;ner</h3>
               <ul className="mt-6 flex flex-col gap-4 text-[15px] text-text-secondary">
                 {["Provider keys sit in configuration files across dozens of repositories.", "Spend is discovered on the invoice, a month after it happened.", "A provider outage becomes your outage, and the fix is a code change.", "Security asks who used which model with which data, and the answer is a project.", "Every team builds its own retry, logging and limits, and none of them match."].map((x) => (
@@ -231,7 +225,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-24 bg-surface-subtle border-y border-border">
+      <section className="py-20 sm:py-28 bg-surface-subtle border-y border-border">
         <Container>
           <Eyebrow>Request lifecycle</Eyebrow>
           <H2>Eight gates between your app and the model.</H2>
@@ -262,11 +256,11 @@ export default function HomePage() {
         { p: PRODUCTS[3], flip: false },
         { p: PRODUCTS[4], flip: true },
       ].map(({ p, flip }, i) => (
-        <section key={p.slug} className={i % 2 === 0 ? "py-20 sm:py-24" : "py-20 sm:py-24 bg-surface-subtle border-y border-border"}>
+        <section key={p.slug} className={i % 2 === 0 ? "py-20 sm:py-28" : "py-20 sm:py-28 bg-surface-subtle border-y border-border"}>
           <Container className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div className={flip ? "lg:order-2" : ""}>
               <Eyebrow>{p.name}</Eyebrow>
-              <H2 className="text-[1.7rem] sm:text-[2.1rem]">{p.headline}</H2>
+              <H2 className="text-[1.9rem] sm:text-[2.5rem]">{p.headline}</H2>
               <Lead>{p.body}</Lead>
               <ul className="mt-6 flex flex-col gap-2.5">
                 {p.bullets.slice(0, 3).map((b) => (
@@ -285,7 +279,7 @@ export default function HomePage() {
         </section>
       ))}
 
-      <section className="py-20 sm:py-24 bg-surface-subtle border-y border-border">
+      <section className="py-20 sm:py-28 bg-surface-subtle border-y border-border">
         <Container>
           <Eyebrow>In practice</Eyebrow>
           <H2>One control plane, drawn for six kinds of work.</H2>
@@ -340,7 +334,7 @@ export default function HomePage() {
               { t: "Your own models, as tools", b: "Host a model on your GPUs or connect one you run, put it behind the gateway, and offer it to chosen agents as an MCP tool. The AI canvas draws the path, with who may call it." },
               { t: "Production with a gate", b: "Policy checks, approvals and canary rollouts sit in front of every production change, and the audit trail records who decided." },
             ].map((c) => (
-              <div key={c.t} className="rounded-xl border border-border p-6">
+              <div key={c.t} className="rounded-xl border border-border p-6 bg-surface">
                 <h3 className="font-semibold text-text-primary">{c.t}</h3>
                 <p className="text-sm text-text-secondary mt-2 leading-relaxed">{c.b}</p>
               </div>
@@ -374,21 +368,6 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-24 bg-surface-subtle border-y border-border">
-        <Container className="grid lg:grid-cols-[1fr_auto] gap-12 items-center">
-          <div>
-            <Eyebrow>Responsive by design</Eyebrow>
-            <H2>The console follows you to any screen.</H2>
-            <Lead>The navigation collapses into categories on login, becomes an icon rail on tablets, and opens as a drawer on phones, so on-call checks do not need a laptop.</Lead>
-            <div className="mt-6"><ConsoleLink href="/dashboard" variant="ink" arrow signedOut="Sign in to open the console">Open the console</ConsoleLink></div>
-          </div>
-          <div className="flex gap-5 justify-center">
-            <Image src="/screens/mobile-dashboard.webp" alt="Dashboard on a phone" width={780} height={1688} unoptimized className="w-[170px] sm:w-[200px] h-auto rounded-2xl border border-border-strong shadow-popover" />
-            <Image src="/screens/mobile-menu.webp" alt="Navigation drawer on a phone" width={780} height={1688} unoptimized className="w-[170px] sm:w-[200px] h-auto rounded-2xl border border-border-strong shadow-popover mt-8" />
-          </div>
-        </Container>
-      </section>
-
       <section className="py-20 sm:py-28">
         <Container>
           <Eyebrow>Deploy anywhere</Eyebrow>
@@ -397,7 +376,7 @@ export default function HomePage() {
             {DEPLOY.map((d) => {
               const Icon = d.icon;
               return (
-                <div key={d.name} className="rounded-lg border border-border p-5">
+                <div key={d.name} className="rounded-lg border border-border p-5 bg-surface">
                   <Icon size={20} strokeWidth={1.6} className="text-ink-500 mb-3" />
                   <div className="text-sm font-semibold text-text-primary">{d.name}</div>
                   <div className="text-xs text-text-secondary mt-1 leading-snug">{d.body}</div>

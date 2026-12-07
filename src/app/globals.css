@@ -49,6 +49,12 @@
    * use next to their product UI. System serif stack, no network font fetch (see the sans
    * stack's note above for why that matters for this platform's air-gapped target).
    */
+  /*
+   * Canela is a commercial typeface (Commercial Type) and its files are not in this repository. The stack uses it when the file is installed
+   * or declared in an @font-face (see docs/development/brand-fonts.md), and otherwise falls back to Fraunces, which is bundled and
+   * self-hosted, then to a system serif. Fraunces is a variable-style serif, so use font-light for large headlines.
+   */
+  --font-canela: "Canela", "Canela Text", "Fraunces", Georgia, "Iowan Old Style", ui-serif, serif;
   --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino,
     ui-serif, serif;
 }
@@ -141,9 +147,11 @@ body {
 @keyframes tok-ping { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.42); opacity: 0; } }
 .tok-ping { transform-box: fill-box; transform-origin: center; animation: tok-ping 1.6s ease-out infinite; }
 .tok-ping-slow { transform-box: fill-box; transform-origin: center; animation: tok-ping 2.4s ease-out infinite; }
+@keyframes tok-dash { to { stroke-dashoffset: -20; } }
+.tok-dash { animation: tok-dash 1.6s linear infinite; }
 @keyframes tok-spin { to { transform: rotate(360deg); } }
 .tok-spin { transform-box: fill-box; transform-origin: center; animation: tok-spin 2.8s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .tok-ping, .tok-ping-slow, .tok-spin, .tok-flow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tok-ping, .tok-ping-slow, .tok-spin, .tok-flow, .tok-dash { animation: none; } }
 
 /* Slow continuous drift on product screenshots. */
 @keyframes tok-pan {

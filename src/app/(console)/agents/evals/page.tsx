@@ -10,7 +10,9 @@ import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field, Input, Select } from "@/components/ui/Form";
 import { Kpi, Modal, Notice, Tabs } from "@/components/mlops/ui";
-import { evals, useAgents } from "@/lib/agents/store";
+import { useEvalData, useEvalOps } from "@/components/agents/networkData";
+import type { EvalSuite } from "@/lib/agents/evals";
+import type { Agent } from "@/lib/agents/types";
 import { SCORER_BY_KIND, compareRuns, runsToCsv, type EvalRun } from "@/lib/agents/evals";
 import { ago } from "@/lib/agents/format";
 import { toast } from "@/lib/mlops/toast";
@@ -20,7 +22,9 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 const usd = (n: number) => `$${n.toFixed(n < 1 ? 3 : 2)}`;
 
 export default function EvalsPage() {
-  const s = useAgents(); const [sel, setSel] = useState(s.evalSuites[0]?.id ?? ""); const [tab, setTab] = useState<Tab>("runs"); const [open, setOpen] = useState(false);
+  const { agents, suites, runs: allRuns, live } = useEvalData(); const ops = useEvalOps(live);
+  const s = { agents, evalSuites: suites, evalRuns: allRuns };
+  const [sel, setSel] = useState(""); const [tab, setTab] = useState<Tab>("runs"); const [open, setOpen] = useState(false); const [asking, setAsking] = useState(false);
   const suite = s.evalSuites.find((x) => x.id === sel) ?? s.evalSuites[0];
   const agent = (id: string) => s.agents.find((a) => a.id === id);
   const runsOf = (id: string) => s.evalRuns.filter((r) => r.suiteId === id).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
@@ -34,7 +38,9 @@ export default function EvalsPage() {
         <div className="flex gap-2"><Button variant="secondary" onClick={csv}><Download size={14} /> Export runs</Button><Button variant="primary" onClick={() => setOpen(true)}><Plus size={15} /> New suite</Button></div>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"><Kpi label="Suites" value={s.evalSuites.length} /><Kpi label="Runs" value={all.length} /><Kpi label="Latest runs failing" value={failing} tone={failing ? "bad" : undefined} sub={failing ? "Below their pass bar" : "All passing"} /><Kpi label="Cases" value={s.evalSuites.reduce((n, x) => n + x.cases.length, 0)} /></div>
-      <Notice tone="info" title="Scoring is simulated here">In the sample workspace the agent is simulated and scores come from a seeded model of quality. Time and cost come from the generated trace. Real runs need the Agent OS API.</Notice>
+      {live
+        ? <Notice tone="info" title="Runs are reported by your evaluation runner">Agent OS keeps the suites and what a runner reports for them. It does not run an agent itself: the CLI, a deploy gate or a schedule sends each run to POST /eval-suites/{"{suiteId}"}/runs with a score for every case, and the service works out the pass rate, mean score, cost and p95 from those scores.</Notice>
+        : <Notice tone="info" title="Scoring is simulated here">In the sample workspace the agent is simulated and scores come from a seeded model of quality. Time and cost come from the generated trace. Real runs need the Agent OS API.</Notice>}
       {!suite ? <div className="mt-5"><EmptyState icon={FlaskConical} title="No suites yet" description="A suite holds the cases and scorers for one agent." action={<Button variant="primary" onClick={() => setOpen(true)}>New suite</Button>} /></div> : (
         <div className="grid lg:grid-cols-[320px_1fr] gap-5 items-start pt-5">
           <Card><ul className="divide-y divide-border">{s.evalSuites.map((x) => { const l = latest(x.id); return (
@@ -42,23 +48,25 @@ export default function EvalsPage() {
               <div className="flex items-center justify-between gap-2"><span className="text-sm font-medium">{x.name}</span>{l && <Badge tone={l.status === "passed" ? "healthy" : "down"}>{pct(l.passRate)}</Badge>}</div>
               <div className="text-xs text-text-tertiary mt-0.5">{agent(x.agentId)?.title ?? x.agentId}, {x.cases.length} cases</div></button></li>); })}</ul></Card>
           <div className="space-y-5">
-            <Card><CardHeader title={suite.name} subtitle={suite.description || `For ${agent(suite.agentId)?.title}`} action={<Button variant="primary" onClick={() => { const r = evals.run(suite.id); r.ok ? toast(`Run ${r.value.status}: ${pct(r.value.passRate)} passed`, r.value.status === "passed" ? "success" : "error") : toast(r.error, "error"); }}><Play size={14} /> Run suite</Button>} />
+            <Card><CardHeader title={suite.name} subtitle={suite.description || `For ${agent(suite.agentId)?.title}`} action={<div className="flex gap-2">{!live && <Button variant="primary" onClick={() => { const r = ops.run(suite.id); r.ok ? toast(`Run ${r.value.status}: ${pct(r.value.passRate)} passed`, r.value.status === "passed" ? "success" : "error") : toast(r.error, "error"); }}><Play size={14} /> Run suite</Button>}
+              <Button variant="secondary" onClick={() => setAsking(true)}><Trash2 size={14} /> Delete suite</Button></div>} />
               <CardBody className="pt-0"><Tabs<Tab> label="Suite sections" value={tab} onChange={setTab} tabs={[{ id: "runs", label: "Runs", count: runsOf(suite.id).length }, { id: "cases", label: "Cases", count: suite.cases.length }, { id: "scorers", label: "Scorers", count: suite.scorers.length }]} /></CardBody></Card>
-            {tab === "runs" && <Runs suiteId={suite.id} runs={runsOf(suite.id)} />}
-            {tab === "cases" && <Cases suiteId={suite.id} />}
+            {tab === "runs" && <Runs key={suite.id} suite={suite} runs={runsOf(suite.id)} live={live} />}
+            {tab === "cases" && <Cases suite={suite} ops={ops} />}
             {tab === "scorers" && <Card><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-text-tertiary border-b border-border"><th className="px-5 py-2.5 font-medium">Scorer</th><th className="px-3 font-medium">Kind</th><th className="px-3 font-medium">Bar</th><th className="px-3 font-medium">Weight</th></tr></thead><tbody className="divide-y divide-border">{suite.scorers.map((x) => <tr key={x.id}><td className="px-5 py-2.5"><div className="font-medium">{x.label}</div><div className="text-xs text-text-tertiary">{x.detail}</div></td><td className="px-3 text-text-secondary">{SCORER_BY_KIND[x.kind].label}</td><td className="px-3 tabular-nums">{SCORER_BY_KIND[x.kind].unit === "score" ? pct(x.threshold) : SCORER_BY_KIND[x.kind].unit === "ms" ? `${x.threshold} ms` : usd(x.threshold)}</td><td className="px-3 tabular-nums">{x.weight}</td></tr>)}</tbody></table></div></Card>}
           </div>
         </div>
       )}
-      {open && <NewSuite onClose={() => setOpen(false)} onSaved={(id) => { setSel(id); setTab("cases"); setOpen(false); }} />}
+      {open && <NewSuite agents={agents} ops={ops} onClose={() => setOpen(false)} onSaved={(id) => { setSel(id); setTab("cases"); setOpen(false); }} />}
+      {asking && suite && <Modal open onClose={() => setAsking(false)} title="Delete this suite?" footer={<><Button variant="secondary" onClick={() => setAsking(false)}>Keep it</Button><Button variant="primary" onClick={async () => { const r = await ops.remove(suite.id); setAsking(false); if (r.ok) { setSel(""); toast("Suite deleted", "success"); } else toast(r.error, "error"); }}>Delete suite</Button></>}>
+        <p className="text-sm text-text-secondary">{suite.name} and its {runsOf(suite.id).length} runs are deleted. The traces of those runs stay in Agent Traces.</p></Modal>}
     </>
   );
 }
 
-function Runs({ suiteId, runs }: { suiteId: string; runs: EvalRun[] }) {
+function Runs({ suite, runs, live }: { suite: EvalSuite; runs: EvalRun[]; live: boolean }) {
   const [open, setOpen] = useState<string>(runs.at(-1)?.id ?? ""); const [onlyFail, setOnlyFail] = useState(false);
-  const suite = useAgents().evalSuites.find((x) => x.id === suiteId)!;
-  if (!runs.length) return <EmptyState icon={FlaskConical} title="No runs yet" description="Run the suite to score every case." />;
+  if (!runs.length) return <EmptyState icon={FlaskConical} title="No runs yet" description={live ? "A run appears here when your evaluation runner reports one." : "Run the suite to score every case."} />;
   const run = runs.find((r) => r.id === open) ?? runs.at(-1)!; const prev = runs[runs.findIndex((r) => r.id === run.id) - 1]; const diff = compareRuns(prev, run);
   const caseOf = (id: string) => suite.cases.find((c) => c.id === id);
   const W = 640, H = 120, step = runs.length > 1 ? (W - 40) / (runs.length - 1) : 0;
@@ -83,21 +91,21 @@ function Runs({ suiteId, runs }: { suiteId: string; runs: EvalRun[] }) {
   );
 }
 
-function Cases({ suiteId }: { suiteId: string }) {
-  const suite = useAgents().evalSuites.find((x) => x.id === suiteId)!; const [input, setInput] = useState(""); const [expected, setExpected] = useState(""); const [err, setErr] = useState("");
+function Cases({ suite, ops }: { suite: EvalSuite; ops: ReturnType<typeof useEvalOps> }) {
+  const [input, setInput] = useState(""); const [expected, setExpected] = useState(""); const [err, setErr] = useState("");
   return (
     <Card><CardHeader title="Cases" subtitle="One input and the answer you expect. A scorer decides what counts as a match." /><CardBody className="space-y-4">
-      <div className="rounded-md border border-border divide-y divide-border">{suite.cases.map((c) => <div key={c.id} className="flex items-start gap-3 px-4 py-3 text-sm"><span className="w-10 text-text-tertiary tabular-nums">{c.id}</span><div className="flex-1 min-w-0"><div>{c.input}</div><div className="text-xs text-text-tertiary mt-0.5">Expect: {c.expected}</div></div><button aria-label={`Remove ${c.id}`} onClick={() => evals.removeCase(suite.id, c.id)} className="text-text-tertiary hover:text-status-down"><Trash2 size={15} /></button></div>)}{suite.cases.length === 0 && <p className="px-4 py-5 text-sm text-text-secondary">No cases yet.</p>}</div>
-      <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end"><Field label="Input"><Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Where is my order 4411?" /></Field><Field label="Expected answer"><Input value={expected} onChange={(e) => setExpected(e.target.value)} placeholder="It ships Tuesday" /></Field><Button variant="secondary" onClick={() => { const r = evals.addCase(suite.id, { input, expected }); if (!r.ok) return setErr(r.error); setErr(""); setInput(""); setExpected(""); }}>Add case</Button></div>
+      <div className="rounded-md border border-border divide-y divide-border">{suite.cases.map((c) => <div key={c.id} className="flex items-start gap-3 px-4 py-3 text-sm"><span className="w-10 text-text-tertiary tabular-nums">{c.id}</span><div className="flex-1 min-w-0"><div>{c.input}</div><div className="text-xs text-text-tertiary mt-0.5">Expect: {c.expected}</div></div><button aria-label={`Remove ${c.id}`} onClick={async () => { const r = await ops.removeCase(suite, c.id); if (!r.ok) setErr(r.error); }} className="text-text-tertiary hover:text-status-down"><Trash2 size={15} /></button></div>)}{suite.cases.length === 0 && <p className="px-4 py-5 text-sm text-text-secondary">No cases yet.</p>}</div>
+      <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end"><Field label="Input"><Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Where is my order 4411?" /></Field><Field label="Expected answer"><Input value={expected} onChange={(e) => setExpected(e.target.value)} placeholder="It ships Tuesday" /></Field><Button variant="secondary" onClick={async () => { const r = await ops.addCase(suite, input, expected); if (!r.ok) return setErr(r.error); setErr(""); setInput(""); setExpected(""); }}>Add case</Button></div>
       {err && <Notice tone="bad">{err}</Notice>}</CardBody></Card>
   );
 }
 
-function NewSuite({ onClose, onSaved }: { onClose: () => void; onSaved: (id: string) => void }) {
-  const { agents } = useAgents(); const usable = useMemo(() => agents.filter((a) => a.control !== "inventory" && a.state !== "retired"), [agents]);
+function NewSuite({ agents, ops, onClose, onSaved }: { agents: Agent[]; ops: ReturnType<typeof useEvalOps>; onClose: () => void; onSaved: (id: string) => void }) {
+  const usable = useMemo(() => agents.filter((a) => a.control !== "inventory" && a.state !== "retired"), [agents]);
   const [agentId, setAgentId] = useState(usable[0]?.id ?? ""); const [name, setName] = useState(""); const [err, setErr] = useState("");
   return (
-    <Modal open onClose={onClose} title="New suite" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={() => { const r = evals.createSuite(agentId, name); if (!r.ok) return setErr(r.error); toast("Suite created", "success"); onSaved(r.value.id); }}>Create suite</Button></>}>
+    <Modal open onClose={onClose} title="New suite" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={async () => { const r = await ops.createSuite(agentId, name); if (!r.ok) return setErr(r.error); toast("Suite created", "success"); onSaved(r.id); }}>Create suite</Button></>}>
       <div className="space-y-4"><Field label="Agent" hint="Agents that are only registered have no runs to evaluate, so they are not listed."><Select aria-label="Agent" value={agentId} onChange={(e) => setAgentId(e.target.value)}>{usable.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}</Select></Field><Field label="Name"><Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Refund policy answers" /></Field>{err && <Notice tone="bad">{err}</Notice>}</div>
     </Modal>
   );

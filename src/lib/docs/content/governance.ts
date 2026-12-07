@@ -115,6 +115,12 @@ export const GOVERNANCE: DocSection = {
       blocks: [
         { t: "h2", text: "What a budget is" },
         { t: "p", text: "A budget is one limit for one scope over one period, with one action when the limit is reached. It is how a bug or a runaway loop is kept from becoming an invoice." },
+        { t: "flow", steps: [
+          { label: "Request completes", sub: "its cost and tokens are counted", tone: "muted" },
+          { label: "Against the ceiling", sub: "set for a tenant, department or project", tone: "accent", alt: ["Below it: carries on"] },
+          { label: "The action you chose", sub: "when the ceiling is reached", tone: "ink", alt: ["Warn only", "Throttle", "Block"] },
+          { label: "Notification and ledger", sub: "a warning event is sent; the decision is recorded", tone: "muted" },
+        ], caption: "Warn only sends an event and lets traffic continue. Throttle and block act on the requests that follow." },
         { t: "demo", id: "budget-breach" },
         { t: "table", head: ["Action when reached", "What callers see"], rows: [
           ["**Warns only**", "Nothing changes. A budget warning event goes to the notification service."],
@@ -146,6 +152,12 @@ export const GOVERNANCE: DocSection = {
       role: "admin",
       blocks: [
         { t: "p", text: "A budget limits what you spend. A quota limits how fast and how much a caller can send in a window, whatever it costs. Quotas stop one noisy application from crowding out the others." },
+        { t: "flow", steps: [
+          { label: "Request arrives", sub: "from a tenant, project or application", tone: "muted" },
+          { label: "Quota check", sub: "rate and volume ceilings, separate from budgets", tone: "accent", alt: ["Over a ceiling: refused"] },
+          { label: "Budget check", sub: "cost and tokens", tone: "accent" },
+          { label: "Model", sub: "answers", tone: "muted" },
+        ], caption: "Quotas protect platform stability; budgets protect your spend. Both are checked on the way through." },
         { t: "shot", src: "governance-quotas", alt: "Quota Management with a tenant picker and a table of quotas showing scope, metric, window and limit", caption: "Quotas for the chosen tenant." },
         { t: "h2", text: "Read the list" },
         { t: "table", head: ["Column", "Meaning"], rows: [

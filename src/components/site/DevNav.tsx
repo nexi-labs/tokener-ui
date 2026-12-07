@@ -19,7 +19,7 @@ export function DevNav() {
   const path = usePathname();
   return (
     <div className="sticky top-16 z-40 bg-surface border-b border-border">
-      <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-10 xl:px-14 flex gap-1 overflow-x-auto">
+      <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 flex gap-1 overflow-x-auto">
         {TABS.map(([l, h]) => (
           <Link
             key={h}

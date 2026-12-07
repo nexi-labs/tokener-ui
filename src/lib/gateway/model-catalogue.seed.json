@@ -1,0 +1,126 @@
+[
+  {
+    "id": "amazon-ergo-1-0",
+    "vendor": "Amazon",
+    "name": "Amazon Ergo 1.0",
+    "family": "Ergo",
+    "summary": "An open-weight mixture-of-experts model for agentic coding and long-running professional tasks: 1.1 trillion parameters in total, 55 billion active per token.",
+    "released": "2026-12-01",
+    "status": "ga",
+    "openWeight": true,
+    "license": {
+      "name": "Amazon Ergo Open-Weights License",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-license.html",
+      "terms": "Free to run, fine-tune, modify and redistribute. As reported by The Next Web: a company with a model-as-a-service business above 20 million dollars of revenue in the last 12 months needs a separate written agreement with Amazon to sell it as a service; internal use and features inside your own product are exempt. Read the licence before you rely on this."
+    },
+    "inputs": ["text"],
+    "outputs": ["text"],
+    "capabilities": ["chat", "tools", "reasoning", "structured", "coding", "agents", "search", "caching"],
+    "contextTokens": 1000000,
+    "maxOutputTokens": 131072,
+    "routes": [
+      {
+        "id": "bedrock",
+        "label": "Amazon Bedrock (managed)",
+        "kind": "managed",
+        "api": "OpenAI Chat Completions",
+        "modelId": "global.amazon.ergo-1.0",
+        "endpoint": "https://bedrock-runtime.{region}.amazonaws.com/openai/v1",
+        "price": { "inPerMillion": 1.0, "outPerMillion": 3.0, "currency": "USD", "basis": "Global cross-Region, standard tier, per million tokens. The US geo profile (us.amazon.ergo-1.0) is 1.10 and 3.30." },
+        "gateway": "supported",
+        "gatewayNote": "Register Amazon Bedrock with an API key. The gateway's OpenAI-compatible adapter sends to /openai/v1/chat/completions. Ergo accepts reasoning_effort low, medium, high, xhigh or max (none is refused with a 400), and max_completion_tokens should be at least 8192 because reasoning shares that budget.",
+        "regions": "The global profile accepts requests from most AWS regions. The US profile routes to us-east-2. In-Region inference is not available. Not accepted as a source region: Bahrain (me-south-1), UAE (me-central-1), Saudi Arabia (me-central-2) and Hong Kong (ap-east-1).",
+        "provider": "bedrock-key"
+      },
+      {
+        "id": "self-host",
+        "label": "Your own GPUs (open weights)",
+        "kind": "self_hosted",
+        "api": "Open weights",
+        "modelId": "Amazon-FMR/Ergo",
+        "endpoint": "https://huggingface.co/Amazon-FMR/Ergo",
+        "gateway": "supported",
+        "gatewayNote": "Serve the weights with an inference engine that supports the model, then register the server as an OpenAI-compatible endpoint. The pages checked do not publish hardware requirements. At 1.1 trillion parameters this is a multi-node GPU job, so get Amazon's sizing before you order hardware.",
+        "regions": "Wherever you run it, which suits teams that must keep data in their own country or network.",
+        "provider": "compatible"
+      }
+    ],
+    "sources": [
+      { "title": "Amazon Ergo-1.0 on Amazon Bedrock (model card)", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html" },
+      { "title": "Amazon releases Ergo, a free 1.1 trillion-parameter open-weight model (The Next Web)", "url": "https://thenextweb.com/news/amazon-ergo-open-weight-model-trainium" },
+      { "title": "AWS unveils Amazon Ergo (ITPro)", "url": "https://www.itpro.com/artificial-intelligence/generative-ai/aws-unveils-amazon-ergo-a-new-open-weight-ai-model-for-agentic-coding-tasks" }
+    ],
+    "verifiedOn": "2026-12-03",
+    "note": "The benchmark claims are Amazon's own. Artificial Analysis, as reported by The Next Web, ranked it second among open-weight models on its Intelligence Index (38, behind Kimi K3.1 Pro at 47). Bedrock does not retain or train on your data for this model."
+  },
+  {
+    "id": "amazon-nova-2-lite",
+    "vendor": "Amazon",
+    "name": "Amazon Nova 2 Lite",
+    "family": "Nova",
+    "summary": "A fast, low-cost multimodal reasoning model for automation, document processing and customer support across text, images and video.",
+    "released": "2025-12-02",
+    "status": "ga",
+    "openWeight": false,
+    "inputs": ["text", "image", "video"],
+    "outputs": ["text"],
+    "capabilities": ["chat", "tools", "reasoning", "vision", "search", "caching"],
+    "contextTokens": 1000000,
+    "maxOutputTokens": 65536,
+    "routes": [
+      {
+        "id": "bedrock-converse",
+        "label": "Amazon Bedrock (managed)",
+        "kind": "managed",
+        "api": "Bedrock Converse or InvokeModel",
+        "modelId": "global.amazon.nova-2-lite-v1:0",
+        "endpoint": "https://bedrock-runtime.{region}.amazonaws.com",
+        "gateway": "needs_adapter",
+        "gatewayNote": "Amazon's model card lists Converse and InvokeModel only, and marks Chat Completions and the bedrock-mantle endpoint as not supported. The gateway would need a native Bedrock Converse adapter. That adapter is not built yet.",
+        "regions": "Geo cross-Region profiles for the US, EU and Japan, and a global profile. In-Region inference is not available. Extended thinking is off by default and can be set to low, medium or high.",
+        "provider": "bedrock-key"
+      }
+    ],
+    "sources": [
+      { "title": "Nova 2 Lite on Amazon Bedrock (model card)", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.md" },
+      { "title": "Introducing Amazon Nova 2 Lite (AWS News Blog)", "url": "https://aws.amazon.com/blogs/aws/introducing-amazon-nova-2-lite-a-fast-cost-effective-reasoning-model/" }
+    ],
+    "verifiedOn": "2026-12-03",
+    "note": "Amazon's page gives no price, only a link to the Bedrock pricing page, so none is shown. The card says end of life is no sooner than 2 December 2026 with a legacy period of at least six months, and shows no end-of-life date."
+  },
+  {
+    "id": "amazon-nova-2-5-sonic",
+    "vendor": "Amazon",
+    "name": "Amazon Nova 2.5 Sonic",
+    "family": "Nova",
+    "summary": "A real-time speech-to-speech model for voice agents, with better reasoning, instruction following and tool calling than Nova 2 Sonic, and lower latency.",
+    "released": "2026-10-05",
+    "status": "ga",
+    "openWeight": false,
+    "inputs": ["speech", "text"],
+    "outputs": ["speech", "text"],
+    "capabilities": ["speech", "tools", "reasoning", "agents"],
+    "contextTokens": 256000,
+    "maxOutputTokens": 65536,
+    "routes": [
+      {
+        "id": "bedrock-stream",
+        "label": "Amazon Bedrock (managed)",
+        "kind": "managed",
+        "api": "InvokeModelWithBidirectionalStream",
+        "modelId": "amazon.nova-2-5-sonic",
+        "endpoint": "https://bedrock-runtime.{region}.amazonaws.com",
+        "gateway": "planned",
+        "gatewayNote": "Voice runs over a two-way audio stream, which the gateway's request and response API does not carry. Voice agents need a streaming path in the runtime. That is planned, not started.",
+        "regions": "In-Region only, in us-east-1, us-west-2, eu-north-1 and ap-northeast-1. There are no geo or global profiles. The default limit is 20 concurrent sessions per account in each region.",
+        "provider": "bedrock-key"
+      }
+    ],
+    "sources": [
+      { "title": "Nova 2.5 Sonic on Amazon Bedrock (model card)", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-5-sonic.md" },
+      { "title": "Announcing Amazon Nova 2.5 Sonic (AWS What's New)", "url": "https://aws.amazon.com/about-aws/whats-new/2026/10/amazon-nova-2.5-Sonic/" }
+    ],
+    "verifiedOn": "2026-12-03",
+    "note": "Amazon's page gives no price. It says the price is the same as Nova 2 Sonic and links to the Bedrock pricing page, so none is shown."
+  }
+]

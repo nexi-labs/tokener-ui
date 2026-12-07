@@ -21,7 +21,7 @@ export default function ErrorsPage() {
 }`}</Code></div>
 
       <h3 className="text-lg font-semibold text-text-primary mt-12 mb-4">Blocked requests</h3>
-      <div className="rounded-xl border border-border overflow-hidden text-sm">
+      <div className="rounded-xl border border-border overflow-hidden text-sm bg-surface">
         {[
           ["policy_denied", "A policy rule refused the request. details names the rule."],
           ["budget_exceeded", "A budget at the request scope is exhausted."],

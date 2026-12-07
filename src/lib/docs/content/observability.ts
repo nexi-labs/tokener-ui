@@ -63,6 +63,11 @@ export const OBSERVABILITY: DocSection = {
       blocks: [
         { t: "h2", text: "What it is for" },
         { t: "p", text: "When someone says a call was slow, blocked or returned something unexpected, the trace is where you look. It shows the request as a path through the gateway, with the time spent in each stage and the decision made there." },
+        { t: "flow", steps: [
+          { label: "Request in", sub: "one trace id", tone: "muted" },
+          { label: "Stage by stage", sub: "each with its timing and the decision made", tone: "accent" },
+          { label: "Outcome", sub: "why it ended the way it did", tone: "ink", alt: ["Allowed", "Changed", "Rerouted", "Blocked"] },
+        ], caption: "A trace answers why a request was allowed, changed, rerouted or blocked." },
         { t: "shot", src: "start-trace", alt: "Request Trace with the list of recent requests on the left, the request path in the middle and trace details below", caption: "Recent requests on the left. The selected one is drawn as a path, with a details panel under it." },
         { t: "h2", text: "Reading a trace" },
         { t: "list", items: [
@@ -115,6 +120,12 @@ export const OBSERVABILITY: DocSection = {
       blocks: [
         { t: "h2", text: "What the log holds" },
         { t: "p", text: "Platform modules publish an audit event whenever something important changes: a budget is breached, a provider is registered, disabled or has its credential rotated, its health changes. Entries cannot be edited or deleted through the console or the API." },
+        { t: "flow", steps: [
+          { label: "Someone changes something", sub: "a policy, budget, key, role", tone: "muted" },
+          { label: "An entry is appended", sub: "who, what, when, before and after", tone: "accent" },
+          { label: "Never edited", sub: "the trail is append only", tone: "ink" },
+          { label: "Evidence package", sub: "for auditors", tone: "muted" },
+        ] },
         { t: "shot", src: "observability-audit", alt: "Audit Explorer with filters for tenant, action, actor, resource type and dates, and a table of entries", caption: "Choose a tenant, set any filters and select Apply filters." },
         { t: "h2", text: "Find an entry" },
         { t: "steps", items: [

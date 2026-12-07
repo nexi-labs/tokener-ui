@@ -42,7 +42,7 @@ export default async function UseCasesPage({ searchParams }: { searchParams: Pro
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {rag.map((u) => (
-              <Link key={u.slug} href={`/use-cases/${u.slug}`} className="group rounded-xl border border-border p-5 hover:border-border-strong hover:shadow-card transition-all">
+              <Link key={u.slug} href={`/use-cases/${u.slug}`} className="group rounded-xl border border-border p-5 hover:border-border-strong hover:shadow-card transition-all bg-surface">
                 <h3 className="font-semibold text-[15px] leading-snug text-text-primary">{u.title}</h3>
                 <p className="mt-2 text-[13px] text-text-secondary leading-relaxed">{u.summary}</p>
                 <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-800">Read <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" /></span>

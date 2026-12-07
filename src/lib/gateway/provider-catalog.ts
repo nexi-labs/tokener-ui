@@ -20,6 +20,8 @@ export type ProviderSpec = {
   fields: CredField[]; baseUrl?: string; regions: string[]; discover: { id: string; note: string }[]; probeModel: string;
   /** What a typical credential looks like, used for the format check. */
   keyHelp: string;
+  /** The address requests go to, when it follows from the values entered (a region, say). */
+  baseUrlFor?: (values: Record<string, string>) => string;
 };
 
 const REGIONS_US_EU = ["us-east", "us-central", "us-west", "eu-west", "eu-central", "ap-southeast"];
@@ -56,8 +58,20 @@ export const SPECS: ProviderSpec[] = [
     discover: [{ id: "gpt-5", note: "Deployment you named above" }],
   },
   {
-    id: "bedrock", name: "Amazon Bedrock", kind: "Bedrock", icon: siAmazonwebservices, glyph: "cloud", auth: "IAM role", regions: ["us-east", "us-west", "eu-west", "eu-central", "ap-southeast"], probeModel: "claude-sonnet-5-5",
-    blurb: "Claude, Llama, Mistral and others through your AWS account. Uses a role tok∑ner assumes, so no long-lived keys are shared.",
+    id: "bedrock-key", name: "Amazon Bedrock (API key)", kind: "Bedrock", icon: siAmazonwebservices, glyph: "cloud", auth: "API key", regions: ["us-east", "us-west", "eu-central", "ap-southeast"], probeModel: "global.amazon.ergo-1.0",
+    baseUrlFor: (v) => `https://bedrock-runtime.${v["aws-region"] || "us-east-1"}.amazonaws.com/openai/v1`,
+    blurb: "Models on Amazon Bedrock that answer the OpenAI chat format, such as Amazon Ergo, with a Bedrock API key. The quickest way to start, and the one the gateway can send traffic through today.",
+    keyHelp: "Create a long-term API key in the Amazon Bedrock console under API keys. It is sent as a bearer token to the OpenAI-compatible route of your region.",
+    fields: [
+      { key: "api-key", label: "Bedrock API key", secret: true, placeholder: "Paste the key", pattern: /^\S{20,}$/, patternHint: "A Bedrock API key is a long token with no spaces.", hint: "Create it in the Amazon Bedrock console. Give it only the model access you need." },
+      { key: "aws-region", label: "AWS region", options: ["us-east-1", "us-west-2", "eu-central-1", "eu-west-1", "ap-south-1", "ap-southeast-1", "ap-northeast-1"], defaultValue: "us-east-1", hint: "The region requests are sent from. Amazon does not accept Ergo from Bahrain (me-south-1), the UAE (me-central-1), Saudi Arabia (me-central-2) or Hong Kong (ap-east-1). From the Gulf, use a nearby listed region such as eu-central-1 or ap-south-1." },
+      { key: "model", label: "Model id to test", defaultValue: "global.amazon.ergo-1.0", placeholder: "global.amazon.ergo-1.0", pattern: /^[A-Za-z0-9._:\/-]{3,120}$/, patternHint: "A Bedrock model id such as global.amazon.ergo-1.0.", hint: "Use an id from a model's Bedrock page that lists Chat Completions. Models that list only Converse, such as Nova 2 Lite, do not work on this route yet." },
+    ],
+    discover: [],
+  },
+  {
+    id: "bedrock", name: "Amazon Bedrock (IAM role)", kind: "Bedrock", icon: siAmazonwebservices, glyph: "cloud", auth: "IAM role", regions: ["us-east", "us-west", "eu-west", "eu-central", "ap-southeast"], probeModel: "claude-sonnet-5-5",
+    blurb: "Claude, Llama, Mistral and others through your AWS account, with a role tok∑ner assumes so no long-lived key is shared. The gateway cannot sign requests with a role yet, so use the API key option to send traffic.",
     keyHelp: "Create an IAM role that trusts the tok∑ner principal shown after you continue, with permission to invoke the models you want.",
     fields: [
       { key: "role", label: "Role ARN", placeholder: "arn:aws:iam::123456789012:role/tokener-bedrock", pattern: /^arn:aws[a-z-]*:iam::\d{12}:role\/[\w+=,.@\/-]+$/, patternHint: "An IAM role ARN such as arn:aws:iam::123456789012:role/name." },
@@ -140,7 +154,7 @@ export function sampleTest(spec: ProviderSpec, values: Record<string, string>): 
   const seed = hash(spec.id + JSON.stringify(Object.keys(values)));
   const ms = (base: number) => base + (seed % 41);
   const steps: CheckStep[] = [];
-  const url = values["base-url"] || values["endpoint"] || spec.baseUrl || "";
+  const url = values["base-url"] || values["endpoint"] || spec.baseUrlFor?.(values) || spec.baseUrl || "";
   const plainHttp = /^http:\/\//i.test(url) && !/^http:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^/.]+(:|\/|$))/i.test(url);
   const urlBad = !!errs["base-url"] || !!errs["endpoint"] || plainHttp;
   const reach: CheckStep = { id: "reach", label: "Reach the endpoint", ok: !urlBad, ms: ms(38), detail: urlBad ? (plainHttp ? "Plain http to a public address is refused. Use https." : "The address is not a valid URL.") : `TLS handshake with ${url ? new URL(url.startsWith("http") ? url : `https://${url}`).host : "provider endpoint"} completed.` };

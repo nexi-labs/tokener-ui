@@ -3,13 +3,13 @@
  * to a real workspace. The sample workspace never touches it. Each write calls one route and then reads the agents again, so the screens show what the server says.
  */
 import { ApiError, http } from "@/lib/api/client";
-import type { MeshBody, MeshView, ServerApproval, ServerTrace, ServerWorkflow, WorkflowView, WorkflowBody, ServerSpace, SpaceView, Outcome, ServerMesh, NetworkConfig, NetworkPatch, NewNetwork, SavedSetup, ServerNetwork, SetupView, Issue } from "./types";
+import type { MeshBody, MeshView, ServerApproval, ServerTrace, ServerWorkflow, WorkflowView, WorkflowBody, ServerEvalSuite, EvalSuiteView, EvalBody, ServerForge, ForgeBuilt, ServerSpace, SpaceView, Outcome, ServerMesh, NetworkConfig, NetworkPatch, NewNetwork, SavedSetup, ServerNetwork, SetupView, Issue } from "./types";
 import type { AuditEntry, AuditQuery, Details, Evaluation, Execution, History, Me, NewAgent, Page, Result, RuntimeKind, Sample, Saved, ServerAgent, Strategy, SwitchResult, AutoSwitch, Plan } from "./types";
 
 const fail = (error: string, code?: string): { ok: false; error: string; code?: string } => ({ ok: false, error, code });
 
 export type LiveContext = { orgId: string | null; isPlatform: boolean; userEmail?: string };
-export type LiveSnapshot = { me: Me | null; agents: ServerAgent[]; networks: ServerNetwork[]; setups: Record<string, NetworkConfig>; meshes: ServerMesh[]; approvals: ServerApproval[]; spaces: ServerSpace[]; traces: ServerTrace[]; workflows: ServerWorkflow[] };
+export type LiveSnapshot = { me: Me | null; agents: ServerAgent[]; networks: ServerNetwork[]; setups: Record<string, NetworkConfig>; meshes: ServerMesh[]; approvals: ServerApproval[]; spaces: ServerSpace[]; traces: ServerTrace[]; workflows: ServerWorkflow[]; evalSuites: ServerEvalSuite[]; forge: ServerForge[] };
 export type Port = { update: (fn: (s: LiveSnapshot) => LiveSnapshot) => void; context: () => LiveContext };
 
 export function createAgentsDriver(port: Port) {
@@ -29,8 +29,8 @@ export function createAgentsDriver(port: Port) {
   }
 
   /** Reads who this person is here and every agent. The service pages at 200, so a larger registry is read page by page. */
-  async function refresh(): Promise<{ failed: { slice: "me" | "agents" | "networks" | "meshes" | "approvals" | "spaces" | "traces" | "workflows"; error: string }[] }> {
-    const failed: { slice: "me" | "agents" | "networks" | "meshes" | "approvals" | "spaces" | "traces" | "workflows"; error: string }[] = [];
+  async function refresh(): Promise<{ failed: { slice: "me" | "agents" | "networks" | "meshes" | "approvals" | "spaces" | "traces" | "workflows" | "evals" | "forge"; error: string }[] }> {
+    const failed: { slice: "me" | "agents" | "networks" | "meshes" | "approvals" | "spaces" | "traces" | "workflows" | "evals" | "forge"; error: string }[] = [];
     try { const me = await http.get<Me>(`${org()}/me`); port.update((s) => ({ ...s, me })); } catch (e) { failed.push({ slice: "me", error: e instanceof ApiError ? e.message : "Could not load." }); }
     try {
       const all: ServerAgent[] = []; let page = 1; let pages = 1;
@@ -51,6 +51,10 @@ export function createAgentsDriver(port: Port) {
     catch (e) { failed.push({ slice: "traces", error: e instanceof ApiError ? e.message : "Could not load." }); }
     try { const workflows = await http.get<ServerWorkflow[]>(`${org()}/workflows`); port.update((s) => ({ ...s, workflows })); }
     catch (e) { failed.push({ slice: "workflows", error: e instanceof ApiError ? e.message : "Could not load." }); }
+    try { const evalSuites = await http.get<ServerEvalSuite[]>(`${org()}/eval-suites`); port.update((s) => ({ ...s, evalSuites })); }
+    catch (e) { failed.push({ slice: "evals", error: e instanceof ApiError ? e.message : "Could not load." }); }
+    try { const forge = await http.get<ServerForge[]>(`${org()}/forge/agents`); port.update((s) => ({ ...s, forge })); }
+    catch (e) { failed.push({ slice: "forge", error: e instanceof ApiError ? e.message : "Could not load." }); }
     return { failed };
   }
 
@@ -105,9 +109,18 @@ export function createAgentsDriver(port: Port) {
   const saveWorkflow = (id: string, b: WorkflowBody) => run<WorkflowView>(async () => after(await http.put<WorkflowView>(`${org()}/workflows/${enc(id)}`, b)));
   const deleteWorkflow = (id: string) => run(async () => { await http.delete(`${org()}/workflows/${enc(id)}`); return after({}); });
 
+  // ---- eval suites (Evals)
+  const createEvalSuite = (b: EvalBody) => run<EvalSuiteView>(async () => after(await http.post<EvalSuiteView>(`${org()}/eval-suites`, b)));
+  const saveEvalSuite = (id: string, b: EvalBody) => run<EvalSuiteView>(async () => after(await http.put<EvalSuiteView>(`${org()}/eval-suites/${enc(id)}`, b)));
+  const deleteEvalSuite = (id: string) => run(async () => { await http.delete(`${org()}/eval-suites/${enc(id)}`); return after({}); });
+
+  // ---- Agent Forge
+  const buildForge = (spec: import("../codegen").ForgeSpec) => run<ForgeBuilt>(async () => after(await http.post<ForgeBuilt>(`${org()}/forge/agents`, { spec })));
+  const saveForge = (agentId: string, spec: import("../codegen").ForgeSpec) => run<ForgeBuilt>(async () => after(await http.put<ForgeBuilt>(`${org()}/forge/agents/${enc(agentId)}`, { spec })));
+
   // ---- audit
   const audit = (q: AuditQuery = {}) => run<{ page: Page<AuditEntry> }>(async () => ({ ok: true, page: await http.get<Page<AuditEntry>>(`${org()}/audit`, { ...q }) }));
 
-  return { refresh, register, edit, suspend, resume, retire, history, saveRuntime, plan, switchRuntime, undo, saveAutoSwitch, evaluate, signals, postSignal, audit, createWorkflow, saveWorkflow, deleteWorkflow, createNetwork, updateNetwork, deleteNetwork, setPeers, addMember, removeMember, saveSetup, clearSetup, validateSetup, createMesh, saveMesh, meshLive, meshPause, deleteMesh, decideApproval, createSpace, saveSpace, deleteSpace };
+  return { refresh, register, edit, suspend, resume, retire, history, saveRuntime, plan, switchRuntime, undo, saveAutoSwitch, evaluate, signals, postSignal, audit, createWorkflow, saveWorkflow, deleteWorkflow, createEvalSuite, saveEvalSuite, deleteEvalSuite, buildForge, saveForge, createNetwork, updateNetwork, deleteNetwork, setPeers, addMember, removeMember, saveSetup, clearSetup, validateSetup, createMesh, saveMesh, meshLive, meshPause, deleteMesh, decideApproval, createSpace, saveSpace, deleteSpace };
 }
 export type AgentsDriver = ReturnType<typeof createAgentsDriver>;

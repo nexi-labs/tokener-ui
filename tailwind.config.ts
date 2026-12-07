@@ -53,6 +53,7 @@ const config: Config = {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
         display: ["var(--font-display)", "Georgia", "serif"],
+        canela: ["var(--font-canela)"],
         editorial: ['"Instrument Serif"', "Georgia", "serif"],
         hand: ["Caveat", '"Segoe Print"', '"Bradley Hand"', "cursive"],
         code: ['"JetBrains Mono"', "ui-monospace", "monospace"],

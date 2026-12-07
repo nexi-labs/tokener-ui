@@ -17,7 +17,7 @@ export default function SolutionsPage() {
           {SOLUTIONS.map((s) => {
             const Icon = s.icon;
             return (
-              <Link key={s.slug} href={`/solutions/${s.slug}`} className="rounded-xl border border-border p-8 hover:border-border-strong hover:shadow-card transition-all">
+              <Link key={s.slug} href={`/solutions/${s.slug}`} className="rounded-xl border border-border p-8 hover:border-border-strong hover:shadow-card transition-all bg-surface">
                 <Icon size={24} strokeWidth={1.6} className="text-ink-500 mb-5" />
                 <h2 className="text-xl font-semibold text-text-primary">{s.name}</h2>
                 <p className="text-sm text-text-secondary mt-2 leading-relaxed">{s.short}</p>

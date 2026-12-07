@@ -88,14 +88,14 @@ export default function DocsPage() {
         <p className="text-sm text-text-secondary mt-1.5 max-w-2xl">Each product page explains what the feature does and shows it working in an animated diagram.</p>
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {PRODUCTS.map((p) => (
-            <Link key={p.slug} href={`/product/${p.slug}`} className="rounded-xl border border-border p-5 hover:border-border-strong hover:shadow-card transition-all">
+            <Link key={p.slug} href={`/product/${p.slug}`} className="rounded-xl border border-border p-5 hover:border-border-strong hover:shadow-card transition-all bg-surface">
               <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-text-tertiary">Gateway and governance</div>
               <h4 className="font-semibold text-text-primary mt-1.5">{p.name}</h4>
               <p className="text-sm text-text-secondary mt-1.5 leading-relaxed">{p.short}</p>
             </Link>
           ))}
           {MLOPS_TOPICS.map((t) => (
-            <Link key={t.slug} href={`/product/mlops/${t.slug}`} className="rounded-xl border border-border p-5 hover:border-border-strong hover:shadow-card transition-all">
+            <Link key={t.slug} href={`/product/mlops/${t.slug}`} className="rounded-xl border border-border p-5 hover:border-border-strong hover:shadow-card transition-all bg-surface">
               <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-text-tertiary">AI infrastructure</div>
               <h4 className="font-semibold text-text-primary mt-1.5">{t.name}</h4>
               <p className="text-sm text-text-secondary mt-1.5 leading-relaxed">{t.short}</p>
@@ -106,7 +106,7 @@ export default function DocsPage() {
 
       <section id="guides" className="mt-16 scroll-mt-28">
         <h3 className="text-lg font-semibold text-text-primary mb-4">How-to guides</h3>
-        <div className="rounded-xl border border-border divide-y divide-border">
+        <div className="rounded-xl border border-border divide-y divide-border bg-surface">
           {GUIDES.map(([t, w, h]) => (
             <Link key={t} href={h} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-surface-subtle transition-colors">
               <span className="text-sm font-medium text-text-primary">{t}</span>
@@ -122,7 +122,7 @@ export default function DocsPage() {
         <p className="text-sm text-text-secondary mt-1.5 max-w-2xl">The same few patterns recur in every industry. Start from the pattern you need and read how others applied it.</p>
         <div className="mt-6 grid md:grid-cols-2 gap-5">
           {patterns.map((p) => (
-            <div key={p.tag} className="rounded-xl border border-border p-5">
+            <div key={p.tag} className="rounded-xl border border-border p-5 bg-surface">
               <div className="flex items-baseline justify-between gap-3"><h4 className="font-semibold text-text-primary">{p.tag}</h4><span className="text-xs text-text-tertiary">{p.items.length} use cases</span></div>
               <p className="text-sm text-text-secondary mt-1.5 leading-relaxed">{p.blurb}</p>
               <ul className="mt-3 space-y-1.5">
@@ -140,7 +140,7 @@ export default function DocsPage() {
         <p className="text-sm text-text-secondary mt-1.5 max-w-2xl">One worked example for each industry, with the full set behind the link. Each use case has the problem, the pipeline, the controls and an animated walk through a run.</p>
         <div className="mt-6 space-y-5">
           {industries.map((i) => (
-            <article key={i.slug} id={`industry-${i.slug}`} className="rounded-xl border border-border p-6 scroll-mt-28">
+            <article key={i.slug} id={`industry-${i.slug}`} className="rounded-xl border border-border p-6 scroll-mt-28 bg-surface">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <h4 className="text-base font-semibold text-text-primary">{i.label}</h4>
                 <span className="text-xs text-text-tertiary">{i.list.length} use cases</span>

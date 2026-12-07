@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/Form";
 import { Table, Td, Th, Thead, Tr } from "@/components/ui/Table";
 import { Confirm, Kpi, KeyValue, Notice, Tabs } from "@/components/mlops/ui";
 import { ControlBadge, FrameworkMark, StateBadge } from "@/components/agents/bits";
+import { ForgeGlyph } from "@/components/agents/AgentGlyphs";
 import { RuntimePanel } from "@/components/agents/RuntimePanel";
 import { NetworkPanel } from "@/components/agents/NetworkPanel";
 import { AuditTable } from "@/components/agents/live/Audit";
@@ -48,9 +49,10 @@ export function LiveAgentPage({ id, initialTab }: { id: string; initialTab?: str
           <div className="flex items-center gap-4 min-w-0">
             <span className="h-12 w-12 rounded-lg bg-surface-muted grid place-items-center shrink-0"><FrameworkMark id={a.framework} size={26} /></span>
             <div className="min-w-0"><h1 className="text-xl font-semibold tracking-tight truncate">{a.title}</h1><p className="text-xs text-text-tertiary font-mono mt-0.5">{a.name}</p>
-              <div className="flex flex-wrap items-center gap-1.5 mt-2"><StateBadge s={a.state} /><ControlBadge c={a.control} /><Badge tone="neutral">{adapter?.name ?? a.framework}</Badge>{a.execution && <Badge tone="neutral">{RUNTIME_BY_ID[a.execution.runtime].label}</Badge>}</div></div>
+              <div className="flex flex-wrap items-center gap-1.5 mt-2"><StateBadge s={a.state} /><ControlBadge c={a.control} /><Badge tone="neutral">{adapter?.name ?? a.framework}</Badge>{a.origin === "forge" && <Badge tone="info">Built in Forge</Badge>}{a.execution && <Badge tone="neutral">{RUNTIME_BY_ID[a.execution.runtime].label}</Badge>}</div></div>
           </div>
           <div className="flex flex-wrap gap-2">
+            {a.origin === "forge" && a.state !== "retired" && <Link href={`/agents/forge?agent=${a.id}`}><Button><ForgeGlyph size={15} /> Edit in Forge</Button></Link>}
             {a.state === "active" && <Button disabled={!can("suspend")} title={can("suspend") ? undefined : "Needs the approver role"} onClick={() => setConfirm("suspend")}><Pause size={14} /> Suspend</Button>}
             {a.state === "suspended" && <Button variant="primary" disabled={!can("suspend") || busy} onClick={() => void act(() => agentsDriver().resume(a.id), `${a.title} is active again`)}><Play size={14} /> Resume</Button>}
             {a.state !== "retired" && <Button variant="ghost" disabled={!can("retire")} title={can("retire") ? undefined : "Needs the admin role"} onClick={() => setConfirm("retire")}><Trash2 size={14} /> Retire</Button>}

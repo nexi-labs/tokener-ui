@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowUpRight, FlaskConical, Info } from "lucide-react";
 import type { Block } from "@/lib/docs/types";
 import { slugify } from "@/lib/docs/registry";
 import { Inline } from "./Inline";
-import { Flow, Layers, Tree } from "./Diagrams";
+import { Flow, Hub, Layers, Sequence, Tree } from "./Diagrams";
 import { Shot, Walkthrough } from "./Shot";
 import { Demo } from "./Demos";
 
@@ -20,7 +20,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
 
 function BlockView({ b }: { b: Block }) {
   switch (b.t) {
-    case "h2": return <h2 id={slugify(b.text)} className="scroll-mt-24 text-[1.45rem] leading-tight font-semibold tracking-[-0.015em] text-text-primary mt-12 mb-3 pt-2 border-t border-border">{b.text}</h2>;
+    case "h2": return <h2 id={slugify(b.text)} className="scroll-mt-24 font-canela text-[1.8rem] leading-tight font-light tracking-[-0.01em] text-text-primary mt-12 mb-3 pt-2 border-t border-border">{b.text}</h2>;
     case "h3": return <h3 className="text-base font-semibold text-text-primary mt-7 mb-2">{b.text}</h3>;
     case "p": return <p className="text-[15px] leading-[1.75] text-text-secondary my-3.5 max-w-[68ch]"><Inline text={b.text} /></p>;
     case "list": {
@@ -59,7 +59,7 @@ function BlockView({ b }: { b: Block }) {
     case "table":
       return (
         <figure className="my-6">
-          <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="overflow-x-auto rounded-xl border border-border bg-surface">
             <table className="w-full text-sm border-collapse">
               <thead><tr className="bg-surface-subtle text-left">{b.head.map((h) => <th key={h} className="px-3.5 py-2.5 font-semibold text-text-primary border-b border-border whitespace-nowrap">{h}</th>)}</tr></thead>
               <tbody>{b.rows.map((r, i) => <tr key={i} className="align-top">{r.map((c, j) => <td key={j} className="px-3.5 py-2.5 border-b border-border last:border-b-0 text-text-secondary leading-relaxed"><Inline text={c} /></td>)}</tr>)}</tbody>
@@ -79,7 +79,7 @@ function BlockView({ b }: { b: Block }) {
       return (
         <div className="my-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
           {b.items.map((c) => (
-            <Link key={c.href} href={c.href} className="group rounded-xl border border-border p-4 hover:border-accent-600/60 hover:bg-surface-subtle transition-colors">
+            <Link key={c.href} href={c.href} className="group rounded-xl border border-border bg-surface p-4 hover:border-accent-600/60 hover:bg-surface-subtle transition-colors">
               <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-text-primary">{c.title}</span><ArrowUpRight size={15} className="text-text-tertiary group-hover:text-accent-700" aria-hidden /></div>
               <p className="text-[13px] text-text-secondary mt-1 leading-relaxed">{c.body}</p>
             </Link>
@@ -89,6 +89,8 @@ function BlockView({ b }: { b: Block }) {
     case "flow": return <Flow b={b} />;
     case "layers": return <Layers b={b} />;
     case "tree": return <Tree b={b} />;
+    case "hub": return <Hub b={b} />;
+    case "sequence": return <Sequence b={b} />;
     case "demo": return <Demo id={b.id} />;
   }
 }

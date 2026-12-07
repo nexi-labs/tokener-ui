@@ -93,7 +93,7 @@ export default async function Topic({ params }: { params: Promise<{ topic: strin
           <h2 className="text-xl font-semibold text-text-primary mb-6">More from MLOps</h2>
           <div className="grid md:grid-cols-3 gap-5">
             {others.map((o) => (
-              <Link key={o.slug} href={`/product/mlops/${o.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all">
+              <Link key={o.slug} href={`/product/mlops/${o.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all bg-surface">
                 <h3 className="font-semibold text-text-primary">{o.name}</h3><p className="text-sm text-text-secondary mt-2">{o.short}</p>
               </Link>
             ))}

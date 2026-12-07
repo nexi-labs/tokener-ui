@@ -23,7 +23,7 @@ export default function SecurityPage() {
           {BLOCKS.map((b) => {
             const Icon = b.icon;
             return (
-              <div key={b.title} className="rounded-xl border border-border p-7">
+              <div key={b.title} className="rounded-xl border border-border p-7 bg-surface">
                 <Icon size={22} strokeWidth={1.6} className="text-ink-500 mb-4" />
                 <h3 className="font-semibold text-text-primary">{b.title}</h3>
                 <p className="text-sm text-text-secondary mt-2 leading-relaxed">{b.body}</p>

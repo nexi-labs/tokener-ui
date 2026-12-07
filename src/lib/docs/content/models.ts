@@ -24,7 +24,7 @@ export const MODELS: DocSection = {
         ], caption: "Failover order is the priority you set when you register a provider." },
         { t: "h2", text: "Register a provider" },
         { t: "steps", items: [
-          { title: "Choose the provider", body: "Select **Register provider**. Choose Anthropic, OpenAI, Azure OpenAI, Amazon Bedrock, Google Vertex AI, Google Gemini API, Mistral or any **OpenAI-compatible endpoint** (Groq, Together, DeepSeek and others). The page reminds you to use an API credential, not a chat subscription.", shot: "models-provider-new", alt: "The Register a provider page with a row of provider choices and a five step progress bar" },
+          { title: "Choose the provider", body: "Select **Register provider**. Choose Anthropic, OpenAI, Azure OpenAI, Amazon Bedrock (API key or IAM role), Google Vertex AI, Google Gemini API, Mistral or any **OpenAI-compatible endpoint** (Groq, Together, DeepSeek and others). The page reminds you to use an API credential, not a chat subscription.", shot: "models-provider-new", alt: "The Register a provider page with a row of provider choices and a five step progress bar" },
           { title: "Enter the credential", body: "The credential is handed to your secret manager and is no longer held in the console. Only the reference, such as `secretref://vault/prod/providers/openai/key`, is kept." },
           { title: "Test it", body: "Four checks run in order. Nothing is saved until you register in the next step. If the provider refuses the credential it cannot be registered. If the test cannot run from here you can register without a passing test; the provider is then marked degraded until a test passes." },
           { title: "Choose models and limits", body: "Enable the models the test found; only enabled models can be routed to. Set a **Display name**, **Region**, **Failover priority**, **Requests per minute** and **Tokens per minute**. Set these at or below your vendor's limits so the gateway stops sending before the vendor starts refusing." },
@@ -40,6 +40,27 @@ export const MODELS: DocSection = {
         ] },
         { t: "callout", tone: "sample", text: "The sample workspace shows six example providers with example traffic. Registering in a connected organization stores the provider through the provider registry and its credential reference in your secret manager." },
         { t: "cards", items: [{ title: "Model Registry", body: "The models these providers serve.", href: "/docs/models/model-registry" }, { title: "Policy Studio", body: "Control which models may be used.", href: "/docs/governance/policy-studio" }] },
+      ],
+    },
+    {
+      slug: "model-catalogue",
+      title: "Model Catalogue",
+      summary: "Find new vendor models, see every way to reach each one, and what tok∑ner can do for it today, before you connect anything.",
+      console: "/models/catalogue",
+      role: "admin",
+      blocks: [
+        { t: "p", text: "The catalogue lists models you can bring into this workspace. Each entry gives the vendor's own facts (context window, what goes in and out, list price), every **way to use it**, and an honest label for each way: **Works today**, **Needs an adapter** or **Planned**. A new vendor model appears here when the platform team adds it, without a new release of tok∑ner." },
+        { t: "h2", text: "Use a model from the catalogue" },
+        { t: "steps", items: [
+          { title: "Find it", body: "Open **Models and Data, Model Catalogue**. Filter by **New**, **Open weight**, **Coding and agents**, **Voice** or **Works today**." },
+          { title: "Read the ways to use it", body: "A **managed** route is run by the vendor or a cloud, such as Amazon Bedrock. A **self-hosted** route is open weights you run yourself. Each shows the model id, the list price, where it runs, and how the gateway reaches it." },
+          { title: "Connect it", body: "**Connect and test** opens the provider form with the provider and model already filled in. For Amazon Ergo on Bedrock, that is Amazon Bedrock (API key) with the model id `global.amazon.ergo-1.0`. Choose an AWS region from the list: Amazon does not accept Ergo requests from Bahrain, the UAE, Saudi Arabia or Hong Kong." },
+          { title: "Try it on real traffic", body: "Add the model to an alias, ahead of your current model or as a small weighted share, so applications use it without a code change. Run an Eval suite on it first if the answers matter." },
+        ] },
+        { t: "h2", text: "Open-weight models" },
+        { t: "p", text: "An open-weight entry names its **licence** and what it asks of a business. Read the licence before you rely on it. A self-hosted route needs your own GPUs. Where the vendor has not published hardware sizing, the entry says so." },
+        { t: "callout", tone: "sample", text: "Prices are the vendors' list prices for your planning. They are not what tok∑ner charges. Each entry shows the pages its facts came from and the date they were last checked, and warns when that is more than 90 days ago." },
+        { t: "cards", items: [{ title: "Provider Registry", body: "Connect the provider a model runs on.", href: "/docs/models/providers" }, { title: "Model Registry", body: "The models the gateway serves.", href: "/docs/models/model-registry" }] },
       ],
     },
     {

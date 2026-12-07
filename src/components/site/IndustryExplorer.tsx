@@ -23,7 +23,7 @@ function Diagram({ flow, paused = false }: { flow: IndustryFlow; paused?: boolea
         <div className="hidden lg:block pt-7"><div className="h-[300px]"><Lines dir="in" n={flow.workloads.length} /></div></div>
         <div className="lg:pt-7">
           <div className="relative rounded-2xl border border-accent-500/40 bg-ink-700/60 p-5 lg:h-[300px] flex flex-col justify-center">
-            <span className="tok-pulse tok-keep absolute inset-0 rounded-2xl border border-accent-500/50" aria-hidden />
+            <span className="tok-pulse tok-keep absolute inset-0 rounded-2xl border border-accent-500/50 bg-surface" aria-hidden />
             <Image src="/brand/logo-dark.svg" alt="tok∑ner" width={112} height={35} className="mb-4" />
             <ul className="space-y-2.5">
               {flow.controls.map((c) => (

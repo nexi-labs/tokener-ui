@@ -18,7 +18,7 @@ const TITLE = "Agent OS";
 const DESCRIPTION = "Register, build, connect and govern AI agents: who owns each one, what it can reach, what it costs and what it did.";
 
 /** The pages the Agent OS service backs in a signed-in workspace. The rest read the sample store only, so a signed-in workspace says they are not connected rather than showing invented figures. */
-const LIVE_HREFS = ["/agents", "/agents/registry", "/agents/networks", "/agents/mesh", "/agents/constellation", "/agents/approvals", "/agents/context", "/agents/traces", "/agents/conductor", "/agents/audit"];
+const LIVE_HREFS = ["/agents", "/agents/registry", "/agents/networks", "/agents/mesh", "/agents/constellation", "/agents/approvals", "/agents/context", "/agents/traces", "/agents/conductor", "/agents/evals", "/agents/forge", "/agents/audit"];
 
 /** Agent OS reads the agent registry from the service in a signed-in workspace and the sample store in the demo. */
 export default function AgentsLayout({ children }: { children: React.ReactNode }) {
@@ -55,7 +55,7 @@ export default function AgentsLayout({ children }: { children: React.ReactNode }
 function LiveAgents({ pathname, children }: { pathname: string; children: React.ReactNode }) {
   const here = [...AGENT_PAGES].sort((a, b) => b.href.length - a.href.length).find((p) => pathname === p.href || pathname.startsWith(p.href + "/"));
   const audit = pathname === "/agents/audit";
-  const connected = pathname === "/agents" || pathname.startsWith("/agents/registry") || pathname === "/agents/networks" || pathname.startsWith("/agents/mesh") || pathname === "/agents/constellation" || pathname === "/agents/approvals" || pathname === "/agents/context" || pathname.startsWith("/agents/traces") || pathname === "/agents/conductor" || audit;
+  const connected = pathname === "/agents" || pathname.startsWith("/agents/registry") || pathname === "/agents/networks" || pathname.startsWith("/agents/mesh") || pathname === "/agents/constellation" || pathname === "/agents/approvals" || pathname === "/agents/context" || pathname.startsWith("/agents/traces") || pathname === "/agents/conductor" || audit || pathname === "/agents/evals" || pathname.startsWith("/agents/forge");
   return (
     <>
       <div className="space-y-6">

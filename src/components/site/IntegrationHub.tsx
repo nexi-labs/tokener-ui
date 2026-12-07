@@ -75,7 +75,7 @@ export function IntegrationHub() {
 
         <div className="lg:pt-8">
           <div className="relative rounded-2xl border border-accent-500/40 bg-ink-700/60 p-6 lg:h-[420px] flex flex-col items-center justify-center text-center">
-            <span className="tok-pulse tok-keep absolute inset-0 rounded-2xl border border-accent-500/50" aria-hidden />
+            <span className="tok-pulse tok-keep absolute inset-0 rounded-2xl border border-accent-500/50 bg-surface" aria-hidden />
             <Image src="/brand/logo-dark.svg" alt="tok∑ner" width={140} height={44} />
             <p className="text-sm text-text-tertiary mt-3">One governed, OpenAI-compatible endpoint</p>
             <ul className="mt-6 grid grid-cols-2 gap-2 w-full text-[12px] text-text-inverse">

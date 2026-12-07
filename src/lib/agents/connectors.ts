@@ -1,7 +1,7 @@
 import type { Agent, ToolGrant } from "./types";
 import { CONSOLE_CHANNEL } from "./execution";
 import type { Connection, KnowledgeBase, Health } from "@/lib/mlops/types";
-import type { Channel, ChannelType } from "@/lib/notifications/client";
+import { CHANNEL_LABEL as CHANNEL_LABELS, type Channel, type ChannelType } from "@/lib/notifications/client";
 import { integrationById } from "@/lib/mlops/catalog";
 import type { IconRef } from "@/components/studio/types";
 import { Mail, MessageSquare, Webhook, BookOpenText, Plug } from "lucide-react";
@@ -87,7 +87,7 @@ export function bindingsOf(a: Pick<Agent, "bindings" | "execution">): Binding[] 
 export type Status = "ready" | "warning" | "problem";
 export type Resolved = Binding & { name: string; subtitle: string; status: Status; problem?: string; iconKey: string; href: string; integrationId?: string; channelType?: ChannelType };
 
-const CHANNEL_LABEL: Record<ChannelType, string> = { EMAIL: "Email", SMS: "SMS", SLACK: "Slack", TEAMS: "Microsoft Teams", DISCORD: "Discord", WEBHOOK: "Webhook" };
+const CHANNEL_LABEL = CHANNEL_LABELS;
 export const channelLabel = (t: ChannelType) => CHANNEL_LABEL[t];
 
 export function resolve(b: Binding, hub: Hub, agent?: Pick<Agent, "environment" | "project">): Resolved {

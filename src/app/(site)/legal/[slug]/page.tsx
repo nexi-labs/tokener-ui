@@ -49,7 +49,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
           </nav>
 
           <article>
-            <div className="rounded-xl border border-border p-6">
+            <div className="rounded-xl border border-border p-6 bg-surface">
               <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-text-tertiary">In short</p>
               <ul className="mt-3 space-y-2.5">
                 {d.inShort.map((s) => (
@@ -106,7 +106,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
               <ul className="mt-4 grid sm:grid-cols-2 gap-3">
                 {d.related.map((s) => DOC_BY_SLUG[s] && (
                   <li key={s}>
-                    <Link href={`/legal/${s}`} className="block rounded-lg border border-border p-4 hover:border-border-strong hover:shadow-card transition-all">
+                    <Link href={`/legal/${s}`} className="block rounded-lg border border-border p-4 hover:border-border-strong hover:shadow-card transition-all bg-surface">
                       <span className="font-semibold text-text-primary text-sm">{DOC_BY_SLUG[s].title}</span>
                       <span className="block text-xs text-text-secondary mt-1 leading-relaxed">{DOC_BY_SLUG[s].summary}</span>
                     </Link>

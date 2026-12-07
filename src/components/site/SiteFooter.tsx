@@ -40,6 +40,7 @@ export function SiteFooter() {
             {FOOTER_LEGAL.map((l) => (
               <Link key={l.href} href={l.href} className="hover:text-text-inverse transition-colors">{l.label}</Link>
             ))}
+            <Link href="/login" className="hover:text-text-inverse transition-colors">Sign in</Link>
           </nav>
         </div>
       </Container>

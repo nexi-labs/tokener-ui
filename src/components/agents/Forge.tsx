@@ -14,11 +14,11 @@ import { NodeIcon } from "@/components/studio/icons";
 import { BUILDABLE, ADAPTER_BY_ID, type Support } from "@/lib/agents/adapters";
 import { OrgPlacement, OwnerSelect } from "@/components/org/OrgSelect";
 import { useOrgDirectory } from "@/lib/org/useOrgDirectory";
-import { placementOf } from "@/lib/org/directory";
+import { ownerOptions, placementOf } from "@/lib/org/directory";
 import { HOSTED_MODELS, checkModel, registryChoices } from "@/lib/agents/models";
 import { useMlops } from "@/lib/mlops/store";
 import { DEFAULT_SPEC, generateProject, validateSpec, type ForgeSpec } from "@/lib/agents/codegen";
-import { agents as actions, useAgents } from "@/lib/agents/store";
+import { useForgeData, useForgeOps } from "@/components/agents/networkData";
 import { NetworkSetup } from "@/components/agents/NetworkSetup";
 import type { NetworkConfig } from "@/lib/agents/network";
 import { zip } from "@/lib/agents/zip";
@@ -43,7 +43,7 @@ const step = (n: number, title: string, hint?: string) => <CardHeader title={`${
 /** Agent Forge: describe an agent, choose a framework, and get a runnable project that calls everything through tok∑ner. */
 export function Forge({ editId }: { editId?: string }) {
   const router = useRouter();
-  const { agents } = useAgents();
+  const { agents, live } = useForgeData(); const ops = useForgeOps(live);
   const editing = editId ? agents.find((a) => a.id === editId && a.origin === "forge") : undefined;
   const [spec, setSpec] = useState<ForgeSpec>(() => (editing?.spec ? JSON.parse(JSON.stringify(editing.spec)) : { ...JSON.parse(JSON.stringify(DEFAULT_SPEC)), owner: "", department: "", project: "" }));
   const { dir } = useOrgDirectory();
@@ -54,20 +54,22 @@ export function Forge({ editId }: { editId?: string }) {
   const [network, setNetwork] = useState<NetworkConfig | undefined>(undefined);
   const set = <K extends keyof ForgeSpec>(k: K, v: ForgeSpec[K]) => setSpec((s) => ({ ...s, [k]: v }));
   const modelIssues = useMemo(() => checkModel(spec.model, mlops?.models ?? [], mlops?.deployments ?? []), [spec.model, mlops]);
-  const issues = useMemo(() => [...validateSpec(spec), ...modelIssues.filter((i) => i.level === "error").map((i) => ({ field: "model", message: i.message }))], [spec, modelIssues]);
+  // A workspace with nobody in People and access cannot pick an owner or a department; the service then makes the signed-in person the owner.
+  const noPeople = live && ownerOptions(dir).length === 0;
+  const issues = useMemo(() => [...validateSpec(spec).filter((i) => !(noPeople && (i.field === "owner" || i.field === "department"))), ...modelIssues.filter((i) => i.level === "error").map((i) => ({ field: "model", message: i.message }))], [spec, modelIssues, noPeople]);
   const files = useMemo(() => { try { return generateProject(spec); } catch { return []; } }, [spec]);
   const current = files.find((f) => f.path === file) ?? files[0];
   const adapter = ADAPTER_BY_ID[spec.framework];
   const issueFor = (f: string) => (touched ? issues.find((i) => i.field === f || i.field.startsWith(f + "["))?.message : undefined);
   const allTools = spec.tools.flatMap((t) => t.allow.map((x) => ({ key: `${t.server}.${x}`, tool: x })));
 
-  const create = () => {
+  const create = async () => {
     setTouched(true);
     if (issues.length) { toast(issues[0].message, "error"); return; }
-    const r = editing ? actions.updateFromForge(editing.id, spec) : actions.createFromForge(spec, network);
+    const r = editing ? await ops.update(editing.id, spec) : await ops.create(spec, network);
     if (!r.ok) { toast(r.error, "error"); return; }
-    toast(editing ? `${r.value.title} saved as version ${spec.version}` : `${r.value.title} is created`, "success");
-    router.push(`/agents/registry/${r.value.id}`);
+    toast(editing ? `${r.title} saved as version ${spec.version}` : `${r.title} is created`, "success");
+    router.push(`/agents/registry/${r.id}`);
   };
   const download = () => {
     if (issues.length) { setTouched(true); toast(issues[0].message, "error"); return; }

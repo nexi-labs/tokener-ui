@@ -54,7 +54,7 @@ const CONTROL: Row[] = [
 
 function Table({ rows }: { rows: Row[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-border">
+    <div className="overflow-x-auto rounded-xl border border-border bg-surface">
       <table className="w-full text-sm min-w-[640px]">
         <tbody>
           {rows.map(([m, p, d, st]) => (
@@ -85,8 +85,8 @@ export default function ApiPage() {
 
       <h3 className="text-lg font-semibold text-text-primary mt-12 mb-4">Authentication</h3>
       <div className="grid md:grid-cols-2 gap-5 text-sm text-text-secondary">
-        <div className="rounded-xl border border-border p-5"><div className="font-semibold text-text-primary mb-1">Data plane</div>Send <code className="font-mono text-[12px] bg-surface-muted px-1 rounded">Authorization: Bearer tok_...</code> with an application key, or a federated JWT for a service account.</div>
-        <div className="rounded-xl border border-border p-5"><div className="font-semibold text-text-primary mb-1">Control plane</div>OIDC issued JWT from your identity provider, using the Authorization Code flow with PKCE for the console.</div>
+        <div className="rounded-xl border border-border p-5 bg-surface"><div className="font-semibold text-text-primary mb-1">Data plane</div>Send <code className="font-mono text-[12px] bg-surface-muted px-1 rounded">Authorization: Bearer tok_...</code> with an application key, or a federated JWT for a service account.</div>
+        <div className="rounded-xl border border-border p-5 bg-surface"><div className="font-semibold text-text-primary mb-1">Control plane</div>OIDC issued JWT from your identity provider, using the Authorization Code flow with PKCE for the console.</div>
       </div>
 
       <h3 className="text-lg font-semibold text-text-primary mt-12 mb-4">Data plane</h3>

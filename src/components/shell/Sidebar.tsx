@@ -10,12 +10,17 @@ import { NAV_GROUPS, TOP_NAV, itemActive, type NavItem } from "@/lib/nav";
 import { RECENT_OPEN_KEY, RECENT_KEY, pushRecent, readRecent, visibleRecent, type RecentEntry } from "@/lib/recent";
 import { agentsNow } from "@/lib/agents/store";
 import { isAgentsLive, useAgentsSnapshot } from "@/lib/agents/live/store";
+import { pathIsOff, useModulesOff } from "@/lib/modules";
 import { useShell } from "./ShellContext";
 import { AccountFooter } from "./AccountFooter";
 
 export function Sidebar() {
   const { collapsed, setCollapsed, mobileOpen, setMobileOpen, role } = useShell();
-  const groups = NAV_GROUPS.filter((g) => !g.operatorOnly || role === "operator");
+  const modulesOff = useModulesOff();
+  const groups = NAV_GROUPS
+    .filter((g) => !g.operatorOnly || role === "operator")
+    .map((g) => ({ ...g, items: g.items.filter((i) => !pathIsOff(modulesOff, i.href)) }))
+    .filter((g) => g.items.length > 0);
   const pathname = usePathname();
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [recent, setRecent] = useState<RecentEntry[]>([]);
@@ -34,7 +39,7 @@ export function Sidebar() {
   const toggleRecent = () => setRecentOpen((v) => { try { localStorage.setItem(RECENT_OPEN_KEY, v ? "0" : "1"); } catch { /* storage unavailable */ } return !v; });
   const liveSnap = useAgentsSnapshot();
   const agentName = (path: string) => { const m = /^\/agents\/registry\/([^/]+)/.exec(path); if (isAgentsLive()) { if (m) return liveSnap.agents.find((a) => a.id === m[1])?.title; const lk = /^\/agents\/mesh\/([^/]+)/.exec(path); return lk ? liveSnap.meshes.find((x) => x.id === lk[1])?.name : undefined; } if (m) return agentsNow().agents.find((a) => a.id === m[1])?.title; const k = /^\/agents\/mesh\/([^/]+)/.exec(path); return k ? agentsNow().meshes.find((x) => x.id === k[1])?.name : undefined; };
-  const recents = visibleRecent(recent, pathname, agentName);
+  const recents = visibleRecent(recent, pathname, agentName).filter((r) => !pathIsOff(modulesOff, r.href));
 
   // The group holding the active route opens itself; the rest stay closed.
   useEffect(() => {

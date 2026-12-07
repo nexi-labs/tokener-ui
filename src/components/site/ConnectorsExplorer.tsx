@@ -34,14 +34,14 @@ export function ConnectorsExplorer() {
       </aside>
 
       <div className="min-w-0 space-y-14">
-        {groups.length === 0 && <p className="text-sm text-text-secondary py-10 text-center border border-dashed border-border rounded-lg">No connectors match &ldquo;{q}&rdquo;. Try a vendor or a category.</p>}
+        {groups.length === 0 && <p className="text-sm text-text-secondary py-10 text-center border border-dashed border-border rounded-lg bg-surface">No connectors match &ldquo;{q}&rdquo;. Try a vendor or a category.</p>}
         {groups.map((g) => (
           <section key={g.id} id={g.id} className="scroll-mt-24">
             <h2 className="text-2xl font-semibold tracking-[-0.01em] text-text-primary">{g.label}</h2>
             <p className="text-text-secondary mt-1.5 max-w-2xl">{g.blurb}</p>
             <ul className="mt-6 grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {g.items.map((i) => (
-                <li key={i.name} className="rounded-xl border border-border p-4 flex items-center gap-4 hover:border-border-strong hover:shadow-card transition-all">
+                <li key={i.name} className="rounded-xl border border-border p-4 flex items-center gap-4 hover:border-border-strong hover:shadow-card transition-all bg-surface">
                   <span className="h-12 w-12 rounded-lg bg-surface-muted grid place-items-center shrink-0"><NodeIcon icon={i.icon} size={26} /></span>
                   <span className="min-w-0">
                     <span className="block font-semibold text-text-primary truncate">{i.name}</span>

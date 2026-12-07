@@ -82,7 +82,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
             <h3 className="mt-12 text-xl font-semibold text-text-primary">Step by step</h3>
             <ol className="mt-6 flex flex-col gap-4">
               {u.steps.map((s, i) => (
-                <li key={s.title} className="flex gap-4 rounded-xl border border-border p-5">
+                <li key={s.title} className="flex gap-4 rounded-xl border border-border p-5 bg-surface">
                   <span className="h-8 w-8 shrink-0 rounded-full bg-ink-800 text-accent-500 text-sm font-semibold grid place-items-center">{i + 1}</span>
                   <div>
                     <h4 className="font-semibold text-text-primary">{s.title}</h4>
@@ -106,7 +106,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
           </article>
 
           <aside className="flex flex-col gap-6 lg:sticky lg:top-24 h-fit">
-            <div className="rounded-xl border border-border p-6">
+            <div className="rounded-xl border border-border p-6 bg-surface">
               <h3 className="text-sm font-semibold text-text-primary">Controls that make it safe</h3>
               <ul className="mt-4 flex flex-col gap-2.5">
                 {u.controls.map((c) => (
@@ -122,7 +122,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
                 ))}
               </ul>
             </div>
-            <div className="rounded-xl border border-border p-6">
+            <div className="rounded-xl border border-border p-6 bg-surface">
               <h3 className="text-sm font-semibold text-text-primary">Systems around it</h3>
               <div className="mt-4"><SystemChips names={u.systems} /></div>
               <p className="mt-4 text-xs leading-relaxed text-text-tertiary">Systems connect through APIs, MCP servers, webhooks and the SDKs. Product names belong to their owners.</p>

@@ -52,7 +52,7 @@ export default function DevelopersPage() {
             {CARDS.map((c) => {
               const Icon = c.icon;
               return (
-                <Link key={c.href} href={c.href} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all">
+                <Link key={c.href} href={c.href} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all bg-surface">
                   <Icon size={20} strokeWidth={1.6} className="text-ink-500 mb-4" />
                   <h2 className="font-semibold text-text-primary">{c.title}</h2>
                   <p className="text-sm text-text-secondary mt-1.5">{c.body}</p>

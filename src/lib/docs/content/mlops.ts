@@ -121,6 +121,12 @@ export const MLOPS: DocSection = {
       blocks: [
         { t: "shot", src: "mlops-deployments", alt: "Deployments and endpoints with a table showing environment, version, traffic, replicas, resources, health and last updated", caption: "Each deployment with its environment, version, traffic split and health." },
         { t: "p", text: "Filter by environment. A row shows the version serving, the traffic it takes (for example `90 / 10` during a canary), replicas ready, resources and health: **Healthy**, **Progressing**, **Needs attention** or **Failed**." },
+        { t: "flow", steps: [
+          { label: "Deploy", sub: "a version, its resources and its traffic", tone: "muted" },
+          { label: "Applied", sub: "to the environment you chose", tone: "accent" },
+          { label: "Observed", sub: "health comes from what is running, not from the last apply", tone: "ink" },
+          { label: "Operate", sub: "change traffic, scale, roll back", tone: "muted" },
+        ] },
         { t: "h2", text: "Deploy a model" },
         { t: "steps", items: [
           { title: "Start", body: "Select **Deploy a model**. Choose the **Model** and **Version** from your registry, the **Environment**, the **Cluster** and a **Deployment name**.", shot: "mlops-deployment-new", alt: "The Deploy a model form on its Model step" },
@@ -151,6 +157,12 @@ export const MLOPS: DocSection = {
           ["**Capacity planner**", "Describe the workload (model, weight precision, KV cache precision, context per request, concurrent requests, engine). It lists GPUs that fit, the **cheapest that fits** and an upper bound on throughput."],
           ["**CUDA compatibility**", "Choose a **CUDA toolkit in the container** and the driver on a node, and see whether it will start. Minor version compatibility lets a newer toolkit run on an older driver in the same major release. It shows the newest toolkit that starts."],
           ["**Fleet and MIG**", "How the GPU fleet is used: average utilisation, drivers in use and partition layouts. A GPU holds one layout at a time, and changing it needs the GPU idle. Slices share no memory, so a noisy neighbour cannot starve a replica, but each slice has less bandwidth than the whole part."],
+        ] },
+        { t: "flow", steps: [
+          { label: "A model", sub: "you plan to serve or train", tone: "muted" },
+          { label: "Capacity planner", sub: "size the GPUs before you provision them", tone: "accent" },
+          { label: "CUDA compatibility", sub: "will this toolkit start on the node's driver", tone: "accent" },
+          { label: "Fleet and MIG", sub: "how the GPUs are used", tone: "ink" },
         ] },
         { t: "callout", tone: "warn", text: "Throughput is an upper bound from memory bandwidth and compute, and rates are placeholders. Use it to compare GPU types and shortlist, then measure with the real engine on the real GPU before you commit spend." },
         { t: "cards", items: [{ title: "Deployments", body: "Deploy what you sized.", href: "/docs/mlops/deployments" }, { title: "Crucible memory planner", body: "The same idea for training.", href: "/docs/crucible/memory" }] },
@@ -197,7 +209,7 @@ export const MLOPS: DocSection = {
           { title: "Maintain it", body: "To change a credential the secret reference stays the same, so pipelines and deployments keep working. Run a test afterwards. Deleting a connection removes only the record; the secret stays in your secret manager until you delete it there. Deployments and pipelines that use it block deletion." },
         ] },
         { t: "callout", tone: "sample", text: "In the sample workspace a connection is tested against sample results until the matching connector is released. Each connector shows its status in the catalogue, and none has been run against a vendor's live service from this workspace." },
-        { t: "cards", items: [{ title: "Connector Catalogue", body: "How admins publish connectors.", href: "/docs/platform/connector-catalogue" }, { title: "Data and AI Services", body: "Data connections.", href: "/docs/models/data-services" }] },
+        { t: "cards", items: [{ title: "Data and AI Services", body: "Data connections.", href: "/docs/models/data-services" }] },
       ],
     },
     {
@@ -208,6 +220,12 @@ export const MLOPS: DocSection = {
       role: "developer",
       blocks: [
         { t: "p", text: "An MCP server exposes tools to agents and assistants. The control plane hosts it with authentication, policy, rate limits and audit, or you can export it to run yourself." },
+        { t: "sequence", actors: [{ label: "MCP client", sub: "an agent or an app" }, { label: "Your MCP server", sub: "built in tok∑ner" }, { label: "Its source", sub: "pipeline, SQL, HTTPS, gateway model" }], messages: [
+          { from: 0, to: 1, text: "Calls a tool" },
+          { from: 1, to: 2, text: "Runs the pipeline, query, request or model call" },
+          { from: 2, to: 1, text: "Result", dashed: true },
+          { from: 1, to: 0, text: "Tool result", dashed: true },
+        ], caption: "Any MCP client can use a server published this way." },
         { t: "shot", src: "mlops-mcp-servers", alt: "MCP servers listing two servers with environment, tools, sign-in method, callers and endpoint", caption: "Your MCP servers with the number of tools and callers." },
         { t: "steps", items: [
           { title: "New server", body: "Select **New server**. Enter a **Name** (for example `Customer support tools`), the **Environment** and choose **Start from** a template or blank." },

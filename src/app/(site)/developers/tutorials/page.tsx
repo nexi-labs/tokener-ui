@@ -14,7 +14,7 @@ export default function Tutorials() {
         <Lead>Each tutorial lists prerequisites and tested versions, flags security and cost risks, and ends with verification, expected output, cleanup and troubleshooting. Console steps show the matching screen and what to select there.</Lead>
         <div className="grid md:grid-cols-2 gap-5 mt-10">
           {TUTORIALS.map((t) => (
-            <Link key={t.slug} href={`/developers/tutorials/${t.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all flex flex-col">
+            <Link key={t.slug} href={`/developers/tutorials/${t.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all flex flex-col bg-surface">
               <div className="flex items-center gap-3 text-xs text-text-tertiary"><span className="font-semibold text-text-secondary">{t.level}</span><span className="inline-flex items-center gap-1"><Clock size={12} /> {t.minutes} min</span></div>
               <h3 className="font-semibold text-text-primary mt-2">{t.title}</h3>
               <p className="text-sm text-text-secondary mt-1.5 flex-1">{t.summary}</p>

@@ -323,6 +323,7 @@ export const evals = {
     set({ evalSuites: get().evalSuites.map((x) => (x.id === suiteId ? { ...x, cases: [...x.cases, ec] } : x)) });
     return { ok: true, value: ec };
   },
+  removeSuite(suiteId: string) { set({ evalSuites: get().evalSuites.filter((x) => x.id !== suiteId), evalRuns: get().evalRuns.filter((r) => r.suiteId !== suiteId) }); },
   removeCase(suiteId: string, caseId: string) { set({ evalSuites: get().evalSuites.map((x) => (x.id === suiteId ? { ...x, cases: x.cases.filter((c) => c.id !== caseId) } : x)) }); },
   /** Runs every case through the agent. In the sample workspace the agent is simulated, but time and cost come from the generated trace. */
   run(suiteId: string, trigger: EvalRun["trigger"] = "manual"): Result<EvalRun> {

@@ -1,0 +1,209 @@
+[
+  {
+    "id": "EMAIL",
+    "label": "Email",
+    "summary": "A person or a shared mailbox.",
+    "help": "",
+    "fields": [
+      {
+        "key": "to",
+        "label": "Email address",
+        "secret": false,
+        "required": true,
+        "placeholder": "finance@acme.com",
+        "help": "Where messages go.",
+        "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+      }
+    ]
+  },
+  {
+    "id": "SLACK",
+    "label": "Slack",
+    "summary": "A Slack channel through an incoming webhook.",
+    "help": "In Slack, add the Incoming Webhooks app to the channel and copy its address.",
+    "fields": [
+      {
+        "key": "webhookUrl",
+        "label": "Webhook address",
+        "secret": true,
+        "required": true,
+        "placeholder": "https://hooks.slack.com/services/...",
+        "help": "Anyone with this address can post to the channel, so it is kept as a secret.",
+        "pattern": "^https://\\S+$"
+      }
+    ]
+  },
+  {
+    "id": "TEAMS",
+    "label": "Microsoft Teams",
+    "summary": "A Teams channel through a workflow or webhook.",
+    "help": "In Teams, add a Workflows or Incoming Webhook connector to the channel and copy its address.",
+    "fields": [
+      {
+        "key": "webhookUrl",
+        "label": "Webhook address",
+        "secret": true,
+        "required": true,
+        "placeholder": "https://...",
+        "help": "Kept as a secret.",
+        "pattern": "^https://\\S+$"
+      }
+    ]
+  },
+  {
+    "id": "DISCORD",
+    "label": "Discord",
+    "summary": "A Discord channel through a webhook.",
+    "help": "In Discord, open the channel's settings, choose Integrations, then Webhooks.",
+    "fields": [
+      {
+        "key": "webhookUrl",
+        "label": "Webhook address",
+        "secret": true,
+        "required": true,
+        "placeholder": "https://discord.com/api/webhooks/...",
+        "help": "Kept as a secret.",
+        "pattern": "^https://\\S+$"
+      }
+    ]
+  },
+  {
+    "id": "GOOGLE_CHAT",
+    "label": "Google Chat",
+    "summary": "A Google Chat space through a webhook.",
+    "help": "In the space, open Apps and integrations, then Webhooks, and copy the address.",
+    "fields": [
+      {
+        "key": "webhookUrl",
+        "label": "Webhook address",
+        "secret": true,
+        "required": true,
+        "placeholder": "https://chat.googleapis.com/v1/spaces/...",
+        "help": "Kept as a secret.",
+        "pattern": "^https://\\S+$"
+      }
+    ]
+  },
+  {
+    "id": "TELEGRAM",
+    "label": "Telegram",
+    "summary": "A Telegram chat, group or channel through your own bot.",
+    "help": "Talk to @BotFather in Telegram to make a bot and copy its token. Add the bot to the chat, then use the chat id (a number, or @channelname for a public channel).",
+    "fields": [
+      {
+        "key": "botToken",
+        "label": "Bot token",
+        "secret": true,
+        "required": true,
+        "placeholder": "123456:ABC-DEF...",
+        "help": "From @BotFather. It lets anyone act as your bot, so it is kept as a secret.",
+        "pattern": "^\\d+:[A-Za-z0-9_-]{20,}$"
+      },
+      {
+        "key": "chatId",
+        "label": "Chat id",
+        "secret": false,
+        "required": true,
+        "placeholder": "-1001234567890 or @mychannel",
+        "help": "The chat the bot posts to.",
+        "pattern": "^(-?\\d+|@[A-Za-z0-9_]{4,})$"
+      }
+    ]
+  },
+  {
+    "id": "WHATSAPP",
+    "label": "WhatsApp",
+    "summary": "WhatsApp messages through your WhatsApp Business account (Cloud API).",
+    "help": "Needs a Meta developer app with the WhatsApp product. Copy the access token and the phone number id from the app's WhatsApp setup page. WhatsApp only accepts free text within 24 hours of the person's last message to you; outside that window it needs an approved template, so give the template name.",
+    "fields": [
+      {
+        "key": "accessToken",
+        "label": "Access token",
+        "secret": true,
+        "required": true,
+        "placeholder": "EAAG...",
+        "help": "A permanent token from a system user in Meta Business. Kept as a secret.",
+        "pattern": "^\\S{20,}$"
+      },
+      {
+        "key": "phoneNumberId",
+        "label": "Phone number id",
+        "secret": false,
+        "required": true,
+        "placeholder": "109876543210987",
+        "help": "The sending number's id, not the number itself.",
+        "pattern": "^\\d{6,20}$"
+      },
+      {
+        "key": "to",
+        "label": "Send to",
+        "secret": false,
+        "required": true,
+        "placeholder": "15551234567",
+        "help": "The recipient in international format, digits only.",
+        "pattern": "^\\d{7,15}$"
+      },
+      {
+        "key": "template",
+        "label": "Approved template name",
+        "secret": false,
+        "required": false,
+        "placeholder": "alert_notice",
+        "help": "Needed to message someone outside the 24 hour window. The template gets the subject and the message as its two variables.",
+        "pattern": "^[a-z0-9_]{1,512}$"
+      },
+      {
+        "key": "templateLanguage",
+        "label": "Template language",
+        "secret": false,
+        "required": false,
+        "placeholder": "en_US",
+        "help": "Defaults to en_US.",
+        "pattern": "^[a-z]{2}(_[A-Z]{2})?$"
+      }
+    ]
+  },
+  {
+    "id": "PAGERDUTY",
+    "label": "PagerDuty",
+    "summary": "A PagerDuty service, to page whoever is on call.",
+    "help": "In PagerDuty, open the service, add an Events API v2 integration and copy its integration key.",
+    "fields": [
+      {
+        "key": "routingKey",
+        "label": "Integration key",
+        "secret": true,
+        "required": true,
+        "placeholder": "R0...",
+        "help": "Pages the service's on-call person. Kept as a secret.",
+        "pattern": "^\\S{20,}$"
+      }
+    ]
+  },
+  {
+    "id": "WEBHOOK",
+    "label": "Webhook",
+    "summary": "Your own endpoint. It receives a JSON message with a subject and a body.",
+    "help": "The endpoint should answer with a 2xx status. Give a signing secret to receive an X-Tokener-Signature header you can verify.",
+    "fields": [
+      {
+        "key": "url",
+        "label": "Endpoint address",
+        "secret": true,
+        "required": true,
+        "placeholder": "https://example.com/hooks/tokener",
+        "help": "Kept as a secret.",
+        "pattern": "^https://\\S+$"
+      },
+      {
+        "key": "signingSecret",
+        "label": "Signing secret",
+        "secret": true,
+        "required": false,
+        "placeholder": "",
+        "help": "Optional. Used to sign each message with HMAC SHA-256.",
+        "pattern": null
+      }
+    ]
+  }
+]

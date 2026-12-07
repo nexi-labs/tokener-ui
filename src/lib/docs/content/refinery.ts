@@ -187,6 +187,12 @@ export const REFINERY: DocSection = {
         ] },
         { t: "callout", tone: "note", title: "What this checks, and what it does not", text: "Places are judged from the region or host written on each connection and runner pool, for example `eu-west-1` or a name on a private network. That reads names. It does not measure where bytes are stored, so correct any place that is wrong, and a place that cannot be told is reported as not known, not as safe." },
         { t: "p", text: "The page lists each **connection and pool** with where it is, and each pipeline with the path its data takes, flagging any step that would leave the allowed places." },
+        { t: "flow", steps: [
+          { label: "Allowed locations", sub: "the list you set", tone: "muted" },
+          { label: "Pipeline followed", sub: "from source to output", tone: "accent" },
+          { label: "Checked against the list", sub: "every place the data lands", tone: "accent", alt: ["Outside the list: flagged"] },
+          { label: "Result", sub: "data stays where you said it may be", tone: "ink" },
+        ] },
         { t: "cards", items: [{ title: "Connections", body: "Where regions are written.", href: "/docs/refinery/connections" }, { title: "Provider Registry", body: "Where model providers are.", href: "/docs/models/providers" }] },
       ],
     },

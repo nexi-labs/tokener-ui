@@ -24,7 +24,7 @@ export function IntegrationCatalogue() {
     <div>
       <dl className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
         {(Object.keys(STATUS_LEGEND) as IntegrationStatus[]).map((k) => (
-          <div key={k} className="rounded-lg border border-border p-3.5">
+          <div key={k} className="rounded-lg border border-border p-3.5 bg-surface">
             <dt><Badge tone={STATUS_LEGEND[k].tone}>{STATUS_LEGEND[k].label}</Badge> <span className="text-xs text-text-tertiary ml-1">{INTEGRATIONS.filter((i) => i.status === k).length}</span></dt>
             <dd className="text-xs text-text-secondary mt-2">{STATUS_LEGEND[k].text}</dd>
           </div>
@@ -48,7 +48,7 @@ export function IntegrationCatalogue() {
         <span className="text-xs text-text-tertiary" aria-live="polite">{list.length} of {INTEGRATIONS.length}</span>
       </div>
 
-      {list.length === 0 && <p className="text-sm text-text-secondary py-10 text-center border border-dashed border-border rounded-lg">No integrations match. Clear the search or filters.</p>}
+      {list.length === 0 && <p className="text-sm text-text-secondary py-10 text-center border border-dashed border-border rounded-lg bg-surface">No integrations match. Clear the search or filters.</p>}
 
       <ul className="grid md:grid-cols-2 gap-4">
         {list.map((i) => {

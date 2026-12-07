@@ -186,6 +186,12 @@ export const AGENTS: DocSection = {
       role: "viewer",
       blocks: [
         { t: "p", text: "A request can pass through several agents. A trace follows it along the way, with one correlation id on each hand-off, so you can read the whole path in one place." },
+        { t: "flow", steps: [
+          { label: "A run starts", sub: "a trace id is issued", tone: "muted" },
+          { label: "Hand-off", sub: "the same id travels with it", tone: "accent" },
+          { label: "The next agent runs", sub: "its steps join the same trace", tone: "accent" },
+          { label: "One trace", sub: "every agent that took part, in order", tone: "ink" },
+        ], caption: "Because the id is carried on each hand-off, a run that crosses agents is one trace, not several." },
         { t: "shot", src: "agents-traces", alt: "Agent Traces with counters and filters above a table of traces with agents, hand-offs, spans, duration, cost and status", caption: "Filter the list, then open a trace." },
         { t: "h2", text: "The list" },
         { t: "p", text: "The counters show **Traces** matching the filters, **Cross agents** (the share that reached more than one agent), **Failed**, **Slowest 5%** and **Cost**. Filter by agent, protocol, reach (one agent or more), status, duration, kind (runs and evaluations) and time window. Search by trace id, correlation id, session, agent or step. **Export** saves the first 200 matching traces." },
@@ -246,6 +252,12 @@ export const AGENTS: DocSection = {
       role: "developer",
       blocks: [
         { t: "p", text: "A workflow chains agents into one business process, for example a refund request that is triaged, matched to an invoice and then prepared for a person. Every run shares one correlation id, so its traces, cost and approvals read as one." },
+        { t: "flow", steps: [
+          { label: "Workflow starts", sub: "a timeout and a budget for the whole run", tone: "muted" },
+          { label: "First agent", sub: "does its part", tone: "accent" },
+          { label: "Next agent", sub: "continues from the result", tone: "accent" },
+          { label: "Finished or stopped", sub: "done, or cut off at the timeout or budget", tone: "ink", alt: ["Timeout reached", "Budget reached"] },
+        ] },
         { t: "shot", src: "agents-conductor", alt: "Conductor with counters, a list of workflows and the selected workflow drawn as three agents in a row", caption: "A sequential workflow of three agents." },
         { t: "h2", text: "Patterns" },
         { t: "table", head: ["Pattern", "What happens", "Total time"], rows: [
@@ -300,7 +312,7 @@ export const AGENTS: DocSection = {
         { t: "p", text: "Each adapter has two parts. **Build on it** is what Agent Forge generates for that framework. **Connect an existing agent** is how an agent that already runs on that framework or platform reports in, and what it is confirmed against at connect time." },
         { t: "p", text: "The tabs split adapters into frameworks, agent platforms (such as Agentforce) and protocols. A cell shows **Yes**, **Partly** or **No** for each capability. **Your responsibilities** lists what the owner of the agent still has to do." },
         { t: "callout", tone: "note", title: "What is real today", text: "Forge scaffolds are templates you review before running. A connector stays **In development** until a platform admin approves it for **Beta** or **Available** after contract, security and sandbox checks. None has been run against a vendor's live service from this workspace." },
-        { t: "cards", items: [{ title: "Agent Forge", body: "Build on a framework.", href: "/docs/agents/forge" }, { title: "Connector Catalogue", body: "How admins approve connectors.", href: "/docs/platform/connector-catalogue" }] },
+        { t: "cards", items: [{ title: "Agent Forge", body: "Build on a framework.", href: "/docs/agents/forge" }] },
       ],
     },
     {

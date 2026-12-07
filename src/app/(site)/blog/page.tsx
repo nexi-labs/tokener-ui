@@ -13,7 +13,7 @@ export default function BlogPage() {
       <PageHero eyebrow="Blog" title="Engineering notes and product updates." />
       <section className="py-16 sm:py-24">
         <Container>
-          <Link href={`/blog/${lead.slug}`} className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center rounded-2xl border border-border p-5 sm:p-8 hover:border-border-strong hover:shadow-card transition-all group">
+          <Link href={`/blog/${lead.slug}`} className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center rounded-2xl border border-border p-5 sm:p-8 hover:border-border-strong hover:shadow-card transition-all group bg-surface">
             <IndustryArt kind={lead.art} caption={false} />
             <div>
               <div className="text-xs font-mono uppercase tracking-wider text-accent-700">{lead.tag} &middot; {lead.date} &middot; {lead.read} read</div>
@@ -24,7 +24,7 @@ export default function BlogPage() {
           </Link>
           <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {rest.map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}`} className="rounded-xl border border-border overflow-hidden flex flex-col hover:border-border-strong hover:shadow-card transition-all">
+              <Link key={p.slug} href={`/blog/${p.slug}`} className="rounded-xl border border-border overflow-hidden flex flex-col hover:border-border-strong hover:shadow-card transition-all bg-surface">
                 <IndustryArt kind={p.art} caption={false} className="rounded-none border-0 border-b border-white/10" />
                 <div className="p-6 flex flex-col flex-1">
                   <div className="flex items-center justify-between text-xs font-mono text-text-tertiary">

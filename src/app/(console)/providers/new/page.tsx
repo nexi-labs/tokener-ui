@@ -57,7 +57,7 @@ function Wizard() {
   const [warnings, setWarnings] = useState<string[]>([]);
   const [unchecked, setUnchecked] = useState(false);
 
-  useEffect(() => { if (spec) { setValues(Object.fromEntries(spec.fields.filter((f) => f.defaultValue).map((f) => [f.key, f.defaultValue as string]))); setName(all.some((p) => p.kind === spec.kind) ? `${spec.name} (${all.filter((p) => p.kind === spec.kind).length + 1})` : `${spec.name} (primary)`); setRegion(spec.regions[0]); } }, [spec]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (spec) { setValues({ ...Object.fromEntries(spec.fields.filter((f) => f.defaultValue).map((f) => [f.key, f.defaultValue as string])), ...(spec.fields.some((f) => f.key === "model") && q.get("model") ? { model: q.get("model") as string } : {}) }); setName(all.some((p) => p.kind === spec.kind) ? `${spec.name} (${all.filter((p) => p.kind === spec.kind).length + 1})` : `${spec.name} (primary)`); setRegion(spec.regions[0]); } }, [spec]); // eslint-disable-line react-hooks/exhaustive-deps
   const errors = useMemo(() => (spec ? validate(spec, values) : {}), [spec, values]);
   const set = (k: string, v: string) => { setValues((x) => ({ ...x, [k]: v })); setOutcome(null); setUnchecked(false); setServerFields((f) => { const { [k]: _gone, ...rest } = f; return rest; }); };
   const done = saved ? 5 : step;
@@ -159,6 +159,7 @@ function Wizard() {
               <div className="flex items-center gap-2 font-medium text-text-primary"><Lock size={14} /> How the credential is kept</div>
               <p className="text-text-secondary">tok&sum;ner writes each secret to your secret manager and keeps only a reference such as <code className="font-mono text-xs">{secretRefFor(spec, "your-provider", spec.fields.find((f) => f.secret)?.key ?? "api-key")}</code>. The value is never displayed again, not even to administrators. To change it, register a new value.</p>
             </CardBody></Card>
+            {spec.id === "bedrock-key" && <Notice tone="info" title="Where requests are processed">A global profile such as global.amazon.ergo-1.0 lets Amazon run the request in any supported region. If your data must stay in a geography, use that geography's profile (for Ergo, the US profile routes to us-east-2). The model's catalogue page lists the options.</Notice>}
             {spec.id === "bedrock" && <Notice tone="info" title="Trust policy">Allow the principal <code className="font-mono text-xs">arn:aws:iam::&lt;tokener-account&gt;:role/gateway</code> to assume the role, with the external ID above as the condition. The principal for your workspace is shown in Settings after sign-in.</Notice>}
           </div>
         </div>

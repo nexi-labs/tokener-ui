@@ -72,7 +72,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
             <H2 className="text-[1.7rem] sm:text-[2.1rem] max-w-3xl">Why the usual approach stalls.</H2>
             <div className="mt-10 grid md:grid-cols-2 gap-5">
               {c.pressures.map((p) => (
-                <div key={p.title} className="rounded-xl border border-border border-l-2 border-l-status-degraded p-6">
+                <div key={p.title} className="rounded-xl border border-border border-l-2 border-l-status-degraded p-6 bg-surface">
                   <h3 className="font-semibold text-text-primary">{p.title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">{p.body}</p>
                 </div>

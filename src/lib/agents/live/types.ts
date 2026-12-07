@@ -48,12 +48,15 @@ const zeroDays = () => Array.from({ length: DAYS }, () => ({ executions: 0, fail
  * The service's agent in the console's agent shape, so the pieces shared with the sample workspace (the runtime editor, the badges) can draw it. What the service does not hold
  * is left empty and no screen of the connected workspace shows it: cost, runs, budget, network, bindings and memory.
  */
-export function toAgent(s: ServerAgent, network?: NetworkConfig): Agent {
+/** What Agent Forge saved for an agent it built: the console's own spec. An agent with one reads as built in Forge. */
+export type ServerForge = { agentId: string; spec: import("../codegen").ForgeSpec; savedAt: string; savedBy: string };
+export type ForgeBuilt = { agent: ServerAgent; forge: ServerForge; issues: Issue[] };
+export function toAgent(s: ServerAgent, network?: NetworkConfig, forge?: ServerForge): Agent {
   return {
     id: s.id, name: s.name, title: s.title, description: s.description, owner: s.owner, department: s.department, framework: s.framework,
-    runtime: s.control === "governed" ? "cloud" : "external", environment: "production", risk: "medium", version: s.version, state: s.state, control: s.control, origin: "registered",
-    models: s.models, tools: s.tools, capabilities: [], budget: { monthlyUsd: 0, spentUsd: 0 }, daily: zeroDays(), p95Ms: s.p95Ms, lastSeen: s.updatedAt, createdAt: s.createdAt,
-    versions: s.versions.map((v) => ({ version: v.version, at: v.at, note: v.note })), execution: s.execution, lastSwitch: s.lastSwitch, network,
+    runtime: s.control === "governed" ? "cloud" : "external", environment: "production", risk: s.tools.some((x) => x.sensitive) ? "high" : "medium", version: s.version, state: s.state, control: s.control, origin: forge ? "forge" : "registered",
+    models: s.models, tools: s.tools, capabilities: forge?.spec.capabilities.map((c) => c.id) ?? [], budget: { monthlyUsd: forge?.spec.budget.monthlyUsd ?? 0, spentUsd: 0 }, daily: zeroDays(), p95Ms: s.p95Ms, lastSeen: s.updatedAt, createdAt: s.createdAt,
+    versions: s.versions.map((v) => ({ version: v.version, at: v.at, note: v.note })), execution: s.execution, lastSwitch: s.lastSwitch, network, spec: forge?.spec,
     switching: { lastSwitchSim: s.switching.lastSwitchAt ? Date.parse(s.switching.lastSwitchAt) : undefined, log: s.switching.log.map((e) => ({ ...e, simAt: Date.parse(e.at) })) },
   };
 }
@@ -78,3 +81,11 @@ export type ServerWorkflow = import("../types").Workflow;
 export type WorkflowView = { workflow: ServerWorkflow; issues: Issue[] };
 /** What a person sends to create or change a workflow. */
 export type WorkflowBody = Pick<ServerWorkflow, "name" | "description" | "pattern" | "agents" | "timeoutSec" | "budgetUsd" | "owner" | "request" | "flow">;
+
+/** An evaluation run as the service sends it, kept inside its suite: the console's EvalRun without the ids of its suite and agent, with a null reason where a case has none. */
+export type ServerEvalRun = Omit<import("../evals").EvalRun, "suiteId" | "agentId" | "results"> & { results: (Omit<import("../evals").CaseResult, "reason"> & { reason: string | null })[] };
+/** A suite as the service sends it, runs included. A case carries no "wrong" answer here: that exists only in the sample simulation. */
+export type ServerEvalSuite = Omit<import("../evals").EvalSuite, "cases"> & { cases: Omit<import("../evals").EvalCase, "wrong">[]; runs: ServerEvalRun[] };
+export type EvalSuiteView = { suite: ServerEvalSuite; issues: Issue[] };
+/** What a person sends to create or change a suite. */
+export type EvalBody = Pick<ServerEvalSuite, "agentId" | "name" | "description" | "scorers" | "cases">;

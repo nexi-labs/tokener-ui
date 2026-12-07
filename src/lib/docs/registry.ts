@@ -9,9 +9,8 @@ import { MLOPS } from "./content/mlops";
 import { OBSERVABILITY } from "./content/observability";
 import { ORGANIZATION } from "./content/organization";
 import { DEVELOPER } from "./content/developer";
-import { PLATFORM } from "./content/platform";
 
-export const SECTIONS: DocSection[] = [START, GOVERNANCE, AGENTS, MODELS, CRUCIBLE, REFINERY, MLOPS, OBSERVABILITY, ORGANIZATION, DEVELOPER, PLATFORM].filter((s) => s.pages.length > 0);
+export const SECTIONS: DocSection[] = [START, GOVERNANCE, AGENTS, MODELS, CRUCIBLE, REFINERY, MLOPS, OBSERVABILITY, ORGANIZATION, DEVELOPER].filter((s) => s.pages.length > 0);
 
 export type Located = { section: DocSection; page: DocPage; href: string };
 

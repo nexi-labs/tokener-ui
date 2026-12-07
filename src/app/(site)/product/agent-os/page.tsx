@@ -93,7 +93,7 @@ export default function AgentOsPage() {
               ["One picture", "The Constellation shows networks as zones, peering as dashed lines, and a mesh as arrows with their conditions."],
               ["Honest about today", "Both run against the sample workspace. The mesh replays a sample case and nothing enforces a network at a real edge yet."],
             ].map(([t, b]) => (
-              <div key={t} className="rounded-lg border border-white/10 p-5"><p className="font-semibold text-text-inverse">{t}</p><p className="text-text-tertiary mt-1.5 leading-relaxed">{b}</p></div>
+              <div key={t} className="rounded-lg border border-white/10 p-5 bg-surface"><p className="font-semibold text-text-inverse">{t}</p><p className="text-text-tertiary mt-1.5 leading-relaxed">{b}</p></div>
             ))}
           </div>
         </Container>
@@ -134,7 +134,7 @@ export default function AgentOsPage() {
           <H2>Everything around the agent.</H2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
             {AGENT_OS_TOPICS.slice(6).map((t) => (
-              <div key={t.slug} id={t.slug} className="rounded-xl border border-border p-6">
+              <div key={t.slug} id={t.slug} className="rounded-xl border border-border p-6 bg-surface">
                 <t.icon size={22} strokeWidth={1.6} className="text-ink-500" />
                 <h3 className="font-semibold text-text-primary mt-3">{t.name}</h3>
                 <p className="text-sm text-text-secondary mt-1.5 leading-relaxed">{t.short}</p>
@@ -160,13 +160,13 @@ export default function AgentOsPage() {
             <Lead dark>{AGENT_OS_STATUS}</Lead>
           </div>
           <div className="grid sm:grid-cols-2 gap-4 content-start">
-            <div className="rounded-lg border border-white/10 p-5">
+            <div className="rounded-lg border border-white/10 p-5 bg-surface">
               <Info size={18} className="text-accent-500" />
               <p className="text-sm text-text-inverse mt-3 font-semibold">Try every screen</p>
               <p className="text-sm text-text-tertiary mt-1">Sign in and open Agent OS. The sample workspace is marked on each page.</p>
               <div className="mt-3"><TextLink href="/signup" dark>Get started</TextLink></div>
             </div>
-            <div className="rounded-lg border border-white/10 p-5">
+            <div className="rounded-lg border border-white/10 p-5 bg-surface">
               <Info size={18} className="text-accent-500" />
               <p className="text-sm text-text-inverse mt-3 font-semibold">Read the writing</p>
               <p className="text-sm text-text-tertiary mt-1">Walk-throughs of approvals, evaluations and the claims example.</p>
@@ -199,7 +199,7 @@ export default function AgentOsPage() {
               { h: "/product/policy-engine", t: "Policy Engine", d: "Governance written as versioned policy, enforced on every request." },
               { h: "/product/mlops/ai-canvas", t: "AI canvas", d: "Bring your own model, put it behind the gateway and offer it to agents as an MCP tool." },
             ].map((o) => (
-              <Link key={o.h} href={o.h} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all">
+              <Link key={o.h} href={o.h} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all bg-surface">
                 <h3 className="font-semibold text-text-primary">{o.t}</h3>
                 <p className="text-sm text-text-secondary mt-2">{o.d}</p>
               </Link>

@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
 
 export function Container({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={clsx("mx-auto w-full max-w-[1520px] px-4 sm:px-6 lg:px-10 xl:px-14", className)}>{children}</div>;
+  return <div className={clsx("mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12", className)}>{children}</div>;
 }
 
 export function Eyebrow({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
@@ -17,7 +17,7 @@ export function Eyebrow({ children, dark }: { children: React.ReactNode; dark?: 
 
 export function H2({ children, dark, className }: { children: React.ReactNode; dark?: boolean; className?: string }) {
   return (
-    <h2 className={clsx("text-[1.9rem] sm:text-[2.4rem] leading-[1.12] font-semibold tracking-[-0.02em] max-w-3xl", dark ? "text-text-inverse" : "text-text-primary", className)}>
+    <h2 className={clsx("font-canela text-[2.1rem] sm:text-[2.8rem] leading-[1.1] font-light tracking-[-0.01em] max-w-3xl", dark ? "text-text-inverse" : "text-text-primary", className)}>
       {children}
     </h2>
   );
@@ -89,7 +89,7 @@ export function PageHero({
       <GridBackdrop />
       <Container className="relative py-16 sm:py-24">
         <Eyebrow dark>{eyebrow}</Eyebrow>
-        <h1 className="text-[2.2rem] sm:text-5xl leading-[1.08] font-semibold tracking-[-0.025em] text-text-inverse max-w-3xl">{title}</h1>
+        <h1 className="font-canela text-[2.4rem] sm:text-[3.3rem] leading-[1.07] font-light tracking-[-0.015em] text-text-inverse max-w-3xl">{title}</h1>
         {lead && <Lead dark>{lead}</Lead>}
         {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
       </Container>

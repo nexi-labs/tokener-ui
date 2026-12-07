@@ -92,7 +92,7 @@ export default function MlopsOverview() {
           <H2>Everything an AI platform team needs in one place.</H2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
             {MLOPS_TOPICS.map((t) => (
-              <Link key={t.slug} href={`/product/mlops/${t.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all">
+              <Link key={t.slug} href={`/product/mlops/${t.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all bg-surface">
                 <t.icon size={22} strokeWidth={1.6} className="text-ink-500" />
                 <h3 className="font-semibold text-text-primary mt-3">{t.name}</h3>
                 <p className="text-sm text-text-secondary mt-1.5">{t.short}</p>
@@ -110,8 +110,8 @@ export default function MlopsOverview() {
             <Lead dark>{MLOPS_STATUS}</Lead>
           </div>
           <div className="grid sm:grid-cols-2 gap-4 content-start">
-            <div className="rounded-lg border border-white/10 p-5"><div className="text-3xl font-semibold text-text-inverse">{INTEGRATIONS.length}</div><p className="text-sm text-text-tertiary mt-1">catalogue entries, {planned} marked Planned</p><div className="mt-3"><TextLink href="/product/mlops/integrations" dark>Browse the catalogue</TextLink></div></div>
-            <div className="rounded-lg border border-white/10 p-5"><div className="text-3xl font-semibold text-text-inverse">{TUTORIALS.length}</div><p className="text-sm text-text-tertiary mt-1">tutorials with real vendor commands</p><div className="mt-3"><TextLink href="/developers/tutorials" dark>Read the tutorials</TextLink></div></div>
+            <div className="rounded-lg border border-white/10 p-5 bg-surface"><div className="text-3xl font-semibold text-text-inverse">{INTEGRATIONS.length}</div><p className="text-sm text-text-tertiary mt-1">catalogue entries, {planned} marked Planned</p><div className="mt-3"><TextLink href="/product/mlops/integrations" dark>Browse the catalogue</TextLink></div></div>
+            <div className="rounded-lg border border-white/10 p-5 bg-surface"><div className="text-3xl font-semibold text-text-inverse">{TUTORIALS.length}</div><p className="text-sm text-text-tertiary mt-1">tutorials with real vendor commands</p><div className="mt-3"><TextLink href="/developers/tutorials" dark>Read the tutorials</TextLink></div></div>
           </div>
         </Container>
       </section>

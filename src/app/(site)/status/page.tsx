@@ -18,7 +18,7 @@ export default function StatusPage() {
       <PageHero eyebrow="Status" title="All systems operational." lead="Preview data. Connect your monitoring stack to publish live health." />
       <section className="py-16 sm:py-24">
         <Container className="max-w-[820px]">
-          <div className="rounded-xl border border-border divide-y divide-border">
+          <div className="rounded-xl border border-border divide-y divide-border bg-surface">
             {COMPONENTS.map(([n, u]) => (
               <div key={n} className="flex items-center justify-between px-5 py-4">
                 <span className="text-sm font-medium text-text-primary">{n}</span>

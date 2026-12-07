@@ -10,6 +10,11 @@ export type DemoId = "request-path" | "budget-breach" | "policy-tester" | "promo
 
 export type TreeNode = { label: string; sub?: string; children?: TreeNode[] };
 
+/** Names a diagram can use for an icon. The drawing code keeps the map, so content files never import icons. */
+export type DiagramIcon = "bot" | "brain" | "server" | "database" | "shield" | "gauge" | "key" | "users" | "cloud" | "cpu" | "workflow" | "file" | "scroll" | "network" | "layers" | "git" | "plug" | "bell" | "wallet" | "search" | "boxes" | "sparkles" | "activity" | "lock" | "code" | "building" | "flask" | "map" | "check" | "app" | "cog";
+export type HubNode = { label: string; sub?: string; icon?: DiagramIcon; href?: string };
+export type SeqMessage = { from: number; to: number; text: string; dashed?: boolean };
+
 export type Block =
   | { t: "h2"; text: string }
   | { t: "h3"; text: string }
@@ -29,6 +34,10 @@ export type Block =
   /** An architecture drawn as stacked layers. */
   | { t: "layers"; layers: { label: string; items: string[]; tone?: Tone }[]; caption?: string }
   | { t: "tree"; root: TreeNode; caption?: string }
+  /** A product drawn as a hub: what feeds it on the left, what it drives on the right. Lines join each side to the centre. */
+  | { t: "hub"; center: { label: string; sub?: string }; left: HubNode[]; right: HubNode[]; leftTitle?: string; rightTitle?: string; caption?: string }
+  /** A sequence diagram: actors across the top, messages down the page, each an arrow between two actors (by index). */
+  | { t: "sequence"; actors: { label: string; sub?: string }[]; messages: SeqMessage[]; caption?: string }
   | { t: "demo"; id: DemoId };
 
 export type DocPage = {

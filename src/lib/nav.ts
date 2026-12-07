@@ -50,7 +50,7 @@ import {
   type LucideIcon,
   Globe2,
   ClipboardCheck,
-  Anvil, FolderGit2, HardDrive, MemoryStick, Table2, Repeat, ListOrdered, GitCompare,
+ Anvil, FolderGit2, HardDrive, MemoryStick, Table2, Repeat, ListOrdered, GitCompare, Sparkles, ListChecks, CircleDollarSign, ReceiptText, CalendarCheck,
 } from "lucide-react";
 import { RefineryGlyph } from "@/components/refinery/RefineryIcon";
 import { ArenaGlyph, ConductorGlyph, ForgeGlyph, ProtocolsGlyph, TracesGlyph } from "@/components/agents/AgentGlyphs";
@@ -126,7 +126,8 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: BrainCircuit,
     items: [
       { label: "Provider Registry", href: "/providers", icon: Server, section: "Models" },
-      { label: "Model Registry", href: "/models", icon: BrainCircuit },
+      { label: "Model Catalogue", href: "/models/catalogue", icon: Sparkles },
+      { label: "Model Registry", href: "/models", icon: BrainCircuit, excludes: ["/models/catalogue"] },
       { label: "Model Versions", href: "/mlops/models", icon: Package },
       { label: "Crucible", href: "/crucible", icon: Anvil },
       { label: "RAG", href: "/mlops/rag", icon: BookOpen },
@@ -171,7 +172,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Tenant Management", href: "/tenants", icon: Building2 },
       { label: "People and access", href: "/people", icon: Users },
       { label: "Roles and permissions", href: "/org-roles", icon: ShieldCheck },
-      { label: "Billing", href: "/billing", icon: Receipt },
+      { label: "Billing", href: "/billing", icon: Receipt, excludes: ["/billing/usage"] },
+      { label: "Platform Usage", href: "/billing/usage", icon: ReceiptText },
       { label: "Payments", href: "/mlops/payments", icon: CreditCard },
       { label: "Notification Center", href: "/notifications", icon: Bell },
     ],
@@ -196,6 +198,9 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Cluster Management", href: "/cluster", icon: Network },
       { label: "Connector Catalogue", href: "/platform/connectors", icon: Plug },
       { label: "Model Library", href: "/platform/library", icon: Library },
+      { label: "Model Catalogue", href: "/platform/model-catalogue", icon: ListChecks },
+      { label: "Price Catalogue", href: "/platform/pricing", icon: CircleDollarSign },
+      { label: "Month Close", href: "/platform/month-close", icon: CalendarCheck },
       { label: "Plans", href: "/platform/plans", icon: Boxes },
       { label: "Access requests", href: "/access-requests", icon: Inbox },
       { label: "Catalogue requests", href: "/platform/approvals", icon: ClipboardCheck },

@@ -12,12 +12,12 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Confirm, Kpi, Loading, Modal, Notice, Tabs, Toaster } from "@/components/mlops/ui";
 import { toast } from "@/lib/mlops/toast";
 import { useOrgAccess, type Outcome } from "@/lib/org/useOrgAccess";
-import { ACTION_LABEL, RESOURCES, SENSITIVE, actionsOf, can, effectiveAccess, permissionLabel, scopeKindLabel, scopeName, validateGrant, validateGroup, validateRole, type Group, type OrgRole, type ScopeKind, type ScopeRef } from "@/lib/org/roles";
+import { ACTION_LABEL, RESOURCES, ROLE_TEMPLATES, SENSITIVE, actionsOf, can, effectiveAccess, permissionLabel, scopeKindLabel, scopeName, validateGrant, validateGroup, validateRole, type Group, type OrgRole, type RoleTemplate, type ScopeKind, type ScopeRef } from "@/lib/org/roles";
 import { departmentsOf, projectsOf } from "@/lib/org/directory";
 
 type Tab = "roles" | "groups" | "assignments" | "check";
 const KINDS: ScopeKind[] = ["org", "tenant", "department", "project"];
-const note = (o: Outcome, ok: string) => (o.ok ? (toast(ok, "success"), true) : (toast(o.error, "error"), false));
+const note = async (p: Outcome | Promise<Outcome>, ok: string): Promise<boolean> => { const o = await p; if (o.ok) { toast(ok, "success"); return true; } toast(o.error, "error"); return false; };
 
 export default function OrgRolesPage() {
   const a = useOrgAccess();
@@ -28,7 +28,7 @@ export default function OrgRolesPage() {
   return (
     <>
       <PageHeader title="Roles and permissions" description={`Who can do what, and where, inside ${a.orgName}. Roles are built from the permissions the platform defines, and a grant gives a role to a person or a group over the whole organization, one tenant, one department or one project.`} />
-      {!a.editable && <div className="mb-4"><Notice tone="info" title="Built-in roles only">Custom roles, groups and grants are saved through the organization roles API, which is not available for this workspace yet. The built-in roles and their holders below are live and are changed in People and access.</Notice></div>}
+      {!a.editable && <div className="mb-4"><Notice tone="info" title="You can look, not change">Roles, groups and grants of your own are made by an organization admin. The built-in roles and their holders below are changed in People and access.</Notice></div>}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <Kpi label="Roles" value={ctx.roles.length} sub={`${a.builtin.length} built in, ${a.custom.length} of your own`} />
         <Kpi label="Groups" value={ctx.groups.length} sub={`${ctx.groups.reduce((n, g) => n + g.members.length, 0)} memberships`} />
@@ -68,6 +68,17 @@ function Roles({ a }: { a: A }) {
             </button></li>
           ))}
         </ul>
+        {a.editable && (
+          <div className="border-t border-border px-5 py-4" data-testid="role-templates">
+            <div className="text-xs font-medium text-text-secondary">Start from a template</div>
+            <p className="text-xs text-text-tertiary mt-0.5">Ready-made roles for the people who build and run AI. You can change everything before you save.</p>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {ROLE_TEMPLATES.filter((t) => !a.ctx.roles.some((r) => r.name.toLowerCase() === t.name.toLowerCase())).map((t) => (
+                <button key={t.id} onClick={() => setEdit(fromTemplate(t, blank()))} className="h-7 rounded-full border border-border px-2.5 text-xs text-text-primary hover:bg-surface-muted">{t.name}</button>
+              ))}
+            </div>
+          </div>
+        )}
       </Card>
       {role && (
         <Card>
@@ -80,12 +91,14 @@ function Roles({ a }: { a: A }) {
         </Card>
       )}
       {edit && <RoleEditor a={a} initial={edit} onClose={() => setEdit(null)} onSaved={(id) => { setSel(id); setEdit(null); }} />}
-      <Confirm open={!!del} onClose={() => setDel(null)} danger title={`Delete ${del?.name}?`} body="Nobody holds this role. Deleting it cannot be undone." confirmLabel="Delete role" onConfirm={() => { if (del) { const o = a.deleteRole(del.id); if (note(o, "Role deleted")) setSel(a.ctx.roles[0]?.id ?? ""); setDel(null); } }} />
+      <Confirm open={!!del} onClose={() => setDel(null)} danger title={`Delete ${del?.name}?`} body="Nobody holds this role. Deleting it cannot be undone." confirmLabel="Delete role" onConfirm={() => { if (del) { const id = del.id; setDel(null); void note(a.deleteRole(id), "Role deleted").then((ok) => ok && setSel(a.ctx.roles.find((r) => r.id !== id)?.id ?? "")); } }} />
     </div>
   );
 }
 
 /** Permissions grouped by what they apply to, shown as a grid of resource rows and action columns. */
+const fromTemplate = (t: RoleTemplate, base: OrgRole): OrgRole => ({ ...base, name: t.name, description: t.description, permissions: [...t.permissions], scopes: [...t.scopes] });
+
 function PermissionGrid({ value, onToggle }: { value: string[]; onToggle?: (p: string) => void }) {
   const groups = [...new Set(RESOURCES.map((r) => r.group))];
   const cols = ["read", "write", "export", "decide"];
@@ -126,8 +139,16 @@ function RoleEditor({ a, initial, onClose, onSaved }: { a: A; initial: OrgRole; 
     return { ...x, permissions: next };
   });
   return (
-    <Modal open wide onClose={onClose} title={isNew ? "New role" : `Edit ${initial.name}`} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={errors.length > 0} onClick={() => { const o = a.saveRole(r); if (note(o, isNew ? "Role created" : "Role saved")) onSaved(r.id); }}>{isNew ? "Create role" : "Save role"}</Button></>}>
+    <Modal open wide onClose={onClose} title={isNew ? "New role" : `Edit ${initial.name}`} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={errors.length > 0} onClick={() => { void note(a.saveRole(r), isNew ? "Role created" : "Role saved").then((ok) => ok && onSaved(r.id)); }}>{isNew ? "Create role" : "Save role"}</Button></>}>
       <div className="space-y-5">
+        {isNew && (
+          <Field label="Start from a template">
+            <Select value="" onChange={(e) => { const t = ROLE_TEMPLATES.find((x) => x.id === e.target.value); if (t) setR((x) => fromTemplate(t, x)); }}>
+              <option value="">Blank role</option>
+              {ROLE_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </Select>
+          </Field>
+        )}
         <div className="grid sm:grid-cols-2 gap-4">
           <Field label="Name"><Input autoFocus value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} placeholder="Claims adjuster" /></Field>
           <Field label="What it is for"><Input value={r.description} onChange={(e) => setR({ ...r, description: e.target.value })} placeholder="Decides the claims that agents prepare" /></Field>
@@ -159,7 +180,7 @@ function Groups({ a }: { a: A }) {
         ))}
       </div>
       {edit && <GroupEditor a={a} initial={edit} onClose={() => setEdit(null)} />}
-      <Confirm open={!!del} onClose={() => setDel(null)} danger title={`Delete ${del?.name}?`} body="People in the group keep their own roles. Anything that names the group as an owner or approver will need a new one." confirmLabel="Delete group" onConfirm={() => { if (del) { note(a.deleteGroup(del.id), "Group deleted"); setDel(null); } }} />
+      <Confirm open={!!del} onClose={() => setDel(null)} danger title={`Delete ${del?.name}?`} body="People in the group keep their own roles. Anything that names the group as an owner or approver will need a new one." confirmLabel="Delete group" onConfirm={() => { if (del) { void note(a.deleteGroup(del.id), "Group deleted"); setDel(null); } }} />
     </>
   );
 }
@@ -169,7 +190,7 @@ function GroupEditor({ a, initial, onClose }: { a: A; initial: Group; onClose: (
   const issues = validateGroup(g, { groups: a.ctx.groups, people: a.ctx.people }); const errors = issues.filter((i) => i.level === "error");
   const active = a.ctx.people.filter((p) => !p.disabled);
   return (
-    <Modal open onClose={onClose} title={isNew ? "New group" : `Edit ${initial.name}`} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={errors.length > 0} onClick={() => { if (note(a.saveGroup(g), isNew ? "Group created" : "Group saved")) onClose(); }}>{isNew ? "Create group" : "Save group"}</Button></>}>
+    <Modal open onClose={onClose} title={isNew ? "New group" : `Edit ${initial.name}`} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={errors.length > 0} onClick={() => { void note(a.saveGroup(g), isNew ? "Group created" : "Group saved").then((ok) => ok && onClose()); }}>{isNew ? "Create group" : "Save group"}</Button></>}>
       <div className="space-y-4">
         <Field label="Name"><Input autoFocus value={g.name} onChange={(e) => setG({ ...g, name: e.target.value })} placeholder="Claims adjusters" /></Field>
         <Field label="What it is for"><Input value={g.description} onChange={(e) => setG({ ...g, description: e.target.value })} /></Field>
@@ -224,7 +245,7 @@ function Assignments({ a }: { a: A }) {
       </Card>
       <p className="text-xs text-text-tertiary mt-3 max-w-2xl">Built-in roles are given and removed in People and access, so nobody is granted twice. You can only give a role that you hold yourself at that place, and an organization always keeps at least one organization admin.</p>
       {add && <GrantModal a={a} onClose={() => setAdd(false)} />}
-      <Confirm open={!!del} onClose={() => setDel(null)} danger title="Remove this grant?" body="The person or group loses what this role gave them at that place. Anything they hold through another role stays." confirmLabel="Remove" onConfirm={() => { if (del) { note(a.revoke(del), "Grant removed"); setDel(null); } }} />
+      <Confirm open={!!del} onClose={() => setDel(null)} danger title="Remove this grant?" body="The person or group loses what this role gave them at that place. Anything they hold through another role stays." confirmLabel="Remove" onConfirm={() => { if (del) { void note(a.revoke(del), "Grant removed"); setDel(null); } }} />
     </>
   );
 }
@@ -237,7 +258,7 @@ function GrantModal({ a, onClose }: { a: A; onClose: () => void }) {
   const ready = !!subject && !!roleId && (scope.type === "org" || !!scope.id) && errors.length === 0;
   const people = a.ctx.people.filter((p) => !p.disabled);
   return (
-    <Modal open wide onClose={onClose} title="Give a role" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!ready} onClick={() => { if (note(a.grant(draft), "Role given")) onClose(); }}>Give role</Button></>}>
+    <Modal open wide onClose={onClose} title="Give a role" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!ready} onClick={() => { void note(a.grant(draft), "Role given").then((ok) => ok && onClose()); }}>Give role</Button></>}>
       <div className="space-y-5">
         <div className="grid sm:grid-cols-2 gap-4">
           <Field label="To"><Select aria-label="To" value={kind} onChange={(e) => { setKind(e.target.value as "user" | "group"); setSubject(""); }}><option value="group">A group</option><option value="user">A person</option></Select></Field>

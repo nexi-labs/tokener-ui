@@ -61,7 +61,7 @@ function Render({ b }: { b: Block }) {
       </ol>
     );
     case "defs": return (
-      <dl className="rounded-xl border border-border divide-y divide-border">
+      <dl className="rounded-xl border border-border divide-y divide-border bg-surface">
         {b.items.map(([term, def]) => (
           <div key={term} className="grid sm:grid-cols-[170px_1fr] gap-x-6 gap-y-1 px-5 py-4">
             <dt className="font-semibold text-text-primary text-[15px]">{term}</dt>

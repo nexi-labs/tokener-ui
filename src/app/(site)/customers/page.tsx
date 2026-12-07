@@ -60,7 +60,7 @@ export default function CustomersPage() {
       <section className="py-16 sm:py-24">
         <Container className="flex flex-col gap-10">
           {SCENARIOS.map((s) => (
-            <div key={s.who} className="grid lg:grid-cols-2 gap-8 items-center rounded-2xl border border-border p-6 sm:p-10">
+            <div key={s.who} className="grid lg:grid-cols-2 gap-8 items-center rounded-2xl border border-border p-6 sm:p-10 bg-surface">
               <div>
                 <Eyebrow>Illustrative scenario</Eyebrow>
                 <h2 className="text-2xl font-semibold text-text-primary">{s.who}</h2>

@@ -158,6 +158,12 @@ export const CRUCIBLE: DocSection = {
       blocks: [
         { t: "shot", src: "crucible-jobs", alt: "Jobs with counters for running, waiting, GPUs in use and failed, and a table of jobs with state, queue, GPUs, memory and submitted time", caption: "Jobs by state, with their queue, GPUs and memory." },
         { t: "p", text: "A job moves from a memory check, to queued, to running. A job that does not fit is refused before it takes a card, with the reason and the smallest change that would make it fit. A waiting job shows what it is waiting for, such as capacity in the default queue or a project GPU quota." },
+        { t: "flow", steps: [
+          { label: "Job requested", sub: "training code to run on GPUs", tone: "muted" },
+          { label: "Memory plan", sub: "checked before it takes a GPU", tone: "accent" },
+          { label: "Waits for capacity", sub: "then runs", tone: "accent" },
+          { label: "Runs", sub: "logs its results to Crucible", tone: "ink", alt: ["Lost its node: retried"] },
+        ] },
         { t: "steps", items: [
           { title: "Submit a job", body: "Select **Submit job**. Enter a **Job name** (for example `llama3-8b-lora-r32`) and choose the **Experiment**, **Queue** and **Container image**, and the **Command**." },
           { title: "Check the memory plan", body: "The **Memory check** estimates the GPU memory the job needs. The job is only queued when the plan fits. The GPU count and card shown are what it asks for. If not, the dialog says **This would not fit**." },

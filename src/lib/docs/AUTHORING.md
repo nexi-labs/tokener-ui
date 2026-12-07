@@ -70,3 +70,18 @@ curl -s -o /dev/null -w "%{http_code}" http://localhost:3111/docs/<section>/<slu
 ```
 
 Then open one of your pages in the browser runner and look at it (a screenshot of `/docs/<section>/<slug>` via a throwaway script, not in the manifest) to confirm the layout reads well.
+
+
+## Platform operator pages are not public
+
+`src/lib/docs/content/platform.ts` (Platform Administration) is deliberately **not** registered in `registry.ts`, so it is not in the navigation, the search, the static params or the sitemap, and `/docs/platform/...` returns 404. Do not link to it from the public sections. To publish it for operators later, register it behind a signed-in operator check (a separate route group), not in `SECTIONS`.
+
+
+## Diagram blocks
+
+- `flow`: stages left to right with an arrow between them; `alt` lists what can happen instead.
+- `layers`, `tree`: stacked layers and a hierarchy.
+- `hub`: a product in the middle, what feeds it on the left (`left`), what it drives on the right (`right`). Drawn on a canvas, so the links follow the cards at any width. Nodes take an `icon` name from `DiagramIcon` and an optional `href`.
+- `sequence`: `actors` across the top, `messages` as arrows between actors by index; `dashed` marks a reply.
+
+Each area also has an overview page, written in `src/lib/docs/overviews.ts` (`tagline`, `intro`, `blocks`, `related`). The list of guides on that page is built from the section, so a new guide needs no change there.

@@ -32,6 +32,15 @@ export const SCORER_KINDS: { id: ScorerKind; label: string; help: string; unit: 
 ];
 export const SCORER_BY_KIND = Object.fromEntries(SCORER_KINDS.map((k) => [k.id, k])) as Record<ScorerKind, (typeof SCORER_KINDS)[number]>;
 
+/** The scorers a new suite starts with. */
+export const DEFAULT_SCORERS: Scorer[] = [
+  { id: "answer", label: "Right answer", kind: "contains", threshold: 1, weight: 3, detail: "The answer includes the expected text." },
+  { id: "time", label: "Under 10 seconds", kind: "latency", threshold: 10000, weight: 1, detail: "End to end." },
+  { id: "cost", label: "Under 5 cents", kind: "cost", threshold: 0.05, weight: 1, detail: "Model and tool cost." },
+];
+/** The next case id of a suite: c01, c02 and so on, past the highest in use. */
+export const nextCaseId = (cases: { id: string }[]) => `c${String(cases.reduce((m, c) => Math.max(m, Number(c.id.replace(/\D/g, "")) || 0), 0) + 1).padStart(2, "0")}`;
+
 const C = (id: string, input: string, expected: string, wrong: string, tags: string[] = []): EvalCase => ({ id, input, expected, wrong, tags });
 const S = (id: string, label: string, kind: ScorerKind, threshold: number, weight: number, detail: string): Scorer => ({ id, label, kind, threshold, weight, detail });
 

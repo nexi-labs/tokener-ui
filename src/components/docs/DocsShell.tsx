@@ -6,25 +6,34 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DocsNav } from "./DocsNav";
 import { DocsSearch } from "./DocsSearch";
+import { SiteWaves } from "@/components/site/SiteWaves";
+import { Wordmark } from "@/components/site/Wordmark";
+
+const TOP = [["Guides", "/docs"], ["API reference", "/docs/developer/api-reference"], ["Product site", "/"]] as const;
 
 export function DocsShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [open]);
   return (
     <div className="min-h-screen bg-surface text-text-primary">
-      <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur border-b border-border">
-        <div className="h-14 px-4 sm:px-6 lg:px-8 flex items-center gap-4 max-w-[1560px] mx-auto">
-          <button type="button" aria-label="Open the documentation menu" onClick={() => setOpen(true)} className="lg:hidden h-9 w-9 grid place-items-center rounded-md hover:bg-surface-muted"><Menu size={18} /></button>
-          <Link href="/docs" className="flex items-center gap-3 shrink-0" aria-label="tok∑ner documentation">
-            <Image src="/brand/logo-light.svg" alt="tok∑ner" width={96} height={30} priority className="h-[26px] w-auto" />
-            <span className="hidden sm:inline text-[13px] font-medium text-text-secondary border-l border-border-strong pl-3">Documentation</span>
+      <SiteWaves />
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-border">
+        <div className="h-16 px-5 sm:px-8 lg:px-10 flex items-center gap-5 max-w-[1560px] mx-auto">
+          <button type="button" aria-label="Open the documentation menu" onClick={() => setOpen(true)} className="lg:hidden h-9 w-9 -ml-2 grid place-items-center rounded-md hover:bg-surface-muted"><Menu size={18} /></button>
+          <Link href="/docs" className="flex items-center gap-2.5 shrink-0" aria-label="tokener documentation">
+            <Image src="/brand/logomark.svg" alt="" width={218} height={185} priority className="h-[26px] w-[31px] shrink-0 object-contain" />
+            <Wordmark className="text-[26px]" />
+            <span className="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.14em] text-text-secondary border border-border-strong rounded px-1.5 py-1 ml-1">Docs</span>
           </Link>
-          <div className="flex-1 max-w-md ml-auto lg:ml-8 min-w-0"><DocsSearch /></div>
-          <Link href="/dashboard" className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-md bg-ink-800 text-text-inverse text-[13px] font-medium hover:bg-ink-700 shrink-0">Open the console<ArrowUpRight size={14} aria-hidden /></Link>
+          <nav aria-label="Documentation links" className="hidden lg:flex items-center gap-1 ml-4">
+            {TOP.map(([l, h]) => <Link key={h} href={h} className="h-9 px-3 inline-flex items-center text-[14px] text-text-secondary hover:text-text-primary transition-colors">{l}</Link>)}
+          </nav>
+          <div className="flex-1 max-w-md ml-auto min-w-0"><DocsSearch /></div>
+          <Link href="/dashboard" className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-accent-500 text-ink-900 text-[13.5px] font-semibold hover:bg-accent-300 shrink-0 transition-colors">Open the console<ArrowUpRight size={14} aria-hidden /></Link>
         </div>
       </header>
-      <div className="max-w-[1560px] mx-auto lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
-        <aside className="hidden lg:block sticky top-14 self-start h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-border px-4 py-6"><DocsNav /></aside>
+      <div className="relative z-10 max-w-[1560px] mx-auto lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+        <aside className="hidden lg:block sticky top-16 self-start h-[calc(100vh-4rem)] overflow-y-auto border-r border-border bg-white/80 backdrop-blur-sm px-4 py-6"><DocsNav /></aside>
         <div className="min-w-0">{children}</div>
       </div>
       {open && (

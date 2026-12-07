@@ -36,15 +36,40 @@ export const RESOURCES: { id: string; label: string; group: string; note?: strin
   { id: "api-keys", label: "API keys", group: "Access" }, { id: "service-accounts", label: "Service accounts", group: "Access" }, { id: "policies", label: "Policies", group: "Access" }, { id: "notifications", label: "Notifications", group: "Access" },
   { id: "tenants", label: "Tenants and projects", group: "Organization" }, { id: "users", label: "People and roles", group: "Organization", note: "Whoever holds this can change who has access." },
   { id: "agents", label: "Agents", group: "Agent OS", note: "Needs the Agent OS API." }, { id: "approvals", label: "Agent approvals", group: "Agent OS", note: "Needs the Agent OS API." },
+  { id: "evals", label: "Evals", group: "Agent OS" }, { id: "forge", label: "Agent Forge", group: "Agent OS" }, { id: "workflows", label: "Conductor workflows", group: "Agent OS" },
+  { id: "refinery", label: "Refinery", group: "Data and AI engineering", note: "Connections, datasets, recipes and runs." }, { id: "rag", label: "RAG", group: "Data and AI engineering" },
+  { id: "crucible", label: "Crucible training", group: "Data and AI engineering", note: "Experiments, training jobs and fine tuning." }, { id: "deployments", label: "Model deployments", group: "Data and AI engineering", note: "Serving, GPUs and releases." },
+  { id: "mcp-servers", label: "MCP servers", group: "Data and AI engineering" },
 ];
-const ACTIONS: Record<string, string[]> = { audit: ["read", "export"], usage: ["read"], cost: ["read", "write"], approvals: ["decide"], analytics: ["read"], traces: ["read"] };
+const ACTIONS: Record<string, string[]> = { audit: ["read", "export"], usage: ["read"], cost: ["read", "write"], approvals: ["decide"], analytics: ["read"], traces: ["read"], evals: ["read", "write", "run"], workflows: ["read", "write", "run"], refinery: ["read", "write", "run"], crucible: ["read", "write", "run"], deployments: ["read", "write", "deploy"] };
 export const actionsOf = (resource: string) => ACTIONS[resource] ?? ["read", "write"];
 export const PERMISSIONS: string[] = RESOURCES.flatMap((r) => actionsOf(r.id).map((a) => `${r.id}:${a}`));
-export const ACTION_LABEL: Record<string, string> = { read: "See", write: "Change", export: "Export", decide: "Decide" };
+export const ACTION_LABEL: Record<string, string> = { read: "See", write: "Change", export: "Export", decide: "Decide", run: "Run", deploy: "Put live" };
 export const RESOURCE_LABEL = Object.fromEntries(RESOURCES.map((r) => [r.id, r.label]));
 export const permissionLabel = (p: string) => { const [r, a] = p.split(":"); return `${ACTION_LABEL[a] ?? a} ${(RESOURCE_LABEL[r] ?? r).toLowerCase()}`; };
 /** Permissions that let the holder change access or money. A role with one deserves a second look. */
-export const SENSITIVE = new Set(["users:write", "billing:write", "api-keys:write", "audit:export", "tenants:write"]);
+export const SENSITIVE = new Set(["users:write", "billing:write", "api-keys:write", "audit:export", "tenants:write", "deployments:deploy"]);
+
+// ------------------------------------------------------------------------------------------------------------------------------------
+// Role templates
+
+/** Starting points for the roles AI and ML teams usually need. A template fills in the form; the customer edits it, renames it or ignores it. Nothing is created until they save. */
+export type RoleTemplate = { id: string; name: string; description: string; permissions: string[]; scopes: ScopeKind[] };
+const ALL_SCOPES: ScopeKind[] = ["org", "tenant", "department", "project"];
+export const ROLE_TEMPLATES: RoleTemplate[] = [
+  { id: "ai_engineer", name: "AI engineer", description: "Builds and tests agents: Agent Forge, evals, workflows, RAG and MCP servers, with the traces and usage behind them. Cannot put a model live or change access.",
+    permissions: ["agents:read", "agents:write", "forge:read", "forge:write", "evals:read", "evals:write", "evals:run", "workflows:read", "workflows:write", "workflows:run", "traces:read", "rag:read", "rag:write", "mcp-servers:read", "mcp-servers:write", "models:read", "providers:read", "usage:read", "analytics:read", "api-keys:read"], scopes: ALL_SCOPES },
+  { id: "ml_engineer", name: "ML engineer", description: "Trains and fine tunes models in Crucible, evaluates them and prepares them for release. Putting a model live is a separate permission.",
+    permissions: ["crucible:read", "crucible:write", "crucible:run", "refinery:read", "models:read", "models:write", "pipelines:read", "pipelines:write", "evals:read", "evals:run", "deployments:read", "traces:read", "usage:read", "analytics:read"], scopes: ALL_SCOPES },
+  { id: "data_engineer", name: "Data engineer", description: "Connects data sources and prepares datasets in Refinery, and keeps the documents that RAG reads.",
+    permissions: ["refinery:read", "refinery:write", "refinery:run", "documents:read", "documents:write", "rag:read", "rag:write", "pipelines:read", "pipelines:write", "analytics:read"], scopes: ALL_SCOPES },
+  { id: "mlops_engineer", name: "MLOps engineer", description: "Runs the platform for models: deployments, pipelines, MCP servers and the capacity behind them. Can put a model live.",
+    permissions: ["deployments:read", "deployments:write", "deployments:deploy", "pipelines:read", "pipelines:write", "mcp-servers:read", "mcp-servers:write", "providers:read", "quotas:read", "usage:read", "cost:read", "analytics:read", "traces:read"], scopes: ["org", "tenant", "department", "project"] },
+  { id: "agent_operator", name: "Agent operator", description: "Watches agents in production and decides the requests that need a person. Changes nothing about how agents are built.",
+    permissions: ["agents:read", "approvals:decide", "traces:read", "evals:read", "usage:read", "analytics:read"], scopes: ALL_SCOPES },
+  { id: "ai_governance_lead", name: "AI governance lead", description: "Sets policies and reads the audit trail and the traces behind any decision, with export for a review.",
+    permissions: ["policies:read", "policies:write", "audit:read", "audit:export", "traces:read", "agents:read", "budgets:read", "usage:read", "analytics:read"], scopes: ["org", "tenant"] },
+];
 
 // ------------------------------------------------------------------------------------------------------------------------------------
 // Built-in roles

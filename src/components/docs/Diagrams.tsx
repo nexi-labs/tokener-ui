@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { ArrowDown, ArrowRight, CornerDownLeft } from "lucide-react";
+import { HubCanvas } from "./HubCanvas";
 import type { Block, Tone, TreeNode } from "@/lib/docs/types";
 
 const BOX: Record<Tone, string> = {
@@ -91,4 +92,56 @@ function Node({ n, depth }: { n: TreeNode; depth: number }) {
 
 export function Tree({ b }: { b: Extract<Block, { t: "tree" }> }) {
   return <Figure caption={b.caption}><ul className="list-none m-0 p-0"><Node n={b.root} depth={0} /></ul></Figure>;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
+// Hub and sequence diagrams
+
+
+export function Hub({ b }: { b: Extract<Block, { t: "hub" }> }) {
+  return <Figure caption={b.caption}><HubCanvas center={b.center} left={b.left} right={b.right} leftTitle={b.leftTitle} rightTitle={b.rightTitle} /></Figure>;
+}
+
+export function Sequence({ b }: { b: Extract<Block, { t: "sequence" }> }) {
+  const n = b.actors.length;
+  const cols = { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` };
+  return (
+    <Figure caption={b.caption}>
+      <div className="overflow-x-auto">
+        <div className="min-w-[540px]">
+          <div className="grid gap-2" style={cols}>
+            {b.actors.map((a, i) => (
+              <div key={i} className={clsx("rounded-lg border px-3 py-2.5 text-center", i === 0 ? BOX.muted : i === Math.floor(n / 2) ? BOX.ink : BOX.accent)}>
+                <div className="text-[13px] font-semibold leading-snug">{a.label}</div>
+                {a.sub && <div className={clsx("text-[11px] mt-0.5 leading-snug", i === Math.floor(n / 2) ? SUB.ink : SUB.accent)}>{a.sub}</div>}
+              </div>
+            ))}
+          </div>
+          <div className="relative mt-1">
+            {b.actors.map((_, i) => <span key={i} aria-hidden className="absolute top-0 bottom-0 w-px border-l border-dashed border-border-strong" style={{ left: `${((i + 0.5) / n) * 100}%` }} />)}
+            <ol className="relative list-none m-0 p-0 py-3 space-y-3.5">
+              {b.messages.map((m, i) => {
+                const a = Math.min(m.from, m.to), z = Math.max(m.from, m.to), span = z - a + 1, right = m.to > m.from, self = m.from === m.to;
+                return (
+                  <li key={i} className="grid" style={cols}>
+                    <div style={{ gridColumn: `${a + 1} / span ${span}`, padding: `0 ${50 / span}%` }}>
+                      <div className="flex items-center gap-2">
+                        <span className="h-5 w-5 shrink-0 rounded-full bg-ink-800 text-text-inverse text-[10px] font-semibold grid place-items-center">{i + 1}</span>
+                        <span className="text-[12.5px] leading-snug text-text-primary text-left bg-surface/90 rounded px-1">{m.text}</span>
+                      </div>
+                      {!self && (
+                        <div className={clsx("relative mt-1.5 h-px", m.dashed ? "border-t border-dashed border-text-secondary" : "bg-text-secondary")}>
+                          <span aria-hidden className={clsx("absolute top-1/2 -translate-y-1/2 border-y-[4px] border-y-transparent", right ? "right-0 border-l-[7px] border-l-text-secondary" : "left-0 border-r-[7px] border-r-text-secondary")} />
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </Figure>
+  );
 }

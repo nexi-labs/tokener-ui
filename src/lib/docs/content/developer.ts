@@ -96,6 +96,12 @@ export const DEVELOPER: DocSection = {
       role: "developer",
       blocks: [
         { t: "p", text: "Errors use one envelope on every REST surface. The `code` is stable and part of the contract, so handle the code and not the message." },
+        { t: "flow", steps: [
+          { label: "Request", sub: "to the gateway or an API", tone: "muted" },
+          { label: "Refused or failed", sub: "the gateway says no", tone: "warn" },
+          { label: "One error shape", sub: "with a stable code", tone: "accent" },
+          { label: "Look up the code", sub: "and follow what it says to do", tone: "ink" },
+        ] },
         { t: "code", title: "Error envelope", lang: "json", code: "{\n  \"error\": {\n    \"code\": \"budget_exceeded\",\n    \"message\": \"Project 'recsys' monthly cost budget of 5000 USD has been exceeded.\",\n    \"request_id\": \"01J...\",\n    \"details\": { \"scope\": \"project:recsys\", \"limit\": 5000, \"current\": 5012.34 }\n  }\n}" },
         { t: "table", head: ["Status", "Code", "Meaning", "What to do"], rows: [
           ["`403`", "`policy_denied`", "A policy refused the request: model, capability, hours or limits.", "Read the rule in [Policy Builder](/docs/governance/policy-builder) or the request trace. Ask for a policy change; retrying will not help."],

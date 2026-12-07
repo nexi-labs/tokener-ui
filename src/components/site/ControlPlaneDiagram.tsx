@@ -96,8 +96,7 @@ export function ControlPlaneDiagram() {
   const reduce = useRef(false);
 
   useEffect(() => {
-    reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce.current) { setStep(STORY.length); return; }
+    reduce.current = false; // the hero diagram always plays
     const io = new IntersectionObserver(([e]) => { visible.current = e.isIntersecting; });
     if (root.current) io.observe(root.current);
     const id = window.setInterval(() => {
@@ -145,7 +144,7 @@ export function ControlPlaneDiagram() {
   const finished = step >= STORY.length;
 
   return (
-    <figure ref={root} className="rounded-2xl bg-ink-800 border border-ink-600 shadow-[0_30px_80px_-30px_rgba(7,25,30,0.55)] overflow-hidden" aria-label="How tokener sits between your applications and your models, agents and infrastructure">
+    <figure ref={root} className="tok-keep rounded-2xl bg-ink-800 border border-ink-600 shadow-[0_30px_80px_-30px_rgba(7,25,30,0.55)] overflow-hidden" aria-label="How tokener sits between your applications and your models, agents and infrastructure">
       <p className="px-6 sm:px-8 pt-6 text-left text-lg sm:text-xl font-semibold text-text-inverse tracking-tight">One request, one control plane: from the gateway to the audit trail</p>
 
       {/* Wide screens: nodes placed around the centre with links to it. */}

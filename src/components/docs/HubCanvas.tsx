@@ -46,7 +46,7 @@ export function HubCanvas({ center, left, right, leftTitle, rightTitle }: Props)
     const host = box.current, canvas = cv.current, mc = mid.current;
     const ctx = canvas?.getContext("2d");
     if (!host || !canvas || !mc || !ctx) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = false; // link dots always run
     let w = 0, h = 0, raf = 0, visible = true, t0 = performance.now();
 
     const size = () => {

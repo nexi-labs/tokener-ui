@@ -151,7 +151,6 @@ body {
 .tok-dash { animation: tok-dash 1.6s linear infinite; }
 @keyframes tok-spin { to { transform: rotate(360deg); } }
 .tok-spin { transform-box: fill-box; transform-origin: center; animation: tok-spin 2.8s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .tok-ping, .tok-ping-slow, .tok-spin, .tok-flow, .tok-dash { animation: none; } }
 
 /* Slow continuous drift on product screenshots. */
 @keyframes tok-pan {

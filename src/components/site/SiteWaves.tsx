@@ -12,7 +12,7 @@ import { BRANDS } from "@/lib/icons/collection";
  * unrelated rates, and whose height wanders the same way, so the lines drift, bend and trade places with no common direction and no loop that repeats.
  * Between the lines, small glass tiles carry the marks the console uses: AI models, agents and infrastructure. They are spread over the window and each one
  * drifts on its own slow path, so nothing moves together.
- * Seeded, so every load starts from the same picture. Drawn once and still for people whose system asks for reduced motion.
+ * Seeded, so every load starts from the same picture. Always animated.
  */
 const LINES = 5;
 
@@ -70,7 +70,8 @@ export function SiteWaves() {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The background is decorative and slow, and it is the point of the page, so it always moves.
+    const reduce = false;
     const rand = rng(20261207);
     const swing = (a: number, lo: number, hi: number): Swing => ({ a, w: (lo + rand() * (hi - lo)) * (rand() < 0.5 ? -1 : 1), q: rand() * 6.28 });
 

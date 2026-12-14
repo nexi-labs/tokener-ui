@@ -20,7 +20,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const s = SOLUTIONS.find((x) => x.slug === slug);
-  return { title: s ? `${s.name} | tok∑ner` : "tok∑ner", description: s?.short };
+  return { title: s ? `${s.name} | tokener` : "tokener", description: s?.short };
 }
 
 export default async function SolutionDetail({ params }: { params: Promise<{ slug: string }> }) {
@@ -72,7 +72,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
             <H2 className="text-[1.7rem] sm:text-[2.1rem] max-w-3xl">Why the usual approach stalls.</H2>
             <div className="mt-10 grid md:grid-cols-2 gap-5">
               {c.pressures.map((p) => (
-                <div key={p.title} className="rounded-xl border border-border border-l-2 border-l-status-degraded p-6 bg-surface">
+                <div key={p.title} className="rounded-xl border border-border border-l-2 border-l-status-degraded p-6">
                   <h3 className="font-semibold text-text-primary">{p.title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">{p.body}</p>
                 </div>
@@ -86,7 +86,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
         <section className="bg-ink-800 py-16 sm:py-20">
           <Container>
             <Eyebrow dark>How it fits</Eyebrow>
-            <H2 dark>Where tok&#8721;ner sits in {s.name.toLowerCase()}.</H2>
+            <H2 dark>Where tokener sits in {s.name.toLowerCase()}.</H2>
             <div className="mt-10"><IndustryDiagram slug={flow.slug} /></div>
             <p className="mt-8 text-xs text-text-tertiary max-w-3xl">Logos show systems that customers commonly connect through APIs, MCP servers, webhooks and the SDKs. Product and brand names belong to their owners, and showing one is not a statement of partnership or endorsement.</p>
           </Container>
@@ -156,7 +156,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
             <div className="flex items-end justify-between gap-4 mb-10">
               <div>
                 <Eyebrow>Use cases</Eyebrow>
-                <H2 className="text-[1.7rem] sm:text-[2.1rem]">How {s.name.toLowerCase()} teams use tok&#8721;ner.</H2>
+                <H2 className="text-[1.7rem] sm:text-[2.1rem]">How {s.name.toLowerCase()} teams use tokener.</H2>
               </div>
               <Link href="/use-cases" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-ink-800 whitespace-nowrap">All use cases <ArrowRight size={14} /></Link>
             </div>

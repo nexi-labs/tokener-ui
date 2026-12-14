@@ -11,7 +11,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
   return (
     <ConsoleAuthGate>
     <ShellProvider>
-      <div className="flex min-h-screen bg-surface-subtle">
+      <div className="tok-site flex min-h-screen bg-surface-subtle">
         <Sidebar />
         <div className="flex-1 min-w-0 flex flex-col">
           <TopBar />

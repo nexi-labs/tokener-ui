@@ -27,7 +27,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "A bank is a collection of promises that can be audited. Every decision about a customer, a payment or a limit has to be explained later to a regulator, a court or the customer. When a language model joins that chain, the same standard applies, and most early pilots stall right there. Nobody can say which model saw which customer data, under what rule, and at what cost.",
       "The usual response is a committee that approves each model and each use, then a long wait while each team builds its own controls. The result is a handful of safe but shallow pilots and a growing group of staff using consumer tools because the sanctioned route is too slow.",
-      "tok∑ner moves the control point out of every application and into one place. Applications call a single, OpenAI-compatible endpoint. Identity, policy, budget and routing are decided there, and the decision is written to an append-only record. Model risk teams see an inventory that is built from traffic rather than from questionnaires. Finance sees spend by line of business. Security sees one set of rules, versioned and approved by two people before it takes effect.",
+      "tokener moves the control point out of every application and into one place. Applications call a single, OpenAI-compatible endpoint. Identity, policy, budget and routing are decided there, and the decision is written to an append-only record. Model risk teams see an inventory that is built from traffic rather than from questionnaires. Finance sees spend by line of business. Security sees one set of rules, versioned and approved by two people before it takes effect.",
       "That is what lets a bank say yes to a team on Monday and show an examiner on Friday exactly what the team did.",
     ],
     pressures: [
@@ -67,7 +67,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "Insurance runs on documents. A claim is a form, photographs, a repair estimate, a police report, a medical letter and an email thread. An underwriting file is bigger. Most of the labour in the industry is reading, summarising, comparing and deciding, which is exactly the work language models are good at and exactly the work regulators watch closely.",
       "The risk is not that a model reads a claim. The risk is that the same document is read five times by five tools, each with its own copy of the personal data, and that a decision is made without a record of what the model saw or what the human changed.",
-      "With tok∑ner each document is scanned, read and masked once into a canonical record. Summaries, field extraction and fraud signals all reuse that record instead of reprocessing the file. A reviewer sees the model's proposal next to the evidence, approves or edits it, and the decision, the sources and the reviewer are stored with the claim.",
+      "With tokener each document is scanned, read and masked once into a canonical record. Summaries, field extraction and fraud signals all reuse that record instead of reprocessing the file. A reviewer sees the model's proposal next to the evidence, approves or edits it, and the decision, the sources and the reviewer are stored with the claim.",
       "The effect is faster first review, lower processing cost and a decision file that stands up when a claim is disputed.",
     ],
     pressures: [
@@ -106,7 +106,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "Healthcare organisations hold some of the most sensitive data there is, and they also carry some of the heaviest administrative load. Clinicians spend hours on notes, letters and authorisations. Researchers read more literature than any person can. The case for language models is strong and the obstacle is trust: where does the data go, who can see it and what happens when the model is wrong.",
       "The answer cannot be a promise from a vendor. It has to be an architecture. Sensitive work should run on models inside the network. Documents should be masked before anything leaves the building. Each call should be attributable to a role. Anything that touches a patient record should pass a human before it changes it.",
-      "tok∑ner is built for that shape. It runs inside your environment, including with no outbound connectivity. It routes by sensitivity: routine summaries go to a self-hosted model, and only approved tasks may use a hosted one. It records every call, and its pipeline builder puts a clinician approval step in front of any write to a record.",
+      "tokener is built for that shape. It runs inside your environment, including with no outbound connectivity. It routes by sensitivity: routine summaries go to a self-hosted model, and only approved tasks may use a hosted one. It records every call, and its pipeline builder puts a clinician approval step in front of any write to a record.",
       "Clinical judgement stays with clinicians. The platform removes the clerical work around it and keeps the evidence that the rules were followed.",
     ],
     pressures: [
@@ -145,7 +145,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "Retail is a business of peaks. A campaign, a holiday or a viral product can multiply traffic in an hour, and customers do not wait. An assistant that answers sizing questions, recommends a gift or handles a return is only valuable if it is there at the moment of the peak, and only affordable if its cost per conversation is known.",
       "Most retail teams meet the same three surprises. A provider slows down at the worst time. A campaign assistant spends a quarter's budget in a weekend. And five different teams have five different provider contracts and keys that nobody can map to revenue.",
-      "tok∑ner puts one gateway in front of every assistant. Rate limits and per-campaign budgets absorb a burst. The router moves traffic to a secondary provider when the primary degrades, with no deploy. Marketing sees spend per campaign and engineering sees latency and errors in the same console. Product copy, support answers and personalisation share the same controls.",
+      "tokener puts one gateway in front of every assistant. Rate limits and per-campaign budgets absorb a burst. The router moves traffic to a secondary provider when the primary degrades, with no deploy. Marketing sees spend per campaign and engineering sees latency and errors in the same console. Product copy, support answers and personalisation share the same controls.",
       "The aim is simple: an assistant that stays up during the peak, stays inside its budget and can be shown to pay for itself.",
     ],
     pressures: [
@@ -183,7 +183,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "A factory is the opposite of a data centre. The networks are segmented on purpose, the systems are decades old, the people on the floor want answers in seconds and the cost of a wrong answer is a stopped line. Cloud-only AI does not fit, and a pile of ad hoc models on local servers is just as hard to govern.",
       "Manufacturers need two things at once. They need models that run beside the line, where latency is low and the data stays put. And they need the same discipline across forty plants that they expect from the rest of their engineering: versions, approvals, rollbacks and a record of who deployed what.",
-      "tok∑ner supplies both. A build agent inside the plant network asks for work over an outbound connection, so nothing listens on an inbound port. Models are built, scanned and approved centrally and delivered to each site by a signed job. Technician copilots answer from local manuals on local models. Metrics flow out, and the central team sees which plants run which versions.",
+      "tokener supplies both. A build agent inside the plant network asks for work over an outbound connection, so nothing listens on an inbound port. Models are built, scanned and approved centrally and delivered to each site by a signed job. Technician copilots answer from local manuals on local models. Metrics flow out, and the central team sees which plants run which versions.",
       "The line keeps running when the link is down, and the head office still knows what is deployed.",
     ],
     pressures: [
@@ -222,7 +222,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "Logistics moves goods, and the goods are always accompanied by paper: bills of lading, commercial invoices, packing lists, customs declarations, delivery notes and a stream of emails from carriers, brokers and warehouses. Much of the cost of moving freight is the cost of reading, keying and chasing that paper, and much of the pain is in the exceptions, the delays, the damage and the missed windows.",
       "Language models read paper well. The problem is trust and control. A model that drafts a message to a customer about a delay is useful. A model that sends it without a dispatcher seeing it is a risk. A model that runs only in the cloud is useless in a depot with a bad connection.",
-      "tok∑ner treats each of these as a pipeline you can inspect. Documents are read once into canonical records. A model proposes the impact on the delivery promise and drafts the message. A dispatcher approves it. The notice, the decision and the message are stored against the shipment. At depots and cross-docks, outbound-only agents run models next to the warehouse system.",
+      "tokener treats each of these as a pipeline you can inspect. Documents are read once into canonical records. A model proposes the impact on the delivery promise and drafts the message. A dispatcher approves it. The notice, the decision and the message are stored against the shipment. At depots and cross-docks, outbound-only agents run models next to the warehouse system.",
       "The result is fewer manual touches, faster exceptions and a record of every decision made on a shipment.",
     ],
     pressures: [
@@ -261,7 +261,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "Energy and utility operators run systems that society depends on. Their networks are isolated for good reason, their equipment lasts for decades, and their people work from thick procedure binders under time pressure. A language model that can find the right page in a maintenance manual, or turn a flood of alarms into a short briefing, would help every shift. A model that opens a path into the control network would be unacceptable.",
       "That is the design constraint. AI has to arrive beside the control room rather than inside it, it has to run on infrastructure the operator owns, and every use has to be attributable to a person and a purpose.",
-      "tok∑ner deploys that way. Build agents inside the operations network make outbound connections only and verify every job. Models run on the operator's own servers. Retrieval over procedures, permits and inspection reports returns the answer with the page cited. Alarm summaries show the raw events one click away. Approvals, answers and policy changes are exportable when a regulator asks.",
+      "tokener deploys that way. Build agents inside the operations network make outbound connections only and verify every job. Models run on the operator's own servers. Retrieval over procedures, permits and inspection reports returns the answer with the page cited. Alarm summaries show the raw events one click away. Approvals, answers and policy changes are exportable when a regulator asks.",
       "Operators gain a fast, grounded assistant and keep the isolation their safety case depends on.",
     ],
     pressures: [
@@ -300,7 +300,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "A carrier talks to its customers more than almost any other business. Billing questions, plan changes, outages, device problems and roaming all arrive through chat, voice and messaging, in volumes that move with every network incident and every promotion. At the same time, the network itself produces more events than any team can read.",
       "Language models help on both fronts. They can answer routine questions from the billing record, assist agents with the next best step and condense an alarm storm into an incident summary. The challenge is doing so at carrier scale: millions of calls, tight margins, strict rules about customer data and an expectation of near-perfect availability.",
-      "tok∑ner gives each channel its own budget and policy so chat cannot starve agent-assist. It routes around provider incidents automatically. It keeps customer data in country by routing to approved regions and to models you host. And it shows cost per resolved contact by channel, which is the number the business actually manages.",
+      "tokener gives each channel its own budget and policy so chat cannot starve agent-assist. It routes around provider incidents automatically. It keeps customer data in country by routing to approved regions and to models you host. And it shows cost per resolved contact by channel, which is the number the business actually manages.",
       "The same control plane serves customer care and network operations, so the people who run the network and the people who talk to its users work from one source of truth.",
     ],
     pressures: [
@@ -339,7 +339,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "Public bodies serve everyone, and they answer for how they do it. A benefits office, a licensing agency or a ministry cannot treat a language model as an experiment. Citizens deserve clear answers, staff deserve tools that help, and oversight bodies deserve a record of what automated systems did and why.",
       "Procurement adds its own constraints. Agencies need to avoid lock-in to any one provider, to keep data inside their jurisdiction and to be able to replace a supplier without rewriting every service. They also need to show their work to auditors, parliaments and the press.",
-      "tok∑ner deploys on the agency's own cluster in its own jurisdiction. Citizen service assistants use in-jurisdiction and self-hosted models. Policy changes above a risk threshold pass through an approval chain. Oversight staff can export who used what, under which rule, at what cost. Because the interface is open and portable, providers can be replaced without rework.",
+      "tokener deploys on the agency's own cluster in its own jurisdiction. Citizen service assistants use in-jurisdiction and self-hosted models. Policy changes above a risk threshold pass through an approval chain. Oversight staff can export who used what, under which rule, at what cost. Because the interface is open and portable, providers can be replaced without rework.",
       "Public servants get capable tools, and the public gets a record of accountable use.",
     ],
     pressures: [
@@ -378,7 +378,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "Students already use language models. The question for a school or university is whether that use happens inside a framework the institution designed or outside it, with student records and coursework flowing to tools nobody reviewed. A good assistant can explain a concept three ways at midnight, point to the right chapter, help an adviser with a degree audit and save researchers days of reading. A careless one can mislead, leak and spend.",
       "Institutions also have a particular problem of scale and autonomy. Departments buy their own tools, budgets are tight and faculty rightly want control over what an assistant may say in their course.",
-      "tok∑ner lets an institution say yes to those pilots safely. A course assistant is scoped to the materials the instructor approved and cites the page it used. Each department has a budget that warns before it is exceeded. Student records are masked in documents, and sensitive work runs on models the institution hosts. Usage can be reviewed by course without reading anyone's conversation.",
+      "tokener lets an institution say yes to those pilots safely. A course assistant is scoped to the materials the instructor approved and cites the page it used. Each department has a budget that warns before it is exceeded. Student records are masked in documents, and sensitive work runs on models the institution hosts. Usage can be reviewed by course without reading anyone's conversation.",
       "Teachers keep authority over their courses and the institution keeps control of its data and its costs.",
     ],
     pressures: [
@@ -417,7 +417,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "Legal work is reading, comparing and writing, at volume, under duties of confidentiality. A due diligence exercise can involve tens of thousands of documents. A contract review can mean checking the same twenty clauses across hundreds of agreements. Language models are well suited to this work and the profession is understandably careful about it, because an unverified citation or a leak between matters can end a career.",
       "The standard that works is simple to state. Matters must stay apart. Every statement must point to a source. A named person must approve what leaves the firm. And there must be a record of how a draft was produced.",
-      "tok∑ner builds that standard into the platform. Each matter gets its own index and metadata filters, so one client's documents cannot appear in another's answers. Extraction and research answers cite the page they came from. Drafts wait for a reviewer. The matter record shows the sources, the model, the reviewer and the time.",
+      "tokener builds that standard into the platform. Each matter gets its own index and metadata filters, so one client's documents cannot appear in another's answers. Extraction and research answers cite the page they came from. Drafts wait for a reviewer. The matter record shows the sources, the model, the reviewer and the time.",
       "Fee earners spend their hours on judgement and advice, and the firm keeps the evidence that the work was done carefully.",
     ],
     pressures: [
@@ -456,7 +456,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "A large enterprise does not adopt AI once. It adopts it hundreds of times, in every business unit, with different needs, different data and different budgets. Without a shared platform the result is predictable: dozens of provider contracts, keys in repositories, no common policy and finance reconciling invoices by hand.",
       "The central team has a hard job. It must make adoption easy enough that teams do not go around it, and strict enough that the company can show its board and its regulators that AI is under control. Those goals pull against each other unless the platform makes the safe path the easy path.",
-      "tok∑ner is that platform. Central IT publishes approved models and a baseline policy. Each business unit receives a tenant that inherits the baseline and can only tighten it. Teams build with their own keys and see their own usage. Finance receives chargeback by team and by cost centre, and procurement can model contract terms so reports match the invoice.",
+      "tokener is that platform. Central IT publishes approved models and a baseline policy. Each business unit receives a tenant that inherits the baseline and can only tighten it. Teams build with their own keys and see their own usage. Finance receives chargeback by team and by cost centre, and procurement can model contract terms so reports match the invoice.",
       "One control plane replaces many private arrangements, and the company can scale AI without scaling risk.",
     ],
     pressures: [
@@ -495,7 +495,7 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
     intro: [
       "A young company has the opposite problem to a bank. It has no committee and no process, and it moves quickly. It also has no cushion. One looping agent can burn a month of runway overnight, one provider outage can stop the product, and one leaked key can end the week.",
       "What these teams need is not a heavy platform. They need a base URL they can change in five minutes, a cap on every key, an alert when something spikes, and the freedom to move to a cheaper or better model without touching code.",
-      "tok∑ner gives them that and lets it grow. Each developer and each agent gets a key with a daily cap. A looping agent hits its cap and is stopped, and the owner is told in Slack. Applications call model aliases, so a better model is a console change. Provider credentials sit in one place instead of in repositories. When the company grows, the same platform adds tenants, policy approval and audit, so there is nothing to migrate.",
+      "tokener gives them that and lets it grow. Each developer and each agent gets a key with a daily cap. A looping agent hits its cap and is stopped, and the owner is told in Slack. Applications call model aliases, so a better model is a console change. Provider credentials sit in one place instead of in repositories. When the company grows, the same platform adds tenants, policy approval and audit, so there is nothing to migrate.",
       "The startup ships quickly, spends predictably and can answer an enterprise customer's security questionnaire without a rebuild.",
     ],
     pressures: [

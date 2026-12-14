@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { ChipBadge } from "@/components/site/hw/icons";
 
 /** "An empty screen is an invitation to act" and never a bare "no data" message. */
 export function EmptyState({
@@ -14,9 +15,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center text-center py-16 px-6">
-      <div className="h-11 w-11 rounded-full bg-surface-muted flex items-center justify-center mb-4">
-        <Icon size={20} className="text-text-tertiary" strokeWidth={1.75} />
-      </div>
+      <ChipBadge size={52} tone="light" className="mb-4"><Icon size={20} strokeWidth={1.6} /></ChipBadge>
       <h3 className="text-sm font-semibold text-text-primary">{title}</h3>
       <p className="text-sm text-text-secondary mt-1 max-w-sm">{description}</p>
       {action && <div className="mt-4">{action}</div>}

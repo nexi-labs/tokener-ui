@@ -1,7 +1,7 @@
 import { Container, PageHero, Eyebrow, CtaBand, LinkButton } from "@/components/site/ui";
 import { Code } from "@/components/site/CodeTabs";
 
-export const metadata = { title: "Customers | tok∑ner" };
+export const metadata = { title: "Customers | tokener" };
 
 const SCENARIOS = [
   {
@@ -56,11 +56,11 @@ PIPELINE vision-qa PROMOTE staging -> production
 export default function CustomersPage() {
   return (
     <>
-      <PageHero eyebrow="Customers" title="How teams put tok∑ner to work." lead="Six scenarios, each with the configuration that answers it." />
+      <PageHero eyebrow="Customers" title="How teams put tokener to work." lead="Six scenarios, each with the configuration that answers it." />
       <section className="py-16 sm:py-24">
         <Container className="flex flex-col gap-10">
           {SCENARIOS.map((s) => (
-            <div key={s.who} className="grid lg:grid-cols-2 gap-8 items-center rounded-2xl border border-border p-6 sm:p-10 bg-surface">
+            <div key={s.who} className="grid lg:grid-cols-2 gap-8 items-center rounded-2xl border border-border p-6 sm:p-10">
               <div>
                 <Eyebrow>Illustrative scenario</Eyebrow>
                 <h2 className="text-2xl font-semibold text-text-primary">{s.who}</h2>

@@ -11,7 +11,7 @@ export function AuthShell({ title, subtitle, children, footer, wide, aside = "si
   title: string; subtitle?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean; aside?: AsideKind;
 }) {
   return (
-    <div className="min-h-screen w-full bg-surface flex">
+    <div className="tok-site min-h-screen w-full bg-surface flex">
       <BrandFrame><AuthAside kind={aside} /></BrandFrame>
       <div className="flex-1 min-w-0 flex flex-col items-center px-6 sm:px-10 py-10">
         <div className={`w-full my-auto ${wide ? "max-w-[460px]" : "max-w-[420px]"}`}>

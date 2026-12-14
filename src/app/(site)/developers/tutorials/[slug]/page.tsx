@@ -10,7 +10,7 @@ export function generateStaticParams() { return TUTORIALS.map((t) => ({ slug: t.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const t = tutorialBySlug(slug);
-  return { title: t ? `${t.title} | Tutorials | tok∑ner` : "tok∑ner", description: t?.summary };
+  return { title: t ? `${t.title} | Tutorials | tokener` : "tokener", description: t?.summary };
 }
 
 export default async function TutorialPage({ params }: { params: Promise<{ slug: string }> }) {

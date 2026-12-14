@@ -13,7 +13,8 @@ const SIZE = 5;
 const RADIUS = 150;
 const DECAY = 0.991;
 
-export function HeroField() {
+/** `ambient` lets a patch drift over the field by itself when nobody is pointing, so the dots show without the pointer. */
+export function HeroField({ ambient = false }: { ambient?: boolean }) {
   const cv = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export function HeroField() {
     let heat = new Float32Array(0);   // how lit each square is, 0 to 1
     let tone = new Uint8Array(0);     // which colour each square uses, fixed so squares do not change colour as they fade
     const mouse = { x: 0, y: 0, sx: 0, sy: 0, on: false };
+    let t = 0, drift = false;
 
     const size = () => {
       const r = host.getBoundingClientRect();
@@ -45,7 +47,13 @@ export function HeroField() {
     const frame = () => {
       raf = 0;
       if (!visible) { running = false; return; }
-      if (mouse.on) {
+      if (ambient && !mouse.on) {
+        // Nobody is pointing: a patch drifts over the field on its own slow path, leaving the same fading trail the pointer would.
+        t += 0.0045;
+        mouse.x = w * (0.5 + 0.42 * Math.sin(t)); mouse.y = h * (0.42 + 0.32 * Math.sin(t * 1.37 + 1));
+        if (!drift) { mouse.sx = mouse.x; mouse.sy = mouse.y; drift = true; }
+      }
+      if (mouse.on || ambient) {
         mouse.sx += (mouse.x - mouse.sx) * 0.09;
         mouse.sy += (mouse.y - mouse.sy) * 0.09;
         const c0 = Math.max(0, Math.floor((mouse.sx - RADIUS) / CELL)), c1 = Math.min(cols - 1, Math.ceil((mouse.sx + RADIUS) / CELL));
@@ -79,9 +87,10 @@ export function HeroField() {
           heat[i] = v * DECAY;
         }
       }
-      if (any || mouse.on) raf = requestAnimationFrame(frame); else running = false;
+      if (any || mouse.on || ambient) raf = requestAnimationFrame(frame); else running = false;
     };
     const wake = () => { if (!running && visible) { running = true; raf = requestAnimationFrame(frame); } };
+    if (ambient) wake();
 
     const move = (e: PointerEvent) => {
       const r = host.getBoundingClientRect();
@@ -103,7 +112,7 @@ export function HeroField() {
       ro.disconnect(); io.disconnect();
       host.removeEventListener("pointermove", move); host.removeEventListener("pointerleave", leave);
     };
-  }, []);
+  }, [ambient]);
 
   return <canvas ref={cv} aria-hidden="true" className="absolute inset-0 pointer-events-none" />;
 }

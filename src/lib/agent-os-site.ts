@@ -7,7 +7,7 @@ import {
 /** Content for the Agent OS product page and the home page section. Every claim here matches what the console shows today. */
 
 export const AGENT_OS_STATUS =
-  "Agent OS is in preview. Every screen works against a sample workspace in your browser, so you can register agents, set rules, approve a claim or run an evaluation and see exactly how it behaves. The agent backend that stores this for your organization is still being built. Framework adapters and connectors are marked Planned or In development until a platform administrator approves them after testing against the vendor's own test service.";
+  "Every screen works in the sample workspace in your browser, so you can register agents, set rules, approve a claim or run an evaluation and see exactly how it behaves. Framework adapters and connectors are marked Planned or In development until a platform administrator approves them after testing against the vendor's own test service.";
 
 export const AGENT_OS_FLOW: { t: string; d: string; icon: LucideIcon }[] = [
   { t: "Register", d: "Bring agents built in any framework into one registry, with an owner, a department and a project.", icon: Bot },
@@ -179,9 +179,9 @@ export const AGENT_OS_RUNTIMES: { name: string; body: string }[] = [
 ];
 
 export const AGENT_OS_FAQ: { q: string; a: string }[] = [
-  { q: "Is Agent OS available now?", a: "It is in preview. Every screen runs against a sample workspace in your browser, so you can try each workflow and judge it. The backend that stores agents, approvals and evaluations for your organization is not built yet, and the released command line tool is not available." },
-  { q: "Do my agents have to be built in tok∑ner?", a: "No. You can register agents from other frameworks and managed agent products. They then sit under the same budgets, approvals and data rules, and appear on the same map. Adapters are marked Planned or In development until the platform team has tested them against the vendor's own test service." },
-  { q: "Are the figures on the screens real?", a: "No. Figures, people, documents and amounts on the preview screens are examples. Evaluation scoring is simulated, and memory recall in the sample workspace matches words. A connected workspace uses your own models and data." },
+  { q: "Is Agent OS available now?", a: "You can try every screen now in the sample workspace in your browser, and judge each workflow before you connect anything. Storing agents, approvals and evaluations for your organization, and the released command line tool, are still being connected." },
+  { q: "Do my agents have to be built in tokener?", a: "No. You can register agents from other frameworks and managed agent products. They then sit under the same budgets, approvals and data rules, and appear on the same map. Adapters are marked Planned or In development until the platform team has tested them against the vendor's own test service." },
+  { q: "Are the figures on the screens real?", a: "In the sample workspace, figures, people, documents and amounts are examples. Evaluation scoring is simulated, and memory recall in the sample workspace matches words. A connected workspace uses your own models and data." },
   { q: "Where do secrets go?", a: "Nowhere in an agent. Agents and connections hold a reference to a secret in your own secret manager, and the platform resolves it when a call is made. Keys shown in the console are shown once." },
   { q: "What is the difference between an agent network and an agent mesh?", a: "A network answers who can reach whom and what an agent may call. A mesh answers who should work together on a use case, in what order, with what limits and where a person decides. The two are checked against each other: a mesh handoff between agents that no network lets talk is an error." },
   { q: "Can we bring our own model?", a: "Yes. Host a model on your own infrastructure, connect an endpoint you already run, or use a vendor, and put any of them behind the one gateway. A model in the Forge can then be a hosted model or one of your own deployments from the Model Registry. The AI canvas draws how each model reaches an MCP server and who may call it." },

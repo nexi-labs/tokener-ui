@@ -2,7 +2,7 @@ import type { Post } from "./blog";
 
 /**
  * Three long guides written for someone who has never built this before. Each explains the idea in plain words first, shows it moving,
- * and then walks through doing it on tok∑ner with real console screens. Statements about the product match what the console offers today.
+ * and then walks through doing it on tokener with real console screens. Statements about the product match what the console offers today.
  */
 export const GUIDE_POSTS: Post[] = [
   // ------------------------------------------------------------------------------------------------------------- RAG
@@ -13,10 +13,10 @@ export const GUIDE_POSTS: Post[] = [
     tag: "Guide",
     read: "16 min",
     art: "knowledge",
-    summary: "A plain-language guide to retrieval-augmented generation, from the idea to a working, measured RAG index on tok∑ner. No prior experience needed.",
+    summary: "A plain-language guide to retrieval-augmented generation, from the idea to a working, measured RAG index on tokener. No prior experience needed.",
     blocks: [
       { t: "p", x: "A language model is good at writing and reasoning, but it only knows what it saw during training. It has never read your refund policy, last week's incident report or the manual for the machine on your factory floor. Ask it about those and it will either say it does not know or, worse, produce a confident answer that sounds right and is not." },
-      { t: "p", x: "Retrieval-augmented generation, usually shortened to RAG, is the standard way to fix that. Instead of hoping the model remembers, you let it look things up in your documents first and answer from what it found. This guide explains how that works from the ground up, and then shows how to build one on tok∑ner and measure whether it is any good." },
+      { t: "p", x: "Retrieval-augmented generation, usually shortened to RAG, is the standard way to fix that. Instead of hoping the model remembers, you let it look things up in your documents first and answer from what it found. This guide explains how that works from the ground up, and then shows how to build one on tokener and measure whether it is any good." },
       { t: "art", kind: "knowledge" },
       { t: "h", x: "The problem RAG solves" },
       { t: "p", x: "There are three separate reasons a plain model fails at questions about your business, and RAG addresses all three at once." },
@@ -64,8 +64,8 @@ export const GUIDE_POSTS: Post[] = [
       { t: "p", x: "Most disappointing RAG systems fail at the search step, not the writing step. If the right passage is never retrieved, the best model in the world cannot answer from it. That is why you measure retrieval separately from the final answer." },
       { t: "stats", items: [["R@5", "Recall at 5: how often the right document is among the top five"], ["MRR", "Rank quality: how near the top the right document appears"], ["No-answer", "Accuracy: how often it correctly finds nothing when it should"]] },
       { t: "p", x: "To measure, you keep a small test set: real questions, each with the document that should answer it. A few of them should be questions the documents cannot answer, because a system that always finds something is as broken as one that never does. Run the set after every change and you can see at once whether a new chunk size or embedding model helped or hurt." },
-      { t: "h", x: "Build one on tok∑ner" },
-      { t: "p", x: "In tok∑ner a RAG system is a RAG index. You point it at documents, it keeps the index fresh, and your applications query it through the gateway, so the same identity, policy, budget and audit apply as for any other model call. The vectors are written to a store you own: pgvector, Milvus, Qdrant or Weaviate. Nothing is locked into a hidden database." },
+      { t: "h", x: "Build one on tokener" },
+      { t: "p", x: "In tokener a RAG system is a RAG index. You point it at documents, it keeps the index fresh, and your applications query it through the gateway, so the same identity, policy, budget and audit apply as for any other model call. The vectors are written to a store you own: pgvector, Milvus, Qdrant or Weaviate. Nothing is locked into a hidden database." },
       { t: "shot", src: "/screens/mlops-rag.webp", url: "app.tokener.io/mlops/rag", alt: "A RAG index drawn as a flow: two sources feed Split and embed, then Index, then Query, with the splitting settings open on the right.", caption: "A RAG index shown as the pipeline it runs. Colors show the result of the last sync, and the panel on the right edits the selected step." },
       { t: "steps", items: [
         ["Gather a small, trustworthy set of documents", "Start with ten to thirty files that people really ask about, such as help center articles or policy documents. A small, clean set teaches you more than a large messy one, and indexing it takes minutes."],
@@ -112,10 +112,10 @@ export const GUIDE_POSTS: Post[] = [
     tag: "Guide",
     read: "17 min",
     art: "startups",
-    summary: "A plain-language guide to agents: what they are, how they differ from chatbots and automations, and how to build a scheduled, approved, audited one on tok∑ner.",
+    summary: "A plain-language guide to agents: what they are, how they differ from chatbots and automations, and how to build a scheduled, approved, audited one on tokener.",
     blocks: [
       { t: "p", x: "A chatbot answers. An agent acts. Ask a chatbot what is on your calendar and it tells you it cannot see it. Give an agent access to the calendar and the mailbox and it reads both, writes a morning briefing, and leaves it for you to approve. The difference is not a smarter model. It is that the model has been connected to tools and given a job." },
-      { t: "p", x: "That is also what makes agents risky. Something that can read and change real systems needs limits, a record of what it did, and a person in the loop where it matters. This guide explains what agents are in plain words, then builds one on tok∑ner with those safeguards in place from the first step." },
+      { t: "p", x: "That is also what makes agents risky. Something that can read and change real systems needs limits, a record of what it did, and a person in the loop where it matters. This guide explains what agents are in plain words, then builds one on tokener with those safeguards in place from the first step." },
       { t: "art", kind: "startups" },
       { t: "h", x: "Three things people call AI" },
       { t: "ul", items: [
@@ -126,7 +126,7 @@ export const GUIDE_POSTS: Post[] = [
       { t: "p", x: "Most useful business agents are closer to a well-supervised automation with a model in the middle than to a robot that roams freely. That is a good thing. It means you can predict what they will do, and you can cap what they may cost." },
       { t: "h", x: "The words you will meet" },
       { t: "defs", items: [
-        ["Agent", "A job done by a model plus tools, with limits. On tok∑ner an agent is a pipeline."],
+        ["Agent", "A job done by a model plus tools, with limits. On tokener an agent is a pipeline."],
         ["Pipeline", "A saved, versioned set of steps connected in order. Each step is called an operator."],
         ["Operator", "One step: read a mailbox, ask a model, wait for approval, send an email."],
         ["Trigger", "What starts a run: a schedule, a timer, an incoming event or a person pressing Run."],
@@ -138,7 +138,7 @@ export const GUIDE_POSTS: Post[] = [
       ] },
       { t: "h", x: "Two ways to build an agent" },
       { t: "p", x: "You will hear about agents that run in a loop: the model is told a goal, picks a tool, looks at the result, picks another, and carries on until it decides it is finished. That is flexible, and it is hard to predict. It may take three steps or thirty, and the cost and the actions change from run to run." },
-      { t: "p", x: "tok∑ner takes the other approach. You draw the steps. The model is used where judgment is needed, such as summarizing or drafting, and the plan around it is yours. Every run takes the same path, every tool call is one you listed, and the cost of a run is bounded by the steps you drew. For work that touches money, customers or production systems, that predictability is usually what you want." },
+      { t: "p", x: "tokener takes the other approach. You draw the steps. The model is used where judgment is needed, such as summarizing or drafting, and the plan around it is yours. Every run takes the same path, every tool call is one you listed, and the cost of a run is bounded by the steps you drew. For work that touches money, customers or production systems, that predictability is usually what you want." },
       { t: "scene", id: "agentflow" },
       { t: "p", x: "Watch the three runs in the diagram. On Monday everything works: a schedule fires, a tool reads fourteen tickets, a model drafts a summary, a person approves, and the change goes through the tool policy and is logged. On Tuesday the approver rejects the draft, so the run stops and nothing changes. In the third run the pipeline tries to use a tool that was never approved, and the policy refuses it." },
       { t: "h", x: "The parts of an agent" },
@@ -146,7 +146,7 @@ export const GUIDE_POSTS: Post[] = [
       { t: "defs", items: [
         ["Start", "Schedule, Timer, or an event. Business hours lets work through only inside the days and hours you allow, in a named time zone."],
         ["Read", "Read calendar, Read mailbox, a database source, Read MCP resource, or Call MCP tool for a tool that only reads."],
-        ["Think", "Ask a model. It calls a model through the tok∑ner gateway, so policy, budget and metering apply like any other request."],
+        ["Think", "Ask a model. It calls a model through the tokener gateway, so policy, budget and metering apply like any other request."],
         ["Approve", "Approval gate. A person with the right role must say yes before the next step runs."],
         ["Act", "Send email, Send SMS, Call MCP tool for a tool that changes data, or a payment step."],
         ["Tell", "Notify sends a redacted message to a channel such as Slack or email, so the right people know what happened."],
@@ -206,14 +206,14 @@ export const GUIDE_POSTS: Post[] = [
   // ------------------------------------------------------------------------------------------------------------- connectors
   {
     slug: "using-connectors-to-extend-tokener",
-    title: "Using connectors to extend what you build on tok∑ner",
+    title: "Using connectors to extend what you build on tokener",
     date: "Oct 2026",
     tag: "Guide",
     read: "15 min",
     art: "logistics",
     summary: "How connectors, connections and secret references work, how to add your first one, and how to reach systems that are not in the catalogue.",
     blocks: [
-      { t: "p", x: "An AI platform is only as useful as the systems it can reach. A RAG index needs your storage and a vector store. An agent needs a mailbox, a ticket system or a database. A gateway needs the model providers you have accounts with. Connectors are how tok∑ner reaches all of them, under one set of rules." },
+      { t: "p", x: "An AI platform is only as useful as the systems it can reach. A RAG index needs your storage and a vector store. An agent needs a mailbox, a ticket system or a database. A gateway needs the model providers you have accounts with. Connectors are how tokener reaches all of them, under one set of rules." },
       { t: "p", x: "This guide explains the few ideas behind connectors, shows how to add one safely, and then covers what to do when the system you need is not on the list, which is where most real projects end up." },
       { t: "art", kind: "logistics" },
       { t: "h", x: "Connector, connection and secret: three different things" },
@@ -221,11 +221,11 @@ export const GUIDE_POSTS: Post[] = [
       { t: "defs", items: [
         ["Connector", "An entry in the catalogue that describes a kind of system, such as PostgreSQL or Slack: what it can do, which ways it can authenticate, and how mature our support is."],
         ["Connection", "Your configured instance of a connector: this PostgreSQL database, in this environment, with this read-only role. You can have many connections to one connector."],
-        ["Secret reference", "A pointer to a credential that lives in your secret manager, written like secretref://vault/nexi/staging/registry-token. tok∑ner stores the pointer, never the secret."],
+        ["Secret reference", "A pointer to a credential that lives in your secret manager, written like secretref://vault/nexi/staging/registry-token. tokener stores the pointer, never the secret."],
         ["Scope", "Where a connection may be used: which environment, and what it is allowed to do. A staging connection cannot be used by a production pipeline."],
         ["Health", "The current state of a connection, so a broken credential shows up before a run fails."],
       ] },
-      { t: "callout", title: "Why references matter", x: "If a secret is pasted into a form, it ends up in backups, exports and screenshots. A reference can be rotated in your secret manager without touching tok∑ner, and the console refuses a pasted raw token in a field that expects a reference." },
+      { t: "callout", title: "Why references matter", x: "If a secret is pasted into a form, it ends up in backups, exports and screenshots. A reference can be rotated in your secret manager without touching tokener, and the console refuses a pasted raw token in a field that expects a reference." },
       { t: "h", x: "What the catalogue contains" },
       { t: "p", x: "The Connectors page and the Integrations catalogue in the console group systems by what they are used for." },
       { t: "ul", items: [
@@ -256,13 +256,13 @@ export const GUIDE_POSTS: Post[] = [
         ["Secret and health", "Provide the secret as a reference to your secret manager, and see the health check turn green."],
       ] },
       { t: "p", x: "A good habit for databases is to create the identity yourself first, with the least access that works. For PostgreSQL that means a dedicated role that can connect and read only the tables a pipeline needs." },
-      { t: "code", lang: "sql", code: "-- A read-only identity for tok∑ner, limited to the tables a pipeline needs\nCREATE ROLE tokener_reader LOGIN;\nGRANT CONNECT ON DATABASE support TO tokener_reader;\nGRANT USAGE ON SCHEMA public TO tokener_reader;\nGRANT SELECT ON tickets, customers TO tokener_reader;\n-- Set its password in your secret manager, then give tok∑ner the reference:\n-- secretref://vault/nexi/staging/support-db-reader" },
+      { t: "code", lang: "sql", code: "-- A read-only identity for tokener, limited to the tables a pipeline needs\nCREATE ROLE tokener_reader LOGIN;\nGRANT CONNECT ON DATABASE support TO tokener_reader;\nGRANT USAGE ON SCHEMA public TO tokener_reader;\nGRANT SELECT ON tickets, customers TO tokener_reader;\n-- Set its password in your secret manager, then give tokener the reference:\n-- secretref://vault/nexi/staging/support-db-reader" },
       { t: "h", x: "When the system is not in the catalogue" },
       { t: "p", x: "No catalogue covers every system a company runs. There are five ways to reach the rest, and they are listed here from least to most work." },
       { t: "steps", items: [
         ["Use an OpenAI-compatible endpoint", "Many model servers, including self-hosted ones, speak the same API as OpenAI. Add a provider with its base URL and a key reference. Health checks, routing, failover and cost tracking then work as they do for built-in providers."],
         ["Connect an MCP server", "If the system already has an MCP server, add it as a remote server over HTTPS or run it locally on your own build agent. Approve the tools you want, and agents can use them. Tool definitions are pinned, so they cannot change silently."],
-        ["Build your own MCP server", "If there is no server yet, the MCP server builder turns a pipeline, a read-only SQL query or an HTTPS endpoint you own into a tool. You can host it on tok∑ner or take the code and run it yourself."],
+        ["Build your own MCP server", "If there is no server yet, the MCP server builder turns a pipeline, a read-only SQL query or an HTTPS endpoint you own into a tool. You can host it on tokener or take the code and run it yourself."],
         ["Run a build agent next to the system", "For systems that no network path can reach, such as a plant network or an on-premises database, install the build agent beside them. It connects out only, accepts only signed jobs and needs no inbound firewall rule."],
         ["Implement the connector contract", "For a platform you want to treat as a first-class target, implement four calls: test, discover, plan and apply. Results are typed, secrets are scrubbed and failures are classified, so your connector behaves like a built-in one."],
       ] },

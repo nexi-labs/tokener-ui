@@ -8,7 +8,7 @@ import { siPaypal, siTwilio, siGithub, siSlack, siAmazons3, siPostgresql, siApac
 import type { IconRef } from "@/components/studio/types";
 import { brand } from "@/lib/industries";
 
-export type SceneNode = { id: string; x: number; y: number; label: string; sub?: string; icon: IconRef; core?: boolean; /** Draw the tok∑ner mark instead of an icon. */ mark?: boolean };
+export type SceneNode = { id: string; x: number; y: number; label: string; sub?: string; icon: IconRef; core?: boolean; /** Draw the tokener mark instead of an icon. */ mark?: boolean };
 export type SceneEdge = { id: string; from: string; to: string };
 export type SceneStep = { edge: string; at: number; dur: number; tone?: "ok" | "warn" | "bad" | "info"; verdict?: string };
 export type Scene = {
@@ -196,7 +196,7 @@ export const SCENES: Record<string, Scene> = {
     id: "agent", cycle: 15, alt: "A build agent on a customer server polls the control plane over HTTPS, runs signed jobs locally and returns scrubbed results.",
     caption: "Outbound only: the agent asks for work, verifies the signature, runs it next to your systems and reports back.",
     nodes: [
-      n("cp", 110, 90, "Control plane", L(Server), "tok∑ner", true),
+      n("cp", 110, 90, "Control plane", L(Server), "tokener", true),
       n("audit", 110, 270, "Audit log", L(ListChecks), "scrubbed"),
       n("agent", 400, 180, "Build agent", L(Terminal), "your server"),
       n("docker", 720, 70, "Docker", B("Docker"), "containers"),
@@ -399,7 +399,7 @@ export const SCENE_COPY: Record<string, { title: string; lead: string }> = {
 
 
 // ------------------------------------------------------------------ home page slides
-// Small scenes for the home page carousel. The centre node is always the tok∑ner mark. Each one is a use case, not a feature list.
+// Small scenes for the home page carousel. The centre node is always the tokener mark. Each one is a use case, not a feature list.
 const M = (id: string, x: number, y: number, label: string, sub?: string): SceneNode => ({ id, x, y, label, sub, icon: L(Plug), core: true, mark: true });
 
 export const HERO_SLIDES: { id: string; tag: string; title: string; scene: Scene }[] = [
@@ -407,7 +407,7 @@ export const HERO_SLIDES: { id: string; tag: string; title: string; scene: Scene
     id: "h-gateway", cycle: 12, height: 250, alt: "Apps and agents call one endpoint. Policy and budget are checked, then the request goes to a hosted model or one of your own.",
     caption: "", nodes: [
       n("app", 90, 75, "Your apps", L(AppWindow)), n("agent", 90, 165, "Agents", L(Bot)), n("pol", 300, 120, "Policy and budget", L(ShieldCheck)),
-      M("core", 500, 120, "tok∑ner"),
+      M("core", 500, 120, "tokener"),
       n("oa", 910, 50, "OpenAI", B("OpenAI")), n("an", 910, 120, "Anthropic", B("Anthropic")), n("own", 910, 190, "Your model", L(Server)),
     ],
     edges: [e("app", "pol"), e("agent", "pol"), e("pol", "core"), e("core", "oa"), e("core", "an"), e("core", "own")],

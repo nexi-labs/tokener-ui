@@ -1,7 +1,7 @@
 import { Container, Eyebrow, H2 } from "@/components/site/ui";
 import { Code } from "@/components/site/CodeTabs";
 
-export const metadata = { title: "Errors | tok∑ner" };
+export const metadata = { title: "Errors | tokener" };
 
 export default function ErrorsPage() {
   return (
@@ -21,7 +21,7 @@ export default function ErrorsPage() {
 }`}</Code></div>
 
       <h3 className="text-lg font-semibold text-text-primary mt-12 mb-4">Blocked requests</h3>
-      <div className="rounded-xl border border-border overflow-hidden text-sm bg-surface">
+      <div className="rounded-xl border border-border overflow-hidden text-sm">
         {[
           ["policy_denied", "A policy rule refused the request. details names the rule."],
           ["budget_exceeded", "A budget at the request scope is exhausted."],

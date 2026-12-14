@@ -68,7 +68,7 @@ export const COMMERCE: UseCase[] = [
     steps: [
       { title: "An order arrives", body: "The storefront or assistant posts the cart, the amount and the currency to the pipeline." },
       { title: "A payment is created", body: "The pipeline creates a payment with the provider and receives a link or a phone prompt." },
-      { title: "The customer pays", body: "Payment happens with the provider. No card number passes through tok∑ner or the model." },
+      { title: "The customer pays", body: "Payment happens with the provider. No card number passes through tokener or the model." },
       { title: "The provider confirms", body: "The pipeline reads the payment status back and compares amount, currency and order reference." },
       { title: "Fulfilment starts", body: "Only a confirmed payment moves the order to fulfilment. Anything unclear goes to review." },
     ],
@@ -285,7 +285,7 @@ export const COMMERCE: UseCase[] = [
       "Without limits, one channel can consume the shared allowance and starve the others. Without failover, a provider incident during an outage becomes a second outage for the care team. And without per-channel numbers, nobody can say what a resolved contact costs in each channel.",
     ],
     solution: [
-      "Each channel is a project in tok∑ner with its own key, budget, rate limits and policy. The agent-assist project has priority limits so agents are never starved. The chat project has a daily cap with a warning and a throttle. Messaging channels use a cheaper model by alias, and the routing rules for each channel list the approved providers and regions.",
+      "Each channel is a project in tokener with its own key, budget, rate limits and policy. The agent-assist project has priority limits so agents are never starved. The chat project has a daily cap with a warning and a throttle. Messaging channels use a cheaper model by alias, and the routing rules for each channel list the approved providers and regions.",
       "When a provider slows down, the router moves traffic according to the channel's rules. Customer data stays in country because policy restricts the regions that may receive it. Finance receives cost per resolved contact by channel, which is the figure the business manages against.",
     ],
     steps: [

@@ -48,7 +48,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     slug: "terms",
     title: "Terms of service",
     group: "agreements",
-    summary: "The agreement for using tok∑ner: your account, your content, fees, availability and what happens when it ends.",
+    summary: "The agreement for using tokener: your account, your content, fees, availability and what happens when it ends.",
     inShort: [
       "You own what you send through the gateway. We do not keep prompt or response content unless an administrator turns that on.",
       "You stay responsible for your own provider accounts, the policies you set and the people you give access to.",
@@ -60,7 +60,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     updated: "20 November 2026",
     clauses: [
       { title: "About this agreement", paras: [
-        "These terms apply when you create an account or use tok∑ner. If you sign an order form, the order form and these terms together are the agreement, and the order form controls where they differ.",
+        "These terms apply when you create an account or use tokener. If you sign an order form, the order form and these terms together are the agreement, and the order form controls where they differ.",
         "The company you contract with, the governing law and the courts that hear disputes are named in your order form. For the free plan they are shown when you sign up.",
       ] },
       { title: "Your account", paras: [
@@ -107,7 +107,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
   },
   {
     slug: "community-license",
-    title: "tok∑ner Community License Agreement",
+    title: "tokener Community License Agreement",
     group: "agreements",
     summary: "The license that applies to the community edition when you create an account. Your acceptance is recorded with the version.",
     inShort: [
@@ -119,7 +119,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     effective: "October 2026",
     updated: "20 November 2026",
     clauses: [
-      { title: "What this covers", paras: ["This agreement applies when you create a tok∑ner account and use the community edition. It sits alongside the Terms of service and the Privacy policy."] },
+      { title: "What this covers", paras: ["This agreement applies when you create a tokener account and use the community edition. It sits alongside the Terms of service and the Privacy policy."] },
       { title: "What you can do", paras: ["Use the community edition for your own organization's internal AI governance: connect providers, set budgets and policies, and keep an audit trail."] },
       { title: "What is not covered", paras: ["Features and services that are offered under a separate order form are governed by that order form, not by this agreement."] },
       { title: "Feedback", paras: ["If you send us suggestions, we may use them to improve the product without obligation to you."] },
@@ -164,12 +164,12 @@ export const LEGAL_DOCS: LegalDoc[] = [
       ] },
       { title: "Agent OS (preview)", paras: [
         "Agent OS is in preview. The console runs against a sample workspace in your browser, with example people, documents and amounts. Evaluation scores there are simulated.",
-        "An agent that runs outside tok∑ner is governed as far as its calls are routed through tok∑ner. We do not promise control over actions an external agent takes elsewhere.",
+        "An agent that runs outside tokener is governed as far as its calls are routed through tokener. We do not promise control over actions an external agent takes elsewhere.",
         "An action that changes something in your systems waits for a person unless you have set a rule that allows it. A regulated decision should stay behind human approval.",
       ] },
       { title: "Connectors and framework adapters", paras: [
         "Each connector and adapter shows a status of Planned, In development, Beta or Available. A status of Beta or Available means the platform team approved it after the checks listed for that status. Planned and In development mean it has not been run against the vendor's own test service.",
-        "A vendor's name or logo identifies the system a connector reaches. It does not mean the vendor sponsors or endorses tok∑ner.",
+        "A vendor's name or logo identifies the system a connector reaches. It does not mean the vendor sponsors or endorses tokener.",
       ] },
       { title: "Betas and previews", paras: [
         "We may change or withdraw a beta or preview at any time. Service levels do not apply to them, and you should not rely on them for production workloads unless your order form says so.",
@@ -227,7 +227,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     updated: "20 November 2026",
     clauses: [
       { title: "Roles", paras: [
-        "The customer is the controller and tok∑ner is the processor of personal data processed on the customer's behalf. For account and billing data about the customer's own staff, tok∑ner is a controller, as the Privacy policy explains.",
+        "The customer is the controller and tokener is the processor of personal data processed on the customer's behalf. For account and billing data about the customer's own staff, tokener is a controller, as the Privacy policy explains.",
       ] },
       { title: "Instructions", paras: [
         "We process personal data only on your documented instructions, which are these terms, your order form and the settings you choose in the product. We tell you if we think an instruction breaks the law.",
@@ -262,7 +262,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     slug: "acceptable-use",
     title: "Acceptable use policy",
     group: "policies",
-    summary: "What you may not do with tok∑ner, how we investigate and how to report a violation.",
+    summary: "What you may not do with tokener, how we investigate and how to report a violation.",
     inShort: [
       "No illegal, harmful or deceptive use, and no attacking the service or other people.",
       "Do not work around budgets, policies or limits that an administrator has set.",
@@ -343,7 +343,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     updated: "20 November 2026",
     clauses: [
       { title: "Who we are", paras: [
-        "tok∑ner provides the platform. For account, billing and website data we decide how the data is used and are the controller. For content you route through the platform we are your processor, and the Data processing addendum applies.",
+        "tokener provides the platform. For account, billing and website data we decide how the data is used and are the controller. For content you route through the platform we are your processor, and the Data processing addendum applies.",
       ] },
       { title: "What we collect", paras: ["We collect:"], items: [
         "Account details you provide, such as name, work email and organization.",
@@ -442,7 +442,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     clauses: [
       { title: "Using the site", paras: ["You may view the site and use code samples for your own work. Do not copy the site, scrape it at scale, or try to break it."] },
       { title: "Content", paras: ["Text, images and screens are owned by us or used with permission. Product screenshots show a sample workspace with example people, documents and amounts, unless a page says otherwise."] },
-      { title: "Third-party names and links", paras: ["Names and logos of other companies identify the systems tok∑ner connects to and belong to their owners. They do not imply that those companies sponsor or endorse tok∑ner. We are not responsible for sites we link to."] },
+      { title: "Third-party names and links", paras: ["Names and logos of other companies identify the systems tokener connects to and belong to their owners. They do not imply that those companies sponsor or endorse tokener. We are not responsible for sites we link to."] },
       { title: "Our brand", paras: ["The name and logo may be used as the Brand page describes. Do not use them in a way that suggests we endorse you."] },
       { title: "No advice", paras: ["Content on the site is general information. It is not legal, financial or compliance advice, and plans and status labels describe what exists today."] },
     ],

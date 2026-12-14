@@ -3,7 +3,7 @@ import { SimpleIcon } from "@/components/icons/SimpleIcon";
 import { Container, Eyebrow, H2 } from "@/components/site/ui";
 import { CodeTabs } from "@/components/site/CodeTabs";
 
-export const metadata = { title: "SDKs | tok∑ner" };
+export const metadata = { title: "SDKs | tokener" };
 
 const SDKS = [
   [siPython, "Python"], [siNodedotjs, "Node.js"], [siGo, "Go"], [siRust, "Rust"], [siOpenjdk, "Java"], [siDotnet, ".NET"],
@@ -19,7 +19,7 @@ export default function SdksPage() {
       </p>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-10">
         {SDKS.map(([ic, name]) => (
-          <div key={name} className="rounded-xl border border-border p-6 flex items-center gap-3 bg-surface">
+          <div key={name} className="rounded-xl border border-border p-6 flex items-center gap-3">
             <SimpleIcon icon={ic} size={26} className="text-ink-800" />
             <span className="font-medium text-text-primary">{name}</span>
           </div>

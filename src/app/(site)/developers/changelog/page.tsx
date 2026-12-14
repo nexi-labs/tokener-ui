@@ -1,7 +1,7 @@
 import { Container, Eyebrow, H2 } from "@/components/site/ui";
 import { ROADMAP } from "@/lib/site";
 
-export const metadata = { title: "Platform scope | tok∑ner" };
+export const metadata = { title: "Platform scope | tokener" };
 
 export default function RoadmapPage() {
   return (
@@ -17,7 +17,7 @@ export default function RoadmapPage() {
             <h2 className="text-xl font-semibold text-text-primary mt-1">{r.title}</h2>
             <ul className="mt-4 flex flex-col gap-2 text-sm text-text-secondary">
               {r.items.map((i) => (
-                <li key={i} className="flex gap-2.5"><span className="mt-[7px] h-1 w-1 rounded-full bg-text-tertiary shrink-0" />{i}</li>
+                <li key={i} className="flex gap-2.5"><span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-text-tertiary shrink-0" />{i}</li>
               ))}
             </ul>
           </li>

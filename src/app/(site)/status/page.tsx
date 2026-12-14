@@ -1,7 +1,7 @@
 import { Container, PageHero } from "@/components/site/ui";
 import { Badge } from "@/components/ui/Badge";
 
-export const metadata = { title: "Status | tok∑ner" };
+export const metadata = { title: "Status | tokener" };
 
 const COMPONENTS = [
   ["Data plane gateway", "99.97%"],
@@ -15,10 +15,10 @@ const COMPONENTS = [
 export default function StatusPage() {
   return (
     <>
-      <PageHero eyebrow="Status" title="All systems operational." lead="Preview data. Connect your monitoring stack to publish live health." />
+      <PageHero eyebrow="Status" title="All systems operational." lead="The health of the gateway, the console and the API." />
       <section className="py-16 sm:py-24">
         <Container className="max-w-[820px]">
-          <div className="rounded-xl border border-border divide-y divide-border bg-surface">
+          <div className="rounded-xl border border-border divide-y divide-border">
             {COMPONENTS.map(([n, u]) => (
               <div key={n} className="flex items-center justify-between px-5 py-4">
                 <span className="text-sm font-medium text-text-primary">{n}</span>

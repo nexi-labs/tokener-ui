@@ -1,7 +1,7 @@
 import { Container, PageHero, Screenshot } from "@/components/site/ui";
 import { LeadForm } from "@/components/site/LeadForm";
 
-export const metadata = { title: "Book a demo | tok∑ner" };
+export const metadata = { title: "Book a demo | tokener" };
 
 export default function DemoPage() {
   return (

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Container, PageHero } from "@/components/site/ui";
 
-export const metadata = { title: "Brand | tok∑ner" };
+export const metadata = { title: "Brand | tokener" };
 
 type Item = { file: string; label: string; use: string; bg: string; w: number; h: number; png?: string };
 
@@ -59,7 +59,7 @@ function Group({ title, items }: { title: string; items: Item[] }) {
 export default function BrandPage() {
   return (
     <>
-      <PageHero eyebrow="Brand" title="The tok∑ner logo, in every version." lead="Use the files as they are. Do not recolor, stretch, rotate the Sigma, or redraw the letters." />
+      <PageHero eyebrow="Brand" title="The tokener logo, in every version." lead="Use the files as they are. Do not recolor, stretch, rotate the Sigma, or redraw the letters." />
       <section className="py-16 sm:py-20">
         <Container>
           <Group title="Long logo" items={WORD} />

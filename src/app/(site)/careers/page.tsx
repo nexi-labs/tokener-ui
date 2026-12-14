@@ -1,6 +1,6 @@
 import { Container, PageHero, Eyebrow, LinkButton } from "@/components/site/ui";
 
-export const metadata = { title: "Careers | tok∑ner" };
+export const metadata = { title: "Careers | tokener" };
 
 const TEAMS = [
   ["Gateway and data plane", "Low-latency Java and Spring, streaming, and provider adapters."],

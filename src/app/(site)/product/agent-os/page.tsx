@@ -5,7 +5,7 @@ import { FlowScene } from "@/components/site/FlowScene";
 import { AGENT_OS_FAQ, AGENT_OS_FLOW, AGENT_OS_RUNTIMES, AGENT_OS_STATUS, AGENT_OS_TOPICS } from "@/lib/agent-os-site";
 
 export const metadata = {
-  title: "Agent OS | tok∑ner",
+  title: "Agent OS | tokener",
   description: "Register agents from any framework, put them in networks that decide who can reach them, let them work a use case together as a mesh, and follow every run as one story.",
 };
 
@@ -13,15 +13,16 @@ export default function AgentOsPage() {
   return (
     <>
       <PageHero
+        art="agents"
         eyebrow="Agent OS"
         title="Agents do the work. People make the decisions."
         lead="Networks, meshes and approvals for agents from any framework."
       >
         <LinkButton href="/signup" arrow>Get started free</LinkButton>
-        <LinkButton href="/product/agent-os#preview" variant="ghost-dark">What is available today</LinkButton>
+        <LinkButton href="/product/agent-os#try" variant="ghost-dark">Try it</LinkButton>
       </PageHero>
 
-      <div className="bg-[linear-gradient(to_bottom,#07191E_40%,#ffffff_40%)]">
+      <div className="pt-12 sm:pt-16 pb-4">
         <Container>
           <Screenshot src="/screens/agentos-constellation.webp" url="app.tokener.io/agents/constellation" alt="The Constellation map of agents grouped by department, with the protocols between them and the rules around each one" priority />
         </Container>
@@ -91,9 +92,9 @@ export default function AgentOsPage() {
             {[
               ["Checked against each other", "A mesh handoff between agents that no network lets talk is an error, and a mesh with errors cannot go live."],
               ["One picture", "The Constellation shows networks as zones, peering as dashed lines, and a mesh as arrows with their conditions."],
-              ["Honest about today", "Both run against the sample workspace. The mesh replays a sample case and nothing enforces a network at a real edge yet."],
+              ["Try it", "Open the sample workspace and replay a claims case through a mesh, handoff by handoff, with its cost and time."],
             ].map(([t, b]) => (
-              <div key={t} className="rounded-lg border border-white/10 p-5 bg-surface"><p className="font-semibold text-text-inverse">{t}</p><p className="text-text-tertiary mt-1.5 leading-relaxed">{b}</p></div>
+              <div key={t} className="rounded-lg border border-white/10 p-5"><p className="font-semibold text-text-inverse">{t}</p><p className="text-text-tertiary mt-1.5 leading-relaxed">{b}</p></div>
             ))}
           </div>
         </Container>
@@ -134,14 +135,14 @@ export default function AgentOsPage() {
           <H2>Everything around the agent.</H2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
             {AGENT_OS_TOPICS.slice(6).map((t) => (
-              <div key={t.slug} id={t.slug} className="rounded-xl border border-border p-6 bg-surface">
+              <div key={t.slug} id={t.slug} className="rounded-xl border border-border p-6">
                 <t.icon size={22} strokeWidth={1.6} className="text-ink-500" />
                 <h3 className="font-semibold text-text-primary mt-3">{t.name}</h3>
                 <p className="text-sm text-text-secondary mt-1.5 leading-relaxed">{t.short}</p>
                 <ul className="mt-4 space-y-2">
                   {t.points.map((b) => (
                     <li key={b} className="flex items-start gap-2 text-[13px] text-text-secondary leading-relaxed">
-                      <span className="mt-[7px] h-1 w-1 rounded-full bg-accent-600 shrink-0" />
+                      <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-accent-600 shrink-0" />
                       {b}
                     </li>
                   ))}
@@ -152,21 +153,21 @@ export default function AgentOsPage() {
         </Container>
       </section>
 
-      <section id="preview" className="py-16 bg-ink-800 scroll-mt-20">
+      <section id="try" className="py-16 bg-ink-800 scroll-mt-20">
         <Container className="grid lg:grid-cols-2 gap-10">
           <div>
-            <Eyebrow dark>What is available today</Eyebrow>
-            <H2 dark className="text-[1.6rem] sm:text-[2rem]">Honest about what is real.</H2>
+            <Eyebrow dark>Try it</Eyebrow>
+            <H2 dark className="text-[1.6rem] sm:text-[2rem]">See it work.</H2>
             <Lead dark>{AGENT_OS_STATUS}</Lead>
           </div>
           <div className="grid sm:grid-cols-2 gap-4 content-start">
-            <div className="rounded-lg border border-white/10 p-5 bg-surface">
+            <div className="rounded-lg border border-white/10 p-5">
               <Info size={18} className="text-accent-500" />
               <p className="text-sm text-text-inverse mt-3 font-semibold">Try every screen</p>
-              <p className="text-sm text-text-tertiary mt-1">Sign in and open Agent OS. The sample workspace is marked on each page.</p>
+              <p className="text-sm text-text-tertiary mt-1">Sign in and open Agent OS, or look around the sample workspace first.</p>
               <div className="mt-3"><TextLink href="/signup" dark>Get started</TextLink></div>
             </div>
-            <div className="rounded-lg border border-white/10 p-5 bg-surface">
+            <div className="rounded-lg border border-white/10 p-5">
               <Info size={18} className="text-accent-500" />
               <p className="text-sm text-text-inverse mt-3 font-semibold">Read the writing</p>
               <p className="text-sm text-text-tertiary mt-1">Walk-throughs of approvals, evaluations and the claims example.</p>
@@ -199,7 +200,7 @@ export default function AgentOsPage() {
               { h: "/product/policy-engine", t: "Policy Engine", d: "Governance written as versioned policy, enforced on every request." },
               { h: "/product/mlops/ai-canvas", t: "AI canvas", d: "Bring your own model, put it behind the gateway and offer it to agents as an MCP tool." },
             ].map((o) => (
-              <Link key={o.h} href={o.h} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all bg-surface">
+              <Link key={o.h} href={o.h} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all">
                 <h3 className="font-semibold text-text-primary">{o.t}</h3>
                 <p className="text-sm text-text-secondary mt-2">{o.d}</p>
               </Link>

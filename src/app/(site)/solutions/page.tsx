@@ -3,7 +3,7 @@ import { Container, PageHero, CtaBand, TextLink } from "@/components/site/ui";
 import { SOLUTIONS } from "@/lib/site";
 import { IndustryExplorer } from "@/components/site/IndustryExplorer";
 
-export const metadata = { title: "Solutions | tok∑ner" };
+export const metadata = { title: "Solutions | tokener" };
 
 export default function SolutionsPage() {
   return (
@@ -17,7 +17,7 @@ export default function SolutionsPage() {
           {SOLUTIONS.map((s) => {
             const Icon = s.icon;
             return (
-              <Link key={s.slug} href={`/solutions/${s.slug}`} className="rounded-xl border border-border p-8 hover:border-border-strong hover:shadow-card transition-all bg-surface">
+              <Link key={s.slug} href={`/solutions/${s.slug}`} className="rounded-xl border border-border p-8 hover:border-border-strong hover:shadow-card transition-all">
                 <Icon size={24} strokeWidth={1.6} className="text-ink-500 mb-5" />
                 <h2 className="text-xl font-semibold text-text-primary">{s.name}</h2>
                 <p className="text-sm text-text-secondary mt-2 leading-relaxed">{s.short}</p>

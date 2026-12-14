@@ -4,8 +4,8 @@ export const USE_CASE_CATALOG: UseCaseEntry[] = [
   {
     "slug": "rag-reference-architecture",
     "industry": "knowledge",
-    "title": "Building a retrieval-augmented generation system on tok∑ner",
-    "summary": "Yes, RAG systems can be built on tok∑ner. This article walks through the full pipeline from documents to a governed, cited answer, and what the platform does and does not do for you.",
+    "title": "Building a retrieval-augmented generation system on tokener",
+    "summary": "Yes, RAG systems can be built on tokener. This article walks through the full pipeline from documents to a governed, cited answer, and what the platform does and does not do for you.",
     "tags": [
       "RAG",
       "Reference",

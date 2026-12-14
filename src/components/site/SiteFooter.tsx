@@ -11,7 +11,7 @@ export function SiteFooter() {
       <Container className="pt-14 pb-8">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.4fr_repeat(5,1fr)] gap-x-8 gap-y-10">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
-            <Image src="/brand/logo-dark.svg" alt="tok∑ner" width={122} height={38} />
+            <Image src="/brand/logo-dark.svg" alt="tokener" width={122} height={38} />
             <p className="text-xs leading-relaxed mt-4 max-w-[220px]">The enterprise control plane for the AI you call and the AI you run.</p>
             <div className="flex gap-3 mt-5">
               {[siGithub, siX, siLinkedin].map((ic) => (
@@ -35,7 +35,7 @@ export function SiteFooter() {
           ))}
         </div>
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between text-xs">
-          <span>&copy; {new Date().getFullYear()} tok&#8721;ner. All rights reserved.</span>
+          <span>&copy; {new Date().getFullYear()} tokener. All rights reserved.</span>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
             {FOOTER_LEGAL.map((l) => (
               <Link key={l.href} href={l.href} className="hover:text-text-inverse transition-colors">{l.label}</Link>

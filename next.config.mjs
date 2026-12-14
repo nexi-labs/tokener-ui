@@ -20,7 +20,16 @@ const nextConfig = {
   },
   async rewrites() {
     const origin = (process.env.TOKENER_API_ORIGIN || "http://localhost:8080").replace(/\/+$/, "");
-    return [{ source: "/api/:path*", destination: `${origin}/api/:path*` }];
+    // Local testing only: TOKENER_MODULE_ORIGINS="refinery=http://127.0.0.1:8090,crucible=http://127.0.0.1:8091,agentos=http://127.0.0.1:8092" sends one module's
+    // organisation routes to its own development server, so several can be tried in one console session. Unset, everything goes to TOKENER_API_ORIGIN.
+    const perModule = (process.env.TOKENER_MODULE_ORIGINS || "").split(",").map((s) => s.trim()).filter((s) => s.includes("=")).flatMap((s) => {
+      const i = s.indexOf("="), name = s.slice(0, i).trim(), to = s.slice(i + 1).trim().replace(/\/+$/, "");
+      return [
+        { source: `/api/v1/orgs/:org/${name}`, destination: `${to}/api/v1/orgs/:org/${name}` },
+        { source: `/api/v1/orgs/:org/${name}/:path*`, destination: `${to}/api/v1/orgs/:org/${name}/:path*` },
+      ];
+    });
+    return [...perModule, { source: "/api/:path*", destination: `${origin}/api/:path*` }];
   },
 };
 

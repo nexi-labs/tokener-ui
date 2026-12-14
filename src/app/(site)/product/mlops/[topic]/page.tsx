@@ -8,13 +8,19 @@ import { SCENES, SCENE_COPY } from "@/lib/scenes";
 import { ProductDiagrams } from "@/components/site/ProductDiagrams";
 import { diagramsFor } from "@/lib/product-diagrams";
 
+/** Hero art by topic. Topics without a closer match keep the GPU card. */
+const TOPIC_ART: Record<string, "gpu" | "agents" | "documents" | "observability" | "policy" | "budgets" | "providers"> = {
+  rag: "documents", refinery: "documents", observability: "observability", "build-agents": "agents", "agent-builder": "agents",
+  "mcp-servers": "providers", "custom-mcp-servers": "providers", "ai-canvas": "agents", "security-and-access": "policy", payments: "budgets",
+};
+
 export const dynamicParams = false;
 export function generateStaticParams() { return MLOPS_TOPICS.map((t) => ({ topic: t.slug })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ topic: string }> }) {
   const { topic } = await params;
   const t = topicBySlug(topic);
-  return { title: t ? `${t.name} | MLOps | tok∑ner` : "tok∑ner", description: t?.short };
+  return { title: t ? `${t.name} | MLOps | tokener` : "tokener", description: t?.short };
 }
 
 export default async function Topic({ params }: { params: Promise<{ topic: string }> }) {
@@ -27,11 +33,11 @@ export default async function Topic({ params }: { params: Promise<{ topic: strin
   const others = MLOPS_TOPICS.filter((x) => x.slug !== t.slug).slice(0, 3);
   return (
     <>
-      <PageHero eyebrow={`MLOps / ${t.name}`} title={t.headline} lead={t.short}>
+      <PageHero eyebrow={`MLOps / ${t.name}`} title={t.headline} lead={t.short} art={TOPIC_ART[t.slug] ?? "gpu"}>
         <LinkButton href="/signup" arrow>Get started free</LinkButton>
         <LinkButton href="/product/mlops" variant="ghost-dark">MLOps overview</LinkButton>
       </PageHero>
-      <div className="bg-[linear-gradient(to_bottom,#07191E_40%,#ffffff_40%)]">
+      <div className="pt-12 sm:pt-16 pb-4">
         <Container>
           <Screenshot src={t.shot} url={`${t.shotUrl}`} alt={`${t.name} in the console`} priority />
         </Container>
@@ -93,7 +99,7 @@ export default async function Topic({ params }: { params: Promise<{ topic: strin
           <h2 className="text-xl font-semibold text-text-primary mb-6">More from MLOps</h2>
           <div className="grid md:grid-cols-3 gap-5">
             {others.map((o) => (
-              <Link key={o.slug} href={`/product/mlops/${o.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all bg-surface">
+              <Link key={o.slug} href={`/product/mlops/${o.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all">
                 <h3 className="font-semibold text-text-primary">{o.name}</h3><p className="text-sm text-text-secondary mt-2">{o.short}</p>
               </Link>
             ))}

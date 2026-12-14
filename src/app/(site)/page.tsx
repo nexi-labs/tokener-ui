@@ -1,3 +1,9 @@
+import { InfraSkyline } from "@/components/site/hw/InfraSkyline";
+import { RackScene } from "@/components/site/hw/RackScene";
+import { TelemetryStrip } from "@/components/site/hw/TelemetryStrip";
+import { StackScene } from "@/components/site/hw/StackScene";
+import { GpuFleet } from "@/components/site/hw/GpuFleet";
+import { ChipBadge } from "@/components/site/hw/icons";
 import { DemoLink } from "@/components/auth/DemoLink";
 import Link from "next/link";
 import { siOpenai, siAnthropic, siGooglegemini, siAmazonwebservices, siGooglecloud, siOllama, siHuggingface, siKubernetes, siVault, siStripe, siSlack, siOkta, siKeycloak } from "simple-icons";
@@ -5,6 +11,7 @@ import { ShieldCheck, Gauge, KeyRound, Network, Cloud, Server, Lock, Boxes, Plan
 import { SimpleIcon } from "@/components/icons/SimpleIcon";
 import { Container, Eyebrow, H2, Lead, LinkButton, TextLink, Screenshot, CtaBand, GridBackdrop } from "@/components/site/ui";
 import { ControlPlaneDiagram } from "@/components/site/ControlPlaneDiagram";
+import { HeroField } from "@/components/site/HeroField";
 import { CodeTabs } from "@/components/site/CodeTabs";
 import { Pipeline } from "@/components/flow/Pipeline";
 import { PRODUCTS, SOLUTIONS } from "@/lib/site";
@@ -77,21 +84,40 @@ const DEPLOY = [
 export default function HomePage() {
   return (
     <>
-      <section className="relative overflow-hidden">
-        <Container className="relative pt-20 sm:pt-28 pb-14 sm:pb-20 text-center flex flex-col items-center">
-          <Eyebrow>The enterprise AI control plane</Eyebrow>
-          <h1 className="font-canela max-w-5xl text-[2.8rem] sm:text-[4.2rem] xl:text-[5rem] leading-[1.02] font-light tracking-[-0.02em] text-text-primary">
-            <span className="block"><span className="inline-block">Every model.</span> <span className="inline-block">Every agent.</span></span>
-            <span className="block">Under control.</span>
-          </h1>
-          <p className="mt-7 max-w-xl text-base sm:text-lg leading-relaxed text-text-secondary text-balance">
-            Route, govern and audit all your AI from one place. Know who used what, cap what it costs, and stop what should not run.
-          </p>
-          <div className="mt-10 flex flex-wrap justify-center items-center gap-3">
-            <LinkButton href="/signup" arrow>Get started free</LinkButton>
-            <LinkButton href="/demo" variant="outline">Book a demo</LinkButton>
+      <section className="bg-surface relative overflow-hidden">
+        <HeroField ambient />
+        <div aria-hidden className="absolute inset-x-0 bottom-0"><InfraSkyline tone="light" seed={3} /></div>
+        <Container className="relative pt-14 sm:pt-20 pb-40 sm:pb-52 grid lg:grid-cols-[0.82fr_1.18fr] gap-6 lg:gap-4 items-center">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent-700">The enterprise AI control plane</p>
+            <h1 className="mt-6 font-canela text-[2.8rem] sm:text-[4rem] xl:text-[4.9rem] leading-[1.02] font-light tracking-[-0.02em] text-text-primary">
+              <span className="block">Every model.</span>
+              <span className="block">Every agent.</span>
+              <span className="block">Under control.</span>
+            </h1>
+            <p className="mt-7 max-w-xl text-base sm:text-lg leading-relaxed text-text-secondary">
+              Route, govern and audit all your AI, from the gateway to the GPU. Know who used what, cap what it costs, and stop what should not run.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <LinkButton href="/signup" arrow>Get started free</LinkButton>
+              <LinkButton href="/demo" variant="outline">Book a demo</LinkButton>
+            </div>
+            <DemoLink href="/dashboard" className="mt-5 inline-block text-sm font-semibold text-text-secondary hover:text-text-primary underline underline-offset-4 decoration-border-strong hover:decoration-accent-500 transition-colors">Open the demo workspace</DemoLink>
           </div>
-          <DemoLink href="/dashboard" className="mt-6 text-sm font-semibold text-text-secondary hover:text-text-primary underline underline-offset-4 decoration-border-strong hover:decoration-accent-500 transition-colors">Try the sample workspace</DemoLink>
+          <div className="relative -mx-2 lg:mx-0">
+            <RackScene className="w-full max-w-[900px] ml-auto lg:-mr-12" />
+          </div>
+        </Container>
+      </section>
+
+      <TelemetryStrip />
+
+      <section className="py-20 sm:py-28 bg-surface">
+        <Container>
+          <Eyebrow>Where it sits</Eyebrow>
+          <H2>Between everything that asks and everything that answers.</H2>
+          <Lead>Applications and agents above, models, GPUs and servers below. tokener is the layer in the middle that decides who may call what, what it may cost, and what gets written down.</Lead>
+          <div className="mt-12"><StackScene /></div>
         </Container>
       </section>
 
@@ -120,19 +146,19 @@ export default function HomePage() {
           <Eyebrow>Why a control plane</Eyebrow>
           <H2>The same questions, answered in seconds instead of weeks.</H2>
           <div className="mt-12 grid lg:grid-cols-2 gap-6">
-            <div className="rounded-2xl border border-border p-8 bg-surface">
-              <h3 className="text-sm font-mono uppercase tracking-[0.14em] text-text-tertiary">Without tok&#8721;ner</h3>
+            <div className="rounded-2xl border border-border p-8">
+              <h3 className="text-sm font-mono uppercase tracking-[0.14em] text-text-tertiary">Without tokener</h3>
               <ul className="mt-6 flex flex-col gap-4 text-[15px] text-text-secondary">
                 {["Provider keys sit in configuration files across dozens of repositories.", "Spend is discovered on the invoice, a month after it happened.", "A provider outage becomes your outage, and the fix is a code change.", "Security asks who used which model with which data, and the answer is a project.", "Every team builds its own retry, logging and limits, and none of them match."].map((x) => (
-                  <li key={x} className="flex gap-3"><span className="mt-[9px] h-1 w-3 rounded-full bg-status-down/60 shrink-0" />{x}</li>
+                  <li key={x} className="flex gap-3"><span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-status-down/60 shrink-0" />{x}</li>
                 ))}
               </ul>
             </div>
             <div className="rounded-2xl bg-ink-800 p-8">
-              <h3 className="text-sm font-mono uppercase tracking-[0.14em] text-accent-500">With tok&#8721;ner</h3>
+              <h3 className="text-sm font-mono uppercase tracking-[0.14em] text-accent-500">With tokener</h3>
               <ul className="mt-6 flex flex-col gap-4 text-[15px] text-text-inverse/90">
                 {["Keys live in your vault, and applications receive scoped, revocable credentials.", "Budgets warn, throttle and block while the spend is happening.", "Traffic moves to a healthy provider on its own, by configuration.", "The audit trail answers who, what, which rule and when, with a query.", "Policy, limits and metering are one shared layer that every team inherits."].map((x) => (
-                  <li key={x} className="flex gap-3"><span className="mt-[9px] h-1 w-3 rounded-full bg-accent-500 shrink-0" />{x}</li>
+                  <li key={x} className="flex gap-3"><span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-accent-500 shrink-0" />{x}</li>
                 ))}
               </ul>
             </div>
@@ -155,9 +181,7 @@ export default function HomePage() {
               const Icon = p.icon;
               return (
                 <Link key={p.slug} href={`/product/${p.slug}`} className="bg-surface p-7 hover:bg-surface-subtle transition-colors group">
-                  <span className="h-10 w-10 rounded-md bg-ink-800 text-accent-500 flex items-center justify-center mb-5">
-                    <Icon size={19} strokeWidth={1.75} />
-                  </span>
+                  <ChipBadge size={46} className="mb-5"><Icon size={19} strokeWidth={1.75} /></ChipBadge>
                   <h3 className="text-[17px] font-semibold text-text-primary">{p.name}</h3>
                   <p className="text-sm text-text-secondary mt-2 leading-relaxed">{p.short}</p>
                   <span className="inline-block mt-4 text-sm font-semibold text-ink-800 border-b border-transparent group-hover:border-ink-800">Learn more</span>
@@ -183,9 +207,7 @@ export default function HomePage() {
               const Icon = t.icon;
               return (
                 <Link key={t.slug} href={`/product/mlops/${t.slug}`} className="bg-surface p-6 hover:bg-surface-subtle transition-colors group">
-                  <span className="h-9 w-9 rounded-md bg-ink-800 text-accent-500 flex items-center justify-center mb-4">
-                    <Icon size={17} strokeWidth={1.75} />
-                  </span>
+                  <ChipBadge size={42} className="mb-4"><Icon size={17} strokeWidth={1.75} /></ChipBadge>
                   <h3 className="text-[16px] font-semibold text-text-primary">{t.name}</h3>
                   <p className="text-sm text-text-secondary mt-2 leading-relaxed">{t.short}</p>
                 </Link>
@@ -195,14 +217,15 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-28 bg-ink-800 relative overflow-hidden">
+      <section className="pt-20 sm:pt-28 pb-44 sm:pb-52 bg-ink-800 relative overflow-hidden">
         <GridBackdrop />
+        <div aria-hidden className="absolute inset-x-0 bottom-0"><InfraSkyline tone="dark" seed={9} labels={false} /></div>
         <Container className="relative">
           <div className="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-center">
             <div>
-              <Eyebrow dark>Agent OS, in preview</Eyebrow>
+              <Eyebrow dark>Agent OS</Eyebrow>
               <H2 dark>Let agents do the work. Keep people in charge of the decisions.</H2>
-              <Lead dark>Register agents from any framework, put each in a network that decides who can reach it, let teams of agents work a use case as a mesh, and keep a person where it counts. Every screen works today against a sample workspace.</Lead>
+              <Lead dark>Register agents from any framework, put each in a network that decides who can reach it, let teams of agents work a use case as a mesh, and keep a person where it counts. Try every screen in the demo workspace.</Lead>
               <div className="mt-7 flex flex-wrap gap-3">
                 <LinkButton href="/product/agent-os" arrow>See Agent OS</LinkButton>
                 <LinkButton href="/use-cases/agent-mesh-motor-claims" variant="ghost-dark">Read a claims example</LinkButton>
@@ -273,7 +296,7 @@ export default function HomePage() {
               <div className="mt-7"><TextLink href={`/product/${p.slug}`}>Explore {p.name}</TextLink></div>
             </div>
             <div className={flip ? "lg:order-1" : ""}>
-              <Screenshot src={p.shot} url={p.shotUrl} alt={`${p.name} in the tok∑ner console`} />
+              <Screenshot src={p.shot} url={p.shotUrl} alt={`${p.name} in the tokener console`} />
             </div>
           </Container>
         </section>
@@ -304,12 +327,12 @@ export default function HomePage() {
 
       <section className="py-20 sm:py-28 bg-ink-800 relative overflow-hidden">
         <GridBackdrop />
-        <Container className="relative grid lg:grid-cols-[0.9fr_1.1fr] gap-12 items-center">
+        <Container className="relative grid lg:grid-cols-[0.82fr_1.18fr] gap-12 items-center">
           <div>
             <Eyebrow dark>For developers</Eyebrow>
             <H2 dark>Change one line. Keep your client.</H2>
             <Lead dark>
-              The gateway speaks the OpenAI wire format. Point your existing client at tok&#8721;ner, and every call picks up policy,
+              The gateway speaks the OpenAI wire format. Point your existing client at tokener, and every call picks up policy,
               budgets, routing, and metering. Typed SDKs cover Java, Python, Go, Node.js, Rust, and .NET.
             </Lead>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -326,7 +349,8 @@ export default function HomePage() {
           <Eyebrow>AI infrastructure</Eyebrow>
           <H2>Govern the models you host, not only the ones you call.</H2>
           <Lead>Connect clusters and servers, build pipelines from source to endpoint, gate production with approvals, and roll back automatically when an SLO breaks. Access, secrets and audit work the same way they do for the gateway.</Lead>
-          <div className="mt-12"><FlowScene id="mlops" /></div>
+          <div className="mt-12"><GpuFleet /></div>
+          <div className="mt-10"><FlowScene id="mlops" /></div>
           <div className="mt-10 grid md:grid-cols-2 xl:grid-cols-4 gap-5">
             {[
               { t: "Pipelines you can read", b: "Build visually or fill in a guided form. Both edit the same versioned spec, so a diff always means the same thing." },
@@ -334,7 +358,7 @@ export default function HomePage() {
               { t: "Your own models, as tools", b: "Host a model on your GPUs or connect one you run, put it behind the gateway, and offer it to chosen agents as an MCP tool. The AI canvas draws the path, with who may call it." },
               { t: "Production with a gate", b: "Policy checks, approvals and canary rollouts sit in front of every production change, and the audit trail records who decided." },
             ].map((c) => (
-              <div key={c.t} className="rounded-xl border border-border p-6 bg-surface">
+              <div key={c.t} className="rounded-xl border border-border p-6">
                 <h3 className="font-semibold text-text-primary">{c.t}</h3>
                 <p className="text-sm text-text-secondary mt-2 leading-relaxed">{c.b}</p>
               </div>
@@ -348,7 +372,7 @@ export default function HomePage() {
         <Container>
           <Eyebrow dark>Connectors</Eyebrow>
           <H2 dark>One endpoint in front. Every model, system and team around it.</H2>
-          <Lead dark className="mt-4 max-w-2xl">Applications keep their OpenAI-compatible client. tok&#8721;ner handles identity, policy, budgets and routing, then connects the providers, identity systems, observability tools and clusters you already run.</Lead>
+          <Lead dark className="mt-4 max-w-2xl">Applications keep their OpenAI-compatible client. tokener handles identity, policy, budgets and routing, then connects the providers, identity systems, observability tools and clusters you already run.</Lead>
           <div className="mt-12"><IntegrationHub /></div>
           <div className="mt-8"><TextLink href="/connectors" dark>Browse all connectors</TextLink></div>
         </Container>
@@ -376,8 +400,8 @@ export default function HomePage() {
             {DEPLOY.map((d) => {
               const Icon = d.icon;
               return (
-                <div key={d.name} className="rounded-lg border border-border p-5 bg-surface">
-                  <Icon size={20} strokeWidth={1.6} className="text-ink-500 mb-3" />
+                <div key={d.name} className="rounded-lg border border-border p-5 hover:border-ink-500 transition-colors">
+                  <ChipBadge size={40} tone="light" className="mb-4"><Icon size={18} strokeWidth={1.6} /></ChipBadge>
                   <div className="text-sm font-semibold text-text-primary">{d.name}</div>
                   <div className="text-xs text-text-secondary mt-1 leading-snug">{d.body}</div>
                 </div>

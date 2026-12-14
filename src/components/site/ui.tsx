@@ -1,7 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import clsx from "clsx";
+import { Children, cloneElement, isValidElement } from "react";
 import { ArrowRight } from "lucide-react";
+import { GpuBoard } from "./hw/GpuBoard";
+import { RackScene } from "./hw/RackScene";
+import { InfraSkyline } from "./hw/InfraSkyline";
+import { ProductArt, type ProductArtKind } from "./hw/ProductArt";
 
 export function Container({ className, children }: { className?: string; children: React.ReactNode }) {
   return <div className={clsx("mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12", className)}>{children}</div>;
@@ -66,11 +71,7 @@ export function Screenshot({
   return (
     <figure className={clsx("rounded-xl overflow-hidden border border-border-strong bg-surface shadow-popover", className)}>
       <div className="flex items-center gap-3 h-9 px-3.5 bg-surface-muted border-b border-border">
-        <div className="flex gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-        </div>
+        <div className="w-10 hidden sm:block" />
         <div className="flex-1 max-w-sm mx-auto h-5 rounded bg-surface text-[11px] text-text-tertiary font-mono flex items-center justify-center truncate px-2">
           {url}
         </div>
@@ -81,17 +82,34 @@ export function Screenshot({
   );
 }
 
+type HeroArt = "gpu" | "rack" | "none" | ProductArtKind;
+function pickArt(eyebrow: string, title: string): HeroArt {
+  const t = `${eyebrow} ${title}`;
+  if (/developer|connector|integration/i.test(eyebrow)) return "rack";
+  if (/mlops|gpu|infrastructure|model/i.test(t)) return "gpu";
+  if (/product/i.test(eyebrow)) return "rack";
+  return "none";
+}
+
 export function PageHero({
-  eyebrow, title, lead, children,
-}: { eyebrow: string; title: string; lead?: string; children?: React.ReactNode }) {
+  eyebrow, title, lead, children, art,
+}: { eyebrow: string; title: string; lead?: string; children?: React.ReactNode; art?: HeroArt }) {
+  const kind = art ?? pickArt(eyebrow, title);
+  // Buttons written for the old dark hero ask for the ghost-dark look, which would vanish on white.
+  const buttons = Children.map(children, (c) => (isValidElement<{ variant?: string }>(c) && c.props.variant === "ghost-dark" ? cloneElement(c, { variant: "outline" }) : c));
   return (
-    <section className="bg-ink-800 relative overflow-hidden">
-      <GridBackdrop />
-      <Container className="relative py-16 sm:py-24">
-        <Eyebrow dark>{eyebrow}</Eyebrow>
-        <h1 className="font-canela text-[2.4rem] sm:text-[3.3rem] leading-[1.07] font-light tracking-[-0.015em] text-text-inverse max-w-3xl">{title}</h1>
-        {lead && <Lead dark>{lead}</Lead>}
-        {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
+    <section className="bg-surface relative overflow-hidden border-b border-border">
+      <div aria-hidden className="absolute inset-x-0 bottom-0"><InfraSkyline tone="light" seed={11} labels={false} /></div>
+      <Container className={clsx("relative pt-14 sm:pt-20 pb-40 sm:pb-48", kind !== "none" && "grid lg:grid-cols-[1.1fr_0.9fr] gap-8 items-center")}>
+        <div>
+          <Eyebrow>{eyebrow}</Eyebrow>
+          <h1 className="font-canela text-[2.4rem] sm:text-[3.3rem] leading-[1.07] font-light tracking-[-0.015em] text-text-primary max-w-3xl">{title}</h1>
+          {lead && <Lead>{lead}</Lead>}
+          {buttons && <div className="mt-8 flex flex-wrap gap-3">{buttons}</div>}
+        </div>
+        {kind === "gpu" && <GpuBoard className="w-full h-auto max-w-[520px] mx-auto hidden md:block" />}
+        {kind !== "gpu" && kind !== "rack" && kind !== "none" && <ProductArt kind={kind} className="w-full max-w-[520px] mx-auto hidden md:block" />}
+        {kind === "rack" && <RackScene interactive={false} className="w-full h-auto max-w-[520px] mx-auto hidden md:block" />}
       </Container>
     </section>
   );
@@ -133,17 +151,17 @@ export function CtaBand({
 }: { title?: string; lead?: string }) {
   return (
     <section className="bg-ink-800 relative overflow-hidden">
-      <GridBackdrop />
-      <Container className="relative py-16 sm:py-20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+      <Container className="relative pt-16 sm:pt-20 pb-44 sm:pb-52 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
         <div>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] text-text-inverse max-w-xl leading-tight">{title}</h2>
-          <p className="text-text-tertiary mt-3 max-w-lg">{lead}</p>
+          <h2 className="font-canela text-3xl sm:text-5xl font-light tracking-[-0.015em] text-text-inverse max-w-2xl leading-[1.08]">{title}</h2>
+          <p className="text-text-tertiary mt-4 max-w-lg">{lead}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <LinkButton href="/signup" arrow>Get started free</LinkButton>
           <LinkButton href="/demo" variant="ghost-dark">Book a demo</LinkButton>
         </div>
       </Container>
+      <div aria-hidden className="absolute inset-x-0 bottom-0"><InfraSkyline tone="dark" seed={5} /></div>
     </section>
   );
 }

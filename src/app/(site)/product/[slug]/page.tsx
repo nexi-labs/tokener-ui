@@ -7,6 +7,11 @@ import { PRODUCT_SCENE, SCENES, SCENE_COPY } from "@/lib/scenes";
 import { ProductDiagrams } from "@/components/site/ProductDiagrams";
 import { diagramsFor } from "@/lib/product-diagrams";
 
+const ART: Record<string, "gpu" | "policy" | "budgets" | "optimize" | "documents" | "observability" | "providers"> = {
+  gateway: "gpu", "policy-engine": "policy", "cost-and-budgets": "budgets", "cost-optimization": "optimize",
+  documents: "documents", observability: "observability", "provider-registry": "providers",
+};
+
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
 }
@@ -14,7 +19,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = PRODUCTS.find((x) => x.slug === slug);
-  return { title: p ? `${p.name} | tok∑ner` : "tok∑ner" };
+  return { title: p ? `${p.name} | tokener` : "tokener" };
 }
 
 export default async function ProductDetail({ params }: { params: Promise<{ slug: string }> }) {
@@ -29,12 +34,12 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
 
   return (
     <>
-      <PageHero eyebrow={p.name} title={p.headline} lead={p.short}>
+      <PageHero eyebrow={p.name} title={p.headline} lead={p.short} art={ART[p.slug] ?? "gpu"}>
         <LinkButton href="/signup" arrow>Get started free</LinkButton>
         <LinkButton href="/demo" variant="ghost-dark">Book a demo</LinkButton>
       </PageHero>
 
-      <div className="bg-[linear-gradient(to_bottom,#07191E_40%,#ffffff_40%)]">
+      <div className="pt-12 sm:pt-16 pb-4">
         <Container>
           <Screenshot src={p.shot} url={p.shotUrl} alt={`${p.name} in the console`} priority />
         </Container>
@@ -91,7 +96,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
             <H2 className="text-[1.6rem] sm:text-[2rem]">What happens, in plain terms.</H2>
             <ol className="mt-10 grid md:grid-cols-2 xl:grid-cols-4 gap-6">
               {deep.how.map((s, i) => (
-                <li key={s.title} className="relative rounded-xl border border-border p-6 bg-surface">
+                <li key={s.title} className="relative rounded-xl border border-border p-6">
                   <span className="absolute -top-3 left-5 h-6 min-w-6 px-1.5 rounded-full bg-ink-800 text-accent-500 text-xs font-mono grid place-items-center">{i + 1}</span>
                   <h3 className="font-semibold text-text-primary mt-1">{s.title}</h3>
                   <p className="text-sm text-text-secondary mt-2 leading-relaxed">{s.body}</p>
@@ -123,7 +128,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
           <h2 className="text-xl font-semibold text-text-primary mb-6">Explore more of the platform</h2>
           <div className="grid md:grid-cols-3 gap-5">
             {others.map((o) => (
-              <Link key={o.slug} href={`/product/${o.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all bg-surface">
+              <Link key={o.slug} href={`/product/${o.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all">
                 <h3 className="font-semibold text-text-primary">{o.name}</h3>
                 <p className="text-sm text-text-secondary mt-2">{o.short}</p>
               </Link>

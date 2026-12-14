@@ -63,7 +63,7 @@ export const ORGANIZATION: DocSection = {
           ["**Check access**", "Pick a person, a permission and a place. The page says whether they can, and why not: no role they hold, directly or through a group, covers this place and includes this permission."],
         ] },
         { t: "callout", tone: "note", title: "What is live", text: "The built-in roles and their holders are live and are changed in [People and access](/docs/organization/people), so nobody is granted twice. Custom roles, groups and grants are saved through the organization roles API, which is not available for every workspace yet, and the page says so when it is not." },
-        { t: "cards", items: [{ title: "People and access", body: "Give a role.", href: "/docs/organization/people" }] },
+        { t: "cards", items: [{ title: "Role Management", body: "The platform's fixed role list.", href: "/docs/platform/role-management" }, { title: "People and access", body: "Give a role.", href: "/docs/organization/people" }] },
       ],
     },
     {
@@ -85,12 +85,6 @@ export const ORGANIZATION: DocSection = {
           "Promo credit is applied after the free start credit and before any charge to your payment method.",
           "Without a payment method, the organization is suspended when free or promo credit is used or expires, which can interrupt work and make data unreachable. Add one before that.",
           "Only organization admins and finance can see and change billing details.",
-        ] },
-        { t: "flow", steps: [
-          { label: "Usage", sub: "requests, runs and storage as they happen", tone: "muted" },
-          { label: "Accrues hourly", sub: "priced from the price catalogue", tone: "accent" },
-          { label: "Month closes", sub: "a fixed figure", tone: "accent" },
-          { label: "Invoice", sub: "monthly, in arrears", tone: "ink" },
         ] },
         { t: "callout", tone: "note", text: "Billing is not one of the screens verified against a live billing service in this release. In the sample workspace the amounts shown are examples." },
         { t: "cards", items: [{ title: "Payments", body: "Money your pipelines move.", href: "/docs/organization/payments" }, { title: "Budgets", body: "Control AI spend.", href: "/docs/governance/budgets" }] },
@@ -118,7 +112,7 @@ export const ORGANIZATION: DocSection = {
           "Only organization admins can read it. You see your own organization's units and nobody else's.",
         ] },
         { t: "callout", tone: "note", text: "Agent OS counts its own agent runs and evaluation cases as they happen. Other units are reported by the platform, safely and once for each key. The statement is worked out from them when you open it. When the platform closes a month, its statement is kept as it was and the invoice for that month includes its total. In a sample workspace nothing reports usage, so the page is empty." },
-        { t: "cards", items: [{ title: "Billing", body: "Payment details and invoices.", href: "/docs/organization/billing" }] },
+        { t: "cards", items: [{ title: "Billing", body: "Payment details and invoices.", href: "/docs/organization/billing" }, { title: "Price Catalogue", body: "Where the prices come from.", href: "/docs/platform/price-catalogue" }] },
       ],
     },
     {

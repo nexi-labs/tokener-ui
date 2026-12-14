@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = POSTS.find((x) => x.slug === slug);
-  return { title: p ? `${p.title} | tok∑ner` : "tok∑ner", description: p?.summary };
+  return { title: p ? `${p.title} | tokener` : "tokener", description: p?.summary };
 }
 
 function Render({ b }: { b: Block }) {
@@ -61,7 +61,7 @@ function Render({ b }: { b: Block }) {
       </ol>
     );
     case "defs": return (
-      <dl className="rounded-xl border border-border divide-y divide-border bg-surface">
+      <dl className="rounded-xl border border-border divide-y divide-border">
         {b.items.map(([term, def]) => (
           <div key={term} className="grid sm:grid-cols-[170px_1fr] gap-x-6 gap-y-1 px-5 py-4">
             <dt className="font-semibold text-text-primary text-[15px]">{term}</dt>

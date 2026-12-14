@@ -1,7 +1,7 @@
 import { Container, Eyebrow, H2, Screenshot, LinkButton } from "@/components/site/ui";
 import { Code } from "@/components/site/CodeTabs";
 
-export const metadata = { title: "Quickstart | tok∑ner" };
+export const metadata = { title: "Quickstart | tokener" };
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (

@@ -11,7 +11,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const d = DOC_BY_SLUG[slug];
-  return d ? { title: `${d.title} | tok∑ner`, description: d.summary } : {};
+  return d ? { title: `${d.title} | tokener`, description: d.summary } : {};
 }
 
 export default async function LegalPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -49,7 +49,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
           </nav>
 
           <article>
-            <div className="rounded-xl border border-border p-6 bg-surface">
+            <div className="rounded-xl border border-border p-6">
               <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-text-tertiary">In short</p>
               <ul className="mt-3 space-y-2.5">
                 {d.inShort.map((s) => (
@@ -77,7 +77,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
                     {c.items && (
                       <ul className={`space-y-2 ${c.paras.length > 1 ? "pl-11" : ""}`}>
                         {c.items.map((it) => (
-                          <li key={it} className="text-text-secondary leading-relaxed flex gap-2.5"><span className="mt-[9px] h-1 w-1 rounded-full bg-text-tertiary shrink-0" />{it}</li>
+                          <li key={it} className="text-text-secondary leading-relaxed flex gap-2.5"><span className="mt-[9px] h-1.5 w-1.5 rounded-full bg-text-tertiary shrink-0" />{it}</li>
                         ))}
                       </ul>
                     )}
@@ -106,7 +106,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
               <ul className="mt-4 grid sm:grid-cols-2 gap-3">
                 {d.related.map((s) => DOC_BY_SLUG[s] && (
                   <li key={s}>
-                    <Link href={`/legal/${s}`} className="block rounded-lg border border-border p-4 hover:border-border-strong hover:shadow-card transition-all bg-surface">
+                    <Link href={`/legal/${s}`} className="block rounded-lg border border-border p-4 hover:border-border-strong hover:shadow-card transition-all">
                       <span className="font-semibold text-text-primary text-sm">{DOC_BY_SLUG[s].title}</span>
                       <span className="block text-xs text-text-secondary mt-1 leading-relaxed">{DOC_BY_SLUG[s].summary}</span>
                     </Link>

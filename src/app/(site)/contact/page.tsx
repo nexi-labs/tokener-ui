@@ -1,7 +1,7 @@
 import { Container, PageHero } from "@/components/site/ui";
 import { LeadForm } from "@/components/site/LeadForm";
 
-export const metadata = { title: "Contact | tok∑ner" };
+export const metadata = { title: "Contact | tokener" };
 
 export default function ContactPage() {
   return (

@@ -18,7 +18,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const u = bySlug(slug);
-  return u ? { title: `${u.title} | tok∑ner`, description: u.summary } : { title: "tok∑ner" };
+  return u ? { title: `${u.title} | tokener`, description: u.summary } : { title: "tokener" };
 }
 
 const minutes = (u: { challenge: string[]; solution: string[]; steps: { body: string }[]; extra?: { body: string[] }[]; example: string }) => {
@@ -74,7 +74,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
               {u.challenge.map((p, i) => <p key={i}>{p}</p>)}
             </div>
 
-            <h2 className="mt-14 text-[1.7rem] sm:text-[2rem] leading-tight font-semibold tracking-[-0.02em] text-text-primary">How it works on tok&#8721;ner</h2>
+            <h2 className="mt-14 text-[1.7rem] sm:text-[2rem] leading-tight font-semibold tracking-[-0.02em] text-text-primary">How it works on tokener</h2>
             <div className="mt-5 space-y-5 text-[17px] leading-[1.7] text-text-primary">
               {u.solution.map((p, i) => <p key={i}>{p}</p>)}
             </div>
@@ -82,7 +82,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
             <h3 className="mt-12 text-xl font-semibold text-text-primary">Step by step</h3>
             <ol className="mt-6 flex flex-col gap-4">
               {u.steps.map((s, i) => (
-                <li key={s.title} className="flex gap-4 rounded-xl border border-border p-5 bg-surface">
+                <li key={s.title} className="flex gap-4 rounded-xl border border-border p-5">
                   <span className="h-8 w-8 shrink-0 rounded-full bg-ink-800 text-accent-500 text-sm font-semibold grid place-items-center">{i + 1}</span>
                   <div>
                     <h4 className="font-semibold text-text-primary">{s.title}</h4>
@@ -106,7 +106,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
           </article>
 
           <aside className="flex flex-col gap-6 lg:sticky lg:top-24 h-fit">
-            <div className="rounded-xl border border-border p-6 bg-surface">
+            <div className="rounded-xl border border-border p-6">
               <h3 className="text-sm font-semibold text-text-primary">Controls that make it safe</h3>
               <ul className="mt-4 flex flex-col gap-2.5">
                 {u.controls.map((c) => (
@@ -122,7 +122,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
                 ))}
               </ul>
             </div>
-            <div className="rounded-xl border border-border p-6 bg-surface">
+            <div className="rounded-xl border border-border p-6">
               <h3 className="text-sm font-semibold text-text-primary">Systems around it</h3>
               <div className="mt-4"><SystemChips names={u.systems} /></div>
               <p className="mt-4 text-xs leading-relaxed text-text-tertiary">Systems connect through APIs, MCP servers, webhooks and the SDKs. Product names belong to their owners.</p>

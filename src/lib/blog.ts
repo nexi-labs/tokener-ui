@@ -53,7 +53,7 @@ export const POSTS: Post[] = [
       { t: "p", x: "A control plane pulls those three concerns out of the application and puts them in one place. Changing a model becomes a configuration change. A budget becomes a number someone can edit. An audit becomes a query." },
       { t: "scene", id: "gateway" },
       { t: "h", x: "What sits in the path" },
-      { t: "p", x: "tok∑ner sits between applications and providers as an OpenAI-compatible gateway. Every request is authenticated, checked against policy and budget, routed, and metered, and the result lands in an immutable ledger. Applications keep their client and change one base URL. Because rejection happens early, a request that fails policy never reaches a provider and never costs a token." },
+      { t: "p", x: "tokener sits between applications and providers as an OpenAI-compatible gateway. Every request is authenticated, checked against policy and budget, routed, and metered, and the result lands in an immutable ledger. Applications keep their client and change one base URL. Because rejection happens early, a request that fails policy never reaches a provider and never costs a token." },
       { t: "callout", title: "The test we use", x: "If a model provider disappeared tomorrow, how many repositories would you need to change? If the answer is more than zero, the routing decision still lives in application code." },
       { t: "h", x: "Why it keeps happening" },
       { t: "p", x: "None of this is anyone's mistake. The first integration is fast because nothing stands in the way, and every later integration copies it because copying is cheaper than a conversation. The control plane arrives when the cost of not having one becomes visible: an outage, a surprise invoice, or a security review that asks a question nobody can answer." },
@@ -75,7 +75,7 @@ export const POSTS: Post[] = [
       { t: "p", x: "Most budget systems report overspend after it happens. The useful ones act before it does, and they tell the right person while there is still something to decide." },
       { t: "art", kind: "startups" },
       { t: "h", x: "A ladder, not a cliff" },
-      { t: "p", x: "A single limit forces a bad choice. Set it high and it never protects anyone. Set it at the true maximum and the first sign of trouble is an outage. tok∑ner budgets use a ladder of thresholds, and each rung does something different." },
+      { t: "p", x: "A single limit forces a bad choice. Set it high and it never protects anyone. Set it at the true maximum and the first sign of trouble is an outage. tokener budgets use a ladder of thresholds, and each rung does something different." },
       { t: "ul", items: [
         "Warn: owners are notified in the channels they chose, with the burn rate and the projected date the budget runs out.",
         "Throttle: the request rate is capped, so a runaway loop slows down instead of finishing the month's money in an hour.",
@@ -104,7 +104,7 @@ export const POSTS: Post[] = [
       { t: "p", x: "Sending a raw PDF to a model skips every control you care about: malware scanning, redaction, size limits, and cost estimation. It also pays for the same parsing work every time the file is used." },
       { t: "art", kind: "knowledge" },
       { t: "h", x: "One document, many uses" },
-      { t: "p", x: "tok∑ner parses each unique file into a Canonical AI Document, keyed by content hash. The document holds the text, structure, tables and page images in one shape that does not depend on the original format or on any provider. Provider adapters translate it into whatever wire format they need and never parse files themselves." },
+      { t: "p", x: "tokener parses each unique file into a Canonical AI Document, keyed by content hash. The document holds the text, structure, tables and page images in one shape that does not depend on the original format or on any provider. Provider adapters translate it into whatever wire format they need and never parse files themselves." },
       { t: "scene", id: "documents" },
       { t: "h", x: "What happens before the model sees anything" },
       { t: "ul", items: [

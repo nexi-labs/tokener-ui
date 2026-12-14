@@ -3,7 +3,7 @@ import { Container, PageHero, Eyebrow, H2, Lead, Screenshot, CtaBand, TextLink }
 import { Boxes, Orbit } from "lucide-react";
 import { PRODUCTS } from "@/lib/site";
 
-export const metadata = { title: "Platform | tok∑ner" };
+export const metadata = { title: "Platform | tokener" };
 
 export default function ProductPage() {
   return (
@@ -35,7 +35,7 @@ export default function ProductPage() {
             <div className="lg:order-2">
               <Orbit size={24} strokeWidth={1.6} className="text-ink-500 mb-4" />
               <H2 className="text-[1.6rem] sm:text-[2rem]">Agent OS</H2>
-              <Lead>Register agents from any framework, put them in networks that decide who can reach them, let teams of agents work a use case as a mesh, and follow every run as one story. In preview, with every screen working against a sample workspace.</Lead>
+              <Lead>Register agents from any framework, put them in networks that decide who can reach them, let teams of agents work a use case as a mesh, and follow every run as one story. Try every screen in the sample workspace.</Lead>
               <div className="mt-6"><TextLink href="/product/agent-os">Learn more</TextLink></div>
             </div>
             <div className="lg:order-1"><Screenshot src="/screens/agentos-constellation.webp" url="app.tokener.io/agents/constellation" alt="Agent OS Constellation map" /></div>

@@ -61,7 +61,7 @@ export function SiteHeader() {
   const leave = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(null), 140); };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-border" ref={wrap}>
+    <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur border-b border-border" ref={wrap}>
       <div className={clsx(WRAP, "h-16 flex items-center gap-8")}>
         <Link href="/" onClick={close} className="shrink-0 flex items-center gap-2.5" aria-label="tokener home">
           <Image src="/brand/logomark.svg" alt="" width={218} height={185} priority className="h-[28px] w-[33px] shrink-0 object-contain" />
@@ -139,7 +139,7 @@ export function SiteHeader() {
       </div>
 
       {mobile && (
-        <div className="lg:hidden absolute inset-x-0 top-full h-[calc(100dvh-64px)] bg-white overflow-y-auto px-5 pb-10 border-t border-border">
+        <div className="lg:hidden absolute inset-x-0 top-full h-[calc(100dvh-64px)] bg-surface overflow-y-auto px-5 pb-10 border-t border-border">
           <div className="py-2">
             {MENUS.map((m) => (
               <div key={m.id} className="border-b border-border">

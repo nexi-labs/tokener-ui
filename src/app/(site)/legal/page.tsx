@@ -4,8 +4,8 @@ import { Container, PageHero, H2 } from "@/components/site/ui";
 import { LEGAL_CONTACTS, LEGAL_DOCS, LEGAL_GROUPS, LEGAL_STATUS } from "@/lib/legal";
 
 export const metadata = {
-  title: "Legal | tok∑ner",
-  description: "Every agreement and policy that applies to tok∑ner, with its version, date and a plain summary.",
+  title: "Legal | tokener",
+  description: "Every agreement and policy that applies to tokener, with its version, date and a plain summary.",
 };
 
 const OTHER: { group: string; label: string; href: string; body: string }[] = [

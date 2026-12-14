@@ -27,7 +27,7 @@ A page is `{ slug, title, summary, console?, role?, blocks: Block[] }`. Section 
 - mlops: overview, pipeline-studio, pipelines, functions, runs, deployments, gpu, build-agents, integrations, mcp-servers, ai-canvas, learn
 - observability: dashboard, analytics, request-trace, usage, audit, mlops-observability
 - organization: tenants, people, roles, billing, payments, notifications, account-settings
-- developer: api-keys, service-accounts, sdks, api-reference, errors
+- developer: api-keys, service-accounts, cli, sdks, api-reference, errors
 - platform: system-settings, cluster, connector-catalogue, model-library, plans, access-requests, catalogue-requests, role-management, feature-flags, platform-health
 
 A section may add pages of its own, and may leave out a page if the console has no such screen. Link to other sections only with the slugs above.
@@ -82,6 +82,4 @@ Then open one of your pages in the browser runner and look at it (a screenshot o
 - `flow`: stages left to right with an arrow between them; `alt` lists what can happen instead.
 - `layers`, `tree`: stacked layers and a hierarchy.
 - `hub`: a product in the middle, what feeds it on the left (`left`), what it drives on the right (`right`). Drawn on a canvas, so the links follow the cards at any width. Nodes take an `icon` name from `DiagramIcon` and an optional `href`.
-- `sequence`: `actors` across the top, `messages` as arrows between actors by index; `dashed` marks a reply.
 
-Each area also has an overview page, written in `src/lib/docs/overviews.ts` (`tagline`, `intro`, `blocks`, `related`). The list of guides on that page is built from the section, so a new guide needs no change there.

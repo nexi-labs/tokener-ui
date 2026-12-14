@@ -53,7 +53,7 @@ export const MLOPS_TOPICS: MlopsTopic[] = [
     slug: "rag", name: "RAG", icon: BookOpen,
     short: "Turn documents into a searchable index that assistants query with citations and permissions.",
     headline: "Give every assistant a RAG index it can be held to.",
-    body: "Point a RAG index at a bucket or upload files. tok∑ner scans, splits and embeds the documents, writes them to your own vector store and refreshes only what changed. Assistants query it through the gateway and get passages with their source and page, limited to what the caller may read.",
+    body: "Point a RAG index at a bucket or upload files. tokener scans, splits and embeds the documents, writes them to your own vector store and refreshes only what changed. Assistants query it through the gateway and get passages with their source and page, limited to what the caller may read.",
     shot: "/screens/mlops-rag.webp", shotUrl: "app.tokener.io/mlops/rag",
     highlights: [
       { title: "Guided or visual", body: "Create a RAG index in six guided steps, or draw it on a canvas where sources, splitting, the index and query settings are steps you can select and edit. Both edit the same settings." },
@@ -84,9 +84,9 @@ export const MLOPS_TOPICS: MlopsTopic[] = [
     body: "Refinery turns raw files, tables, documents and change streams into clean, versioned datasets that a training pipeline can read. Build a recipe as a pipeline on a canvas or in a guided wizard, describe a change in plain language and review it before it applies, then run it on a pool of runners inside your own network. The control plane keeps the recipe, the run record and a bounded sample. Your data stays where it is.",
     shot: "/screens/refinery-overview.webp", shotUrl: "app.tokener.io/refinery",
     highlights: [
-      { title: "A recipe is a pipeline", body: "Read, filter, fix types, mask, deduplicate and join, then add feature engineering steps for ratios, windows, encodings and scaling. Call a tok∑ner function, a connector or a model as a step. Switch between the canvas and the wizard at any time, they edit the same recipe." },
+      { title: "A recipe is a pipeline", body: "Read, filter, fix types, mask, deduplicate and join, then add feature engineering steps for ratios, windows, encodings and scaling. Call a tokener function, a connector or a model as a step. Switch between the canvas and the wizard at any time, they edit the same recipe." },
       { title: "Watch it run", body: "Open the run window to follow a structured log as it happens, with per-step row counts, partitions and the rows that were rejected and why. Source tables colour nulls, blanks, placeholder text and stray spaces so problems are visible before you run." },
-      { title: "Built for large inputs", body: "Runner pools take the work in parallel. Small inputs run on the native engine inside tok∑ner, which has limits so it cannot overload the platform. Larger inputs run on a single node runner, Spark or Flink, including a Flink cluster you already operate, and non-columnar files are converted once to Parquet before the first step. Streams from Kafka, RabbitMQ, Pulsar, NATS, Kinesis, Pub/Sub and other messaging systems, or from Debezium change data capture, are cleaned continuously. The default native engine needs no cluster and has limits that protect the platform." },
+      { title: "Built for large inputs", body: "Runner pools take the work in parallel. Small inputs run on the native engine inside tokener, which has limits so it cannot overload the platform. Larger inputs run on a single node runner, Spark or Flink, including a Flink cluster you already operate, and non-columnar files are converted once to Parquet before the first step. Streams from Kafka, RabbitMQ, Pulsar, NATS, Kinesis, Pub/Sub and other messaging systems, or from Debezium change data capture, are cleaned continuously. The default native engine needs no cluster and has limits that protect the platform." },
     ],
     bullets: [
       "Sources: object storage including S3 and MinIO, databases, warehouses, Kafka, uploads from your computer",
@@ -219,7 +219,7 @@ export const MLOPS_TOPICS: MlopsTopic[] = [
     body: "Connections default to read-only and keep TLS verification on. Secrets are stored as references to your secret manager, never as plaintext. A disabled control always tells you why.",
     shot: "/screens/mlops-settings.webp", shotUrl: "app.tokener.io/mlops/settings",
     highlights: [
-      { title: "Secret references only", body: "Credentials live in Vault or your cloud secret manager. tok∑ner stores a reference, and never prints, logs or exports the value." },
+      { title: "Secret references only", body: "Credentials live in Vault or your cloud secret manager. tokener stores a reference, and never prints, logs or exports the value." },
       { title: "Role matrix", body: "Viewer, developer, approver and admin roles with a visible matrix. Production changes need an approver." },
       { title: "Organisation policy", body: "A kill switch, signed images, allowed registries and approval gates are applied before any run starts." },
     ],

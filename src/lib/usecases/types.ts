@@ -26,7 +26,7 @@ export type UseCase = {
   summary: string;
   /** Short chips such as Retrieval, Agents, Payments. */
   tags: string[];
-  /** The situation before tok∑ner, in a few paragraphs. */
+  /** The situation before tokener, in a few paragraphs. */
   challenge: string[];
   /** How the work is built on the platform, in a few paragraphs. */
   solution: string[];

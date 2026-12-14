@@ -7,7 +7,7 @@ import { TUTORIALS } from "@/lib/mlops/tutorials";
 import { FlowScene } from "@/components/site/FlowScene";
 import { SCENES, SCENE_COPY } from "@/lib/scenes";
 
-export const metadata = { title: "MLOps and AI infrastructure | tok∑ner", description: "Connect the infrastructure you already run, build pipelines visually or with a wizard, and deploy, observe and roll back models with approvals and an audit trail." };
+export const metadata = { title: "MLOps and AI infrastructure | tokener", description: "Connect the infrastructure you already run, build pipelines visually or with a wizard, and deploy, observe and roll back models with approvals and an audit trail." };
 
 export default function MlopsOverview() {
   const planned = INTEGRATIONS.filter((i) => i.status === "planned").length;
@@ -18,7 +18,7 @@ export default function MlopsOverview() {
         <LinkButton href="/product/mlops/integrations" variant="ghost-dark">See integrations</LinkButton>
       </PageHero>
 
-      <div className="bg-[linear-gradient(to_bottom,#07191E_40%,#ffffff_40%)]">
+      <div className="pt-12 sm:pt-16 pb-4">
         <Container>
           <Screenshot src="/screens/mlops-overview.webp" url="app.tokener.io/mlops" alt="The MLOps control plane overview in the console for NexI Corp" priority />
         </Container>
@@ -92,7 +92,7 @@ export default function MlopsOverview() {
           <H2>Everything an AI platform team needs in one place.</H2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
             {MLOPS_TOPICS.map((t) => (
-              <Link key={t.slug} href={`/product/mlops/${t.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all bg-surface">
+              <Link key={t.slug} href={`/product/mlops/${t.slug}`} className="rounded-xl border border-border p-6 hover:border-border-strong hover:shadow-card transition-all">
                 <t.icon size={22} strokeWidth={1.6} className="text-ink-500" />
                 <h3 className="font-semibold text-text-primary mt-3">{t.name}</h3>
                 <p className="text-sm text-text-secondary mt-1.5">{t.short}</p>
@@ -110,8 +110,8 @@ export default function MlopsOverview() {
             <Lead dark>{MLOPS_STATUS}</Lead>
           </div>
           <div className="grid sm:grid-cols-2 gap-4 content-start">
-            <div className="rounded-lg border border-white/10 p-5 bg-surface"><div className="text-3xl font-semibold text-text-inverse">{INTEGRATIONS.length}</div><p className="text-sm text-text-tertiary mt-1">catalogue entries, {planned} marked Planned</p><div className="mt-3"><TextLink href="/product/mlops/integrations" dark>Browse the catalogue</TextLink></div></div>
-            <div className="rounded-lg border border-white/10 p-5 bg-surface"><div className="text-3xl font-semibold text-text-inverse">{TUTORIALS.length}</div><p className="text-sm text-text-tertiary mt-1">tutorials with real vendor commands</p><div className="mt-3"><TextLink href="/developers/tutorials" dark>Read the tutorials</TextLink></div></div>
+            <div className="rounded-lg border border-white/10 p-5"><div className="text-3xl font-semibold text-text-inverse">{INTEGRATIONS.length}</div><p className="text-sm text-text-tertiary mt-1">catalogue entries, {planned} marked Planned</p><div className="mt-3"><TextLink href="/product/mlops/integrations" dark>Browse the catalogue</TextLink></div></div>
+            <div className="rounded-lg border border-white/10 p-5"><div className="text-3xl font-semibold text-text-inverse">{TUTORIALS.length}</div><p className="text-sm text-text-tertiary mt-1">tutorials with real vendor commands</p><div className="mt-3"><TextLink href="/developers/tutorials" dark>Read the tutorials</TextLink></div></div>
           </div>
         </Container>
       </section>

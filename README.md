@@ -1,132 +1,137 @@
-# tokener-ui, Control Plane
+# tokener-ui
 
-Next.js 15 (App Router) + TypeScript + Tailwind. The Enterprise Portal from
-`03-control-plane-ui.md`, styled after Confluent Cloud's console conventions (dark left nav
-rail with active-item accent bar, light top bar with org switcher, card-based content, pill
-status badges) using tok∑ner's own brand: the `#07191E` / `#02F5A1` palette pulled directly
-from the logo.
+The tok∑ner web application: the public marketing site, the documentation site and the Control Plane console, in one Next.js app.
 
-**Real build + runtime verified in this environment**: `npm install` → `npm run build` →
-`npm run start`, all routes checked over HTTP with actual rendered content, plus Playwright
-screenshots of the login carousel and dashboard to confirm the visual result. Not just
-"should work", actually run.
+| Part | Address | Needs sign in | Source |
+| --- | --- | --- | --- |
+| Marketing site | `/`, `/product/*`, `/pricing`, `/solutions/*`, `/developers/*` and others | No | `src/app/(site)/` |
+| Documentation | `/docs` | No | `src/app/docs/`, content in `src/lib/docs/` |
+| Sign in and sign up | `/login`, `/signup` and the account recovery pages | No | `src/app/(auth)/` |
+| Control Plane console | `/dashboard` and every screen in the sidebar | Yes, or the sample workspace | `src/app/(console)/` |
+
+The console can run in two ways. **Signed in**, it calls the control plane API as the person who signed in. In the **sample workspace** (the "Try the sample workspace" link on the home page) it runs on local sample data for a fictional organization and never contacts a server. Nothing done in the sample workspace is saved to a real organization.
+
+## Requirements
+
+- Node.js 20 or newer (22 recommended, the container image uses 22)
+- npm 10 or newer
+- A running tok∑ner control plane for the signed-in console. The marketing site, the documentation and the sample workspace need no backend.
+
+## Run it
+
+```bash
+cd tokener-platform/tokener-ui
+npm ci
+npm run dev          # http://localhost:3000
+```
+
+From the repository root, `make ui-install`, `make ui-dev`, `make ui-build` and `make ui-verify` do the same.
+
+To work against a backend, point the app at it (see [Configuration](#configuration)). For a console with no real backend, use the sample workspace. For local backends of single products, the repository root has `make agentos-dev`, `make crucible-dev` and `make refinery-dev`, each printing the `TOKENER_API_ORIGIN` to use.
+
+## Configuration
+
+The browser calls `/api/...` on the same origin, and the Next.js server forwards it to the control plane. That keeps the refresh cookie first party, so there is no CORS and no third-party cookie rule to satisfy. Copy `.env.example` to `.env.local` to set these values.
+
+| Variable | When | Default | Meaning |
+| --- | --- | --- | --- |
+| `TOKENER_API_ORIGIN` | Build time and server | `http://localhost:8080` | Where `/api/*` is forwarded. Set it for every address other than a local backend. |
+| `NEXT_PUBLIC_API_BASE_URL` | Build time | empty (same origin) | Call the API directly instead of through the proxy. The server must then allow this origin with credentials. |
+| `PORT`, `HOSTNAME` | Runtime | `3000`, `0.0.0.0` | Used by the production server (`node server.js`). |
+
+`TOKENER_API_ORIGIN` is read in `next.config.mjs` when the server starts or builds, so a change needs a restart.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server. Runs the route check first. |
+| `npm run build` | Production build (standalone output). Runs the route check first. |
+| `npm run start` | Serves a production build. |
+| `npm run lint` | Next.js lint. |
+| `npm run check:routes` | Fails when two pages resolve to the same URL. Route groups such as `(site)` and `(auth)` do not change a URL, which is how copies of old and new files clash. |
+| `npx tsc --noEmit -p .` | Type check. |
+
+The files in `scripts/check-*.ts` and `scripts/check-*.cjs` are plain checks of the rule engines and API clients (pricing, budgets, quotas, policies, the agent runtime and others). Each prints pass and fail counts and exits non-zero on a failure. Run one with `node_modules/.bin/sucrase-node scripts/check-engine.ts`. `make ui-verify` at the repository root runs the type check and the production build.
+
+## Container image
+
+```bash
+docker build -f deploy/docker/ui.Dockerfile -t tokener-ui \
+  --build-arg TOKENER_API_ORIGIN=https://api.example.com .        # run from the repository root
+docker run --rm -p 3000:3000 -e PORT=3000 tokener-ui
+```
+
+The image is a multi-stage build of the standalone output, runs as a non-root user (uid 10001) and has a health check on `/login`. `TOKENER_API_ORIGIN` is a build argument (default `http://localhost:8080`) because the forwarding rule is computed when the app is built. Build one image per control plane address.
+
+## Project layout
+
+```
+src/app/
+  (site)/              marketing site: home, product, solutions, pricing, developers, legal, blog
+  (auth)/              sign in, sign up, verification, password recovery
+  (console)/           the console, one folder per sidebar item
+  docs/                the documentation site
+src/components/
+  site/                header, footer, hero diagram, animated background, marketing building blocks
+  docs/                documentation shell, navigation, block renderers, canvas diagrams
+  shell/ ui/ studio/   console chrome, design system primitives, drag and drop builders
+  agents/ mlops/ crucible/ refinery/ gateway/ billing/ org/ ...   one folder per product area
+src/lib/
+  api/ auth/           API client with token refresh, auth provider, sample workspace user
+  docs/                documentation content (data), registry, search
+  <area>/              domain model, API client and sample data for each product area
+scripts/               checks, documentation screenshot runner, route check
+public/                brand files, documentation screenshots, product images
+```
+
+More detail is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Documentation site
 
-The user documentation lives in this app at `/docs` (outside the console sign-in), linked from the side panel. Pages are data in `src/lib/docs/content/*.ts` and follow `src/lib/docs/AUTHORING.md`. Screenshots in `public/docs/shots` are regenerated with `python3 scripts/docs-shots.py <section>` from `scripts/docs-shots/<section>.json` against a running dev server (Playwright for Python; the runner signs in as the demo user James Doe). `scripts/docs-sheet.py` makes a contact sheet to check them and `scripts/docs-page.py` renders a docs page.
+The user documentation at `/docs` is data, not hand built pages. Pages are objects made of blocks (paragraphs, steps, tables, code, screenshots, flow and hub diagrams) in `src/lib/docs/content/<section>.ts`, rendered by `src/components/docs/`. Search, previous and next, and the section overviews are generated from the same data.
 
-## Setup
+- How to write a page and the voice to use: [src/lib/docs/AUTHORING.md](src/lib/docs/AUTHORING.md)
+- Screenshots in `public/docs/shots` are produced by `python3 scripts/docs-shots.py <section>` from `scripts/docs-shots/<section>.json` against a running dev server (Playwright for Python, `BASE=http://localhost:3000`). The runner uses the sample workspace.
 
-```bash
-cd tokener-ui
-npm install
-npm run dev
-```
+## Design system
 
-No login is wired up yet, either use any of the sign-in buttons (they don't call a real
-backend), or click **"Skip sign-in, explore the demo console"** at the bottom of the login
-card to go straight to `/dashboard`. Remove that link once real auth is connected.
+| Token | Value |
+| --- | --- |
+| Ink | `#07191E` and `#0D1120` |
+| Accent | `#02F5A1`, with a darker `accent-700` for text on white |
+| Surfaces | White, light gray borders, dark console rail |
+| Headings (site and docs) | Canela, falling back to the bundled Fraunces |
+| Body and console | System sans stack |
+| Code | JetBrains Mono |
 
-## Studio: drag-and-drop builders
+Tokens live in `tailwind.config.ts` and `src/app/globals.css`. Brand files and the rules for using them are in [public/brand/README.md](public/brand/README.md).
 
-Three routes share one node canvas (`src/components/studio/`), modeled on a visual pipeline
-builder: grouped searchable palette, HTML5 drag to add, connect by dragging from a node's
-green output handle, pan (scroll) and zoom (Ctrl/Cmd + scroll or the buttons), undo/redo,
-Delete key, auto-tidy, fullscreen, per-node inspector with an About tab, validation, and
-saved graphs in `localStorage`.
+Canela is a commercial font and is not in this repository. The site uses the bundled Fraunces until a licensed Canela is added, which needs only a font file and an `@font-face` rule. See [docs/development/brand-fonts.md](../../docs/development/brand-fonts.md).
 
-| Route | Purpose |
-|---|---|
-| `/policy-studio` | Build a policy visually. Live output: Policy DSL (valid for the real grammar), compiled Rego, and the `POST /api/v1/policies` body. |
-| `/pipeline-studio` | Design the request pipeline (auth, policy, budget, quota, router, providers, observers, notifiers). Simulate success, policy deny, over budget, rate limit and provider failover. Exports a pipeline spec and Mermaid. |
-| `/trace-studio` | One request rendered as the same graph with per-stage timings, status and attributes, plus a waterfall. Deep-linkable: `/trace-studio?req=failover`. Linked from the Usage Explorer. |
+## Conventions
 
-Brand icons come from the `simple-icons` package; where a brand is missing from it
-(Mistral, DeepSeek, Azure, Teams) the node loads `https://cdn.simpleicons.org/<slug>/<hex>`
-and falls back to a neutral glyph if the CDN is unreachable.
+- TypeScript strict mode. No `any` without a comment saying why.
+- Tailwind utility classes and the tokens above. No inline hex colors in components.
+- Lucide icons for interface icons and `simple-icons` for real brand marks. Where a brand has no entry in `simple-icons`, use a neutral Lucide icon, never a redrawn logo.
+- Status is shown with the `Badge` component, not emoji.
+- Text follows the product voice: plain, second person, no em dashes, no emoji, no marketing words. See `src/lib/docs/AUTHORING.md`.
+- Every claim on a page must be true of the product as it is. Where something is sample data or design only, say so.
 
-Nodes marked **planned** (region pinning, PII masking, semantic cache) are not enforced by
-the backend yet. In the Policy DSL they are emitted as `#` comments, which the parser
-ignores. The pipeline spec is a design artifact: the backend does not persist or load it
-yet. The trace view runs on bundled sample traces until a trace API exists.
+## Accessibility and motion
 
-## Brand assets
+Keyboard focus is visible everywhere and the console is usable without a pointer. The decorative site background and the home page diagram are intentionally always animated and do not follow the operating system's reduced motion setting, because they carry no information. CSS animations elsewhere (status pings, spinners) do follow it. If you need the marketing motion to follow the setting too, see the notes in [ARCHITECTURE.md](ARCHITECTURE.md#motion).
 
-`public/brand/`, hand-vectorized SVGs (transparent background, unlike the original PNGs):
-- `logomark.svg`, the Σ mark alone (used collapsed-sidebar / favicon-sized)
-- `logo-light.svg`, full "tok∑ner" wordmark, dark ink lettering, for light backgrounds
-- `logo-dark.svg`, full wordmark, white lettering, for dark backgrounds (sidebar, login panel)
-- `architecture-overview.png`, the platform diagram, also embedded in the root project README
+## Troubleshooting
 
-## Typography
+| Symptom | Cause and fix |
+| --- | --- |
+| `You cannot have two parallel pages that resolve to the same path` | Old and new copies of the source were merged. Run `npm run check:routes` to see which files clash and delete the old one. |
+| Every console call fails with a network error | `TOKENER_API_ORIGIN` points at nothing. Check it, restart the dev server, and open `/api/v1/auth/providers` in the browser. |
+| Signed out again after a refresh | The refresh cookie did not reach the browser. Use the same-origin proxy (leave `NEXT_PUBLIC_API_BASE_URL` empty) or allow credentials on the API origin. |
+| Headings are not in Canela | Expected until a licensed font is added. See the fonts note above. |
+| Dev server stops after a long idle time | Restart `npm run dev`. Nothing is stored in the server process. |
 
-Two genuinely distinct font families, not two weights of the same one: `font-sans` (system
-sans stack) for all UI chrome, tables, and stats; `font-display` (system serif stack) for
-carousel/marketing headlines only. Both are OS-native stacks, no `next/font/google` network
-fetch, which is a real, load-bearing decision: this platform targets air-gapped/on-prem
-deployment (`16-deployment.md`), and a build-time font fetch fails exactly the way it failed
-in this environment when first tried.
+## Contributing
 
-## Login page
-
-Four-slide auto-rotating carousel (governance, policy, cost, multi-provider, one slide per
-platform pillar), each with an **original abstract vector background** (dot-grid, radar
-rings, bar chart, node graph, hand-drawn SVG, brand-colored) rather than stock photography,
-which keeps licensing unambiguous and reads as more premium than generic tech photos on a
-sign-in screen. Auto-advances every 6.5s, respects `prefers-reduced-motion`, manual dot
-navigation.
-
-## Structure
-
-```
-src/app/(auth)/login/       , sign-in (SSO buttons + email/password + carousel), unauthenticated entry point
-src/app/(console)/          , every authenticated screen, one folder per nav item
-src/components/shell/       , Sidebar, TopBar
-src/components/ui/          , Card, Badge, Button, Table, PageHeader, EmptyState
-src/components/icons/       , SimpleIcon: renders real brand icons from the `simple-icons` package
-src/components/marketing/   , LoginCarousel
-src/components/dashboard/   , chart components (Recharts)
-src/lib/nav.ts              , single source of truth for the sidebar nav (all 20 items)
-public/brand/               , logo SVGs + architecture-overview.png
-```
-
-## Pages
-
-Every item in `03-control-plane-ui.md`'s nav list has a real, routed page, not an empty
-placeholder. Built to full visual fidelity: **Dashboard** (all 8 cards from the spec),
-**Provider Registry**, **Policy Builder** (DSL editor + simulation panel), **Budget
-Management**. The rest (Tenant Management, Model Registry, Quota Management, Analytics/Usage/
-Audit Explorers, Notification Center, Billing, and the eight System-group screens) are real
-functional pages with live data tables/cards following the same design system, intentionally
-less elaborate than the four flagship pages above, not stubs.
-
-## Icons
-
-- **Brand/provider logos** (OpenAI, Anthropic, Gemini, AWS, Slack, Discord, Stripe,
-  Kubernetes, Kafka, Flink, Postgres, Redis, language logos for the SDK page, SSO provider
-  logos on the login page): real icons from the `simple-icons` npm package (simpleicons.org),
-  rendered via `components/icons/SimpleIcon.tsx`, **every export name verified against the
-  actual installed package** (three brands, Microsoft, Azure, and Mistral, have no entry
-  in simple-icons at all; those spots use a real Lucide line icon instead of a fabricated
-  logo, and the login page's Microsoft SSO button was swapped for Auth0, which is also a
-  real documented IdP option in `15-security.md`).
-- **UI/navigation icons** (dashboard, settings, search, etc., not brand marks): `lucide-react`.
-
-## No colored emoji, no generic template look
-
-Status is always conveyed via the `Badge` component (tone-based dot + label, healthy/degraded/
-down/info/neutral) or Lucide line icons, never emoji. Every icon that represents a real brand
-is that brand's actual logo, never a generic stand-in, and where simple-icons genuinely has
-no entry for a named brand, that's called out in code rather than papered over.
-
-## MLOps and AI infrastructure (demo mode)
-
-The `AI Infrastructure` group in the console adds MLOps (`/mlops`) and Build Agents. Everything
-runs in the browser against seeded sample data for a fictional organisation, NexI Corp. Demo mode
-never contacts real infrastructure and never reports a real success. Real connectors are
-planned and the integration catalogue states each status honestly.
-
-- Console pages: `src/app/(console)/mlops/`. Domain model: `src/lib/mlops/`.
-- Public pages: `/product/mlops`, `/product/mlops/integrations`, `/developers/tutorials`.
-- Demo state is stored in local storage under `tokener.mlops.v1`. Use "Reset demo" to restore it.
-- Documentation: `docs/20` to `docs/26` in the backend repository.
+Read the repository [CONTRIBUTING.md](../../CONTRIBUTING.md). For UI changes run `npx tsc --noEmit -p .`, `npm run check:routes` and the checks that cover the area you touched, and add screenshots to the pull request for visible changes.

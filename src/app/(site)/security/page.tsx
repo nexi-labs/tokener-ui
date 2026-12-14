@@ -1,7 +1,7 @@
 import { Lock, KeyRound, ShieldCheck, ScrollText, Globe2, Database } from "lucide-react";
 import { Container, PageHero, Eyebrow, H2, CtaBand, LinkButton } from "@/components/site/ui";
 
-export const metadata = { title: "Security and trust | tok∑ner" };
+export const metadata = { title: "Security and trust | tokener" };
 
 const BLOCKS = [
   { icon: KeyRound, title: "Identity", body: "Sign in with Google, Microsoft, GitHub, or an email and password. Passwords are hashed with PBKDF2 and checked against a strength policy, sessions use short-lived access tokens with rotating refresh tokens, and a reused refresh token ends the whole session. Application keys are hashed at rest and never logged." },
@@ -23,7 +23,7 @@ export default function SecurityPage() {
           {BLOCKS.map((b) => {
             const Icon = b.icon;
             return (
-              <div key={b.title} className="rounded-xl border border-border p-7 bg-surface">
+              <div key={b.title} className="rounded-xl border border-border p-7">
                 <Icon size={22} strokeWidth={1.6} className="text-ink-500 mb-4" />
                 <h3 className="font-semibold text-text-primary">{b.title}</h3>
                 <p className="text-sm text-text-secondary mt-2 leading-relaxed">{b.body}</p>

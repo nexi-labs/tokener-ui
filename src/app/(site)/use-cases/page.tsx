@@ -6,8 +6,8 @@ import { UseCaseBrowser } from "@/components/site/UseCaseBrowser";
 import { USE_CASE_CATALOG } from "@/lib/usecases/catalog";
 
 export const metadata = {
-  title: "Use cases | tok∑ner",
-  description: "How banks, manufacturers, retailers, logistics operators, health systems and public agencies run governed AI on tok∑ner, with the pipelines, controls and diagrams behind each one.",
+  title: "Use cases | tokener",
+  description: "How banks, manufacturers, retailers, logistics operators, health systems and public agencies run governed AI on tokener, with the pipelines, controls and diagrams behind each one.",
 };
 
 export default async function UseCasesPage({ searchParams }: { searchParams: Promise<{ industry?: string }> }) {
@@ -36,13 +36,13 @@ export default async function UseCasesPage({ searchParams }: { searchParams: Pro
         <Container className="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-start">
           <div>
             <Eyebrow>Retrieval and knowledge</Eyebrow>
-            <H2 className="text-[1.7rem] sm:text-[2.1rem]">Yes, you can build retrieval-augmented generation on tok&#8721;ner.</H2>
+            <H2 className="text-[1.7rem] sm:text-[2.1rem]">Yes, you can build retrieval-augmented generation on tokener.</H2>
             <Lead>Ingest, embed, index, retrieve and serve are operators in one pipeline, and every answer passes through the gateway for policy, budget and audit. Start with the reference architecture, then see how teams handle permissions, freshness and tools.</Lead>
             <div className="mt-6"><LinkButton href="/use-cases/rag-reference-architecture" variant="ink" arrow>Read the reference architecture</LinkButton></div>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {rag.map((u) => (
-              <Link key={u.slug} href={`/use-cases/${u.slug}`} className="group rounded-xl border border-border p-5 hover:border-border-strong hover:shadow-card transition-all bg-surface">
+              <Link key={u.slug} href={`/use-cases/${u.slug}`} className="group rounded-xl border border-border p-5 hover:border-border-strong hover:shadow-card transition-all">
                 <h3 className="font-semibold text-[15px] leading-snug text-text-primary">{u.title}</h3>
                 <p className="mt-2 text-[13px] text-text-secondary leading-relaxed">{u.summary}</p>
                 <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-800">Read <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" /></span>

@@ -2,3 +2,4 @@
 const Module = require("module"), path = require("path");
 const orig = Module._resolveFilename;
 Module._resolveFilename = function (request, ...rest) { return orig.call(this, request.startsWith("@/") ? path.join(__dirname, "../src", request.slice(2)) : request, ...rest); };
+try { global.React = global.React || require("react"); } catch {} // checks that import .tsx components run with sucrase classic JSX

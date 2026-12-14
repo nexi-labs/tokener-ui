@@ -14,7 +14,7 @@ export const AGENT_OS_CASES: UseCase[] = [
     ],
     solution: [
       "The insurer groups agents into named networks in Agent OS. Claims intake, document processing and the policy wording check sit in a private Claims network. The refund agent and the invoice matcher sit in a private Finance core network. Customer-facing agents sit in a shared Support edge network. A private network is closed to everything outside it unless it is peered with another, and members prove who they are with certificates or signed tokens.",
-      "Peering is deliberate and visible. Claims is peered with Finance core so a payout can be prepared, and Support edge is peered with Finance core so a refund request can be handed over. Anything else is refused. Agents that face the public sit behind the tok∑ner edge, with an API key, limits per caller, a check for prompt injection and personal data, and a rule that the origin accepts traffic only from the edge. Each agent gets a grade from A to E and a next fix.",
+      "Peering is deliberate and visible. Claims is peered with Finance core so a payout can be prepared, and Support edge is peered with Finance core so a refund request can be handed over. Anything else is refused. Agents that face the public sit behind the tokener edge, with an API key, limits per caller, a check for prompt injection and personal data, and a rule that the origin accepts traffic only from the edge. Each agent gets a grade from A to E and a next fix.",
     ],
     steps: [
       { title: "Name the networks", body: "Create Claims, Finance core and Support edge, choose private or shared, and choose how members prove who they are." },
@@ -111,7 +111,7 @@ export const AGENT_OS_CASES: UseCase[] = [
       { title: "Read the canvas", body: "The AI canvas shows models that are not in the gateway, servers in draft, and who can call what." },
     ],
     scene: {
-      alt: "A model hosted on the company's GPUs and a vendor model both sit behind the tok∑ner gateway. An MCP server calls the hosted model through the gateway, and only agents with a grant can call the server.",
+      alt: "A model hosted on the company's GPUs and a vendor model both sit behind the tokener gateway. An MCP server calls the hosted model through the gateway, and only agents with a grant can call the server.",
       caption: "One endpoint in front of every model, and a tool on an MCP server for the agents that are allowed to use it.",
       cols: [
         [["own", "Your model", "on your GPUs", "l:Server", true], ["vendor", "Vendor model", "hosted API", "l:Cpu"]],

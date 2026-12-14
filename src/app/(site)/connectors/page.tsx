@@ -6,8 +6,8 @@ import { ConnectorsExplorer } from "@/components/site/ConnectorsExplorer";
 import { CONNECTOR_COUNT, CONNECTOR_GROUPS } from "@/lib/connectors";
 
 export const metadata = {
-  title: "Connectors | tok∑ner",
-  description: "Model providers, identity, observability, data, infrastructure and delivery tools that connect to tok∑ner.",
+  title: "Connectors | tokener",
+  description: "Model providers, identity, observability, data, infrastructure and delivery tools that connect to tokener.",
 };
 
 export default function ConnectorsPage() {

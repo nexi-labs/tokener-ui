@@ -18,13 +18,13 @@ const STYLES: Record<Variant, string> = {
 /**
  * A link from the public site into the console. The console is for signed-in people, so a visitor is sent to sign in and returned to the same
  * page afterwards, and the label says so. Someone who is signed in, or already looking around the demo workspace, goes straight there.
- * With demo set, a visitor also gets a clearly labelled way to preview the same page with sample data.
+ * With demo set, a visitor also gets a way to open the same page in the sample workspace.
  */
 export function ConsoleLink({
   href, children, signedOut, variant = "accent", arrow, className, demo, dark,
 }: {
   href: string; children: React.ReactNode; signedOut?: React.ReactNode; variant?: Variant; arrow?: boolean; className?: string;
-  /** Offer "preview with sample data" beside the sign-in button. */
+  /** Offer the sample workspace beside the sign-in button. */
   demo?: boolean; dark?: boolean;
 }) {
   const { status } = useAuth();
@@ -44,7 +44,7 @@ export function ConsoleLink({
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
       {button}
       <DemoLink href={href} className={clsx("text-sm font-medium underline underline-offset-4 decoration-current/30 hover:decoration-current", dark ? "text-text-tertiary hover:text-text-inverse" : "text-text-secondary hover:text-text-primary")}>
-        Preview it with sample data
+        Open the sample workspace
       </DemoLink>
     </div>
   );

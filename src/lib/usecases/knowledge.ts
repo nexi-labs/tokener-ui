@@ -282,15 +282,15 @@ export const KNOWLEDGE: UseCase[] = [
   {
     slug: "rag-reference-architecture",
     industry: "knowledge",
-    title: "Building a retrieval-augmented generation system on tok∑ner",
-    summary: "Yes, RAG systems can be built on tok∑ner. This article walks through the full pipeline from documents to a governed, cited answer, and what the platform does and does not do for you.",
+    title: "Building a retrieval-augmented generation system on tokener",
+    summary: "Yes, RAG systems can be built on tokener. This article walks through the full pipeline from documents to a governed, cited answer, and what the platform does and does not do for you.",
     tags: ["RAG", "Reference", "Pipelines"],
     challenge: [
       "Most organisations that try retrieval-augmented generation end up with a prototype that works on a demo corpus and fails in production. The reasons are rarely the model. Documents are scanned and unreadable. The index goes stale. Nobody can say which passages produced an answer. A popular assistant spends the quarter's budget in a week. And the security team asks who is allowed to see what, and there is no good answer.",
       "A RAG system is not one component. It is an ingestion pipeline, a store, an index, a retrieval step, a model call, a service and the controls around all of them. Teams assemble these from separate tools and then discover that governance, cost control and audit have to be added by hand to each one.",
     ],
     solution: [
-      "tok∑ner provides each stage as an operator in one visual pipeline. Ingest documents reads files from object storage. Store persists normalised documents with checksums. Chunk and embed splits text and calls an embedding endpoint. Vector index writes to pgvector, Milvus, Qdrant or Weaviate. Retrieve returns the top passages above a score threshold. Serve agent exposes the result as a service behind the tok∑ner gateway, so identity, policy, budget and metering apply to every question.",
+      "tokener provides each stage as an operator in one visual pipeline. Ingest documents reads files from object storage. Store persists normalised documents with checksums. Chunk and embed splits text and calls an embedding endpoint. Vector index writes to pgvector, Milvus, Qdrant or Weaviate. Retrieve returns the top passages above a score threshold. Serve agent exposes the result as a service behind the tokener gateway, so identity, policy, budget and metering apply to every question.",
       "Because the generation call goes through the gateway, the assistant inherits the same controls as any other workload: model allow-lists, spend caps, failover and an audit event for each request. Documents scanned by the document processing pipeline arrive already read and masked, and the pipeline's approval gates, schedules and notifications are available when a flow needs them. The result is a RAG system you can operate, explain and pay for.",
     ],
     steps: [
@@ -333,7 +333,7 @@ export const KNOWLEDGE: UseCase[] = [
       {
         title: "What the platform does not do for you",
         body: [
-          "tok∑ner does not train embedding models, and it does not decide how to chunk your documents for you: chunk size and overlap are parameters you tune against your own questions. It does not synchronise access control lists from source systems. If permissions matter, you express them as separate collections or as metadata that the retrieval step filters on, and you map your groups to those. Quality evaluation of retrieval, such as hit rate against a labelled question set, is something you run alongside the pipeline, and the console shows the outcomes of the runs you make.",
+          "tokener does not train embedding models, and it does not decide how to chunk your documents for you: chunk size and overlap are parameters you tune against your own questions. It does not synchronise access control lists from source systems. If permissions matter, you express them as separate collections or as metadata that the retrieval step filters on, and you map your groups to those. Quality evaluation of retrieval, such as hit rate against a labelled question set, is something you run alongside the pipeline, and the console shows the outcomes of the runs you make.",
           "These are honest boundaries, and they are also where most RAG projects spend their time. The platform's contribution is that everything around those choices, from the models you may call to the cost of each question, is controlled and recorded.",
         ],
       },
@@ -448,7 +448,7 @@ export const KNOWLEDGE: UseCase[] = [
       "Source systems have rich permission models: groups, individual shares, inheritance and exceptions. Reproducing all of it in an index is difficult and easy to get subtly wrong, and a wrong answer here is a data breach.",
     ],
     solution: [
-      "tok∑ner supports three patterns, from strongest to most flexible. The first is a collection per audience: documents are ingested into separate collections, each with its own gateway key and roles, and a user can only call the assistant for collections they are entitled to. This is the strongest boundary because retrieval cannot cross it. The second is a tenant or matter collection for external parties, where a customer's documents live in a collection that only that customer's assistant can reach.",
+      "tokener supports three patterns, from strongest to most flexible. The first is a collection per audience: documents are ingested into separate collections, each with its own gateway key and roles, and a user can only call the assistant for collections they are entitled to. This is the strongest boundary because retrieval cannot cross it. The second is a tenant or matter collection for external parties, where a customer's documents live in a collection that only that customer's assistant can reach.",
       "The third is metadata filters within a collection. Passages carry metadata such as department or classification, and the retrieve step filters on it. This is flexible but depends on the caller's claims being correct and on every document being tagged correctly, so it is best for low-risk distinctions. The platform does not synchronise source ACLs automatically. You decide the audience for each document at ingestion and the pipeline enforces it, which is simple to audit and slower to change.",
     ],
     steps: [

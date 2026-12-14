@@ -9,7 +9,7 @@ import { NodeIcon } from "@/components/studio/icons";
 import { Lines, Tile } from "@/components/site/IntegrationHub";
 import { INDUSTRY_FLOWS, type IndustryFlow } from "@/lib/industry-flows";
 
-/** One industry: workloads on the left, tok∑ner controls in the middle, models on the right, systems underneath. */
+/** One industry: workloads on the left, tokener controls in the middle, models on the right, systems underneath. */
 function Diagram({ flow, paused = false }: { flow: IndustryFlow; paused?: boolean }) {
   return (
     <div className={clsx(paused && "[&_.tok-flow]:[animation-play-state:paused] [&_.tok-float]:[animation-play-state:paused] [&_.tok-pulse]:[animation-play-state:paused]")}>
@@ -24,7 +24,7 @@ function Diagram({ flow, paused = false }: { flow: IndustryFlow; paused?: boolea
         <div className="lg:pt-7">
           <div className="relative rounded-2xl border border-accent-500/40 bg-ink-700/60 p-5 lg:h-[300px] flex flex-col justify-center">
             <span className="tok-pulse tok-keep absolute inset-0 rounded-2xl border border-accent-500/50 bg-surface" aria-hidden />
-            <Image src="/brand/logo-dark.svg" alt="tok∑ner" width={112} height={35} className="mb-4" />
+            <Image src="/brand/logo-dark.svg" alt="tokener" width={112} height={35} className="mb-4" />
             <ul className="space-y-2.5">
               {flow.controls.map((c) => (
                 <li key={c} className="flex items-start gap-2 text-[13px] text-text-inverse leading-snug">

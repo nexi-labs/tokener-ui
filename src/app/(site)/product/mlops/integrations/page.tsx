@@ -1,7 +1,7 @@
 import { Container, PageHero, CtaBand } from "@/components/site/ui";
 import { IntegrationCatalogue } from "@/components/site/IntegrationCatalogue";
 
-export const metadata = { title: "Integration catalogue | MLOps | tok∑ner", description: "Every supported and in-development integration with an honest status, version target, prerequisites, capabilities and official documentation." };
+export const metadata = { title: "Integration catalogue | MLOps | tokener", description: "Every supported and in-development integration with an honest status, version target, prerequisites, capabilities and official documentation." };
 
 export default function IntegrationsPage() {
   return (

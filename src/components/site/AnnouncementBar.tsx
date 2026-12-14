@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 /** One line above the header. Black on purpose, so it reads as news and not as part of the navigation. Change the text and link here. */
 export const ANNOUNCEMENT = {
-  text: "Agent OS is in preview: run agents as a governed mesh,",
+  text: "Agent OS: run agents as a governed mesh,",
   more: " with a person in charge of the decisions.",
   cta: "See Agent OS",
   href: "/product/agent-os",

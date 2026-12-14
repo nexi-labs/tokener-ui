@@ -59,6 +59,15 @@
     ui-serif, serif;
 }
 
+/* The marketing site sits on a soft off-white instead of pure white. Only the (site) layout opts in, so the console keeps its own surfaces. */
+.tok-site {
+  --c-surface: 250 249 245;
+  --c-surface-subtle: 244 243 237;
+  --c-surface-muted: 236 235 228;
+  --c-border: 227 225 217;
+  --c-border-strong: 205 203 194;
+}
+
 /* A black theme for one part of the console, the Agent OS canvases. The tokens above are redefined, so everything inside follows. */
 .tok-dark {
   color-scheme: dark;
@@ -191,3 +200,17 @@ body {
 .tok-packet { background: linear-gradient(90deg, transparent, rgba(2,245,161,0.55)); animation: tok-packet 10s linear infinite; }
 @keyframes tok-row { 0%, 100% { background-color: transparent; } 4%, 14% { background-color: rgba(2,245,161,0.10); } 20% { background-color: transparent; } }
 .tok-row { animation: tok-row 6s ease-in-out infinite; border-radius: 4px; }
+
+/* Hardware art on the marketing site (src/components/site/hw). Always animated, like the other site motion, so these carry tok-keep in markup. */
+@keyframes tok-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+.tok-blink { animation: tok-blink 1.4s steps(2, jump-none) infinite; }
+@keyframes tok-fan { to { transform: rotate(360deg); } }
+.tok-fan { transform-box: fill-box; transform-origin: center; animation: tok-fan 1.1s linear infinite; }
+@keyframes tok-rail { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1000; } }
+.tok-rail { stroke-dasharray: 22 978; animation: tok-rail 11s linear infinite; }
+
+/* Entrances for the rack's feature list on the home page. One shot, in response to pointing at a unit, so they follow the reduced-motion setting. */
+@keyframes tok-slide-in { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: none; } }
+.tok-slide-in { animation: tok-slide-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes tok-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.tok-fade-in { animation: tok-fade-in 0.5s ease both; }

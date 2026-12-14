@@ -17,7 +17,7 @@ export const REGULATED: UseCase[] = [
       "The pilots tend to end the same way. A team connects an assistant straight to a model provider, the pilot works well, and then the model risk function asks three questions nobody can answer. Which model saw which client's data? Was it processed in an approved region? What would it cost if every manager used it every day? Without answers the pilot is stopped, and the team starts again with a longer approval list.",
     ],
     solution: [
-      "The assistant calls tok∑ner instead of a provider. Each request arrives with the manager's identity, line of business and cost centre. Policy checks that the model and region are on the approved list, that the project still has budget and that the request is within the hours and token limits the bank set. A request that fails is refused with a typed error, and costs nothing.",
+      "The assistant calls tokener instead of a provider. Each request arrives with the manager's identity, line of business and cost centre. Policy checks that the model and region are on the approved list, that the project still has budget and that the request is within the hours and token limits the bank set. A request that fails is refused with a typed error, and costs nothing.",
       "Approved requests are routed to an in-region model, with a second provider ready if the first degrades. The response, the rule that allowed it and the cost are written to the audit record. Model risk can open the registry and see every model that has served traffic. Finance sees spend by line of business without a reconciliation.",
     ],
     steps: [
@@ -63,7 +63,7 @@ export const REGULATED: UseCase[] = [
       "Automating it raises two worries. The first is data: these are the most sensitive documents the bank holds, and sending raw scans to a hosted model is not acceptable. The second is accountability: a model that approves an onboarding by itself is not something a regulator will accept.",
     ],
     solution: [
-      "tok∑ner processes each file once. OCR reads the scan, extraction pulls the fields, and masking removes what the next step does not need. The masked canonical document is stored with its content hash, so the same passport uploaded twice is never processed twice. Later steps read the stored document, never the original scan.",
+      "tokener processes each file once. OCR reads the scan, extraction pulls the fields, and masking removes what the next step does not need. The masked canonical document is stored with its content hash, so the same passport uploaded twice is never processed twice. Later steps read the stored document, never the original scan.",
       "A pipeline then asks a model to summarise the file and flag gaps against the bank's checklist. The proposal goes to an approval gate. The analyst sees the summary next to the evidence, approves or edits it, and a different person approves any exception. The approval, the model, the sources and the times are part of the run record.",
     ],
     steps: [

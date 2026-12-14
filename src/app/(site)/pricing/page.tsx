@@ -4,7 +4,7 @@ import { Container, PageHero, Eyebrow, H2, LinkButton, CtaBand } from "@/compone
 import { TIERS, COMPARE, FAQS } from "@/lib/site";
 import { byProduct, fetchPublicPrices, priceText } from "@/lib/pricing/public";
 
-export const metadata = { title: "Pricing | tok∑ner" };
+export const metadata = { title: "Pricing | tokener" };
 
 export default async function PricingPage() {
   const listed = await fetchPublicPrices();
@@ -14,7 +14,7 @@ export default async function PricingPage() {
       <section className="py-16 sm:py-20 -mt-1">
         <Container className="grid lg:grid-cols-3 gap-5 items-stretch">
           {TIERS.map((t) => (
-            <div key={t.name} className={clsx("rounded-2xl border p-8 flex flex-col bg-surface", t.featured ? "border-ink-800 border-2 shadow-popover" : "border-border")}>
+            <div key={t.name} className={clsx("rounded-2xl border p-8 flex flex-col", t.featured ? "border-ink-800 border-2 shadow-popover" : "border-border")}>
               {t.featured && <span className="self-start text-[11px] font-mono uppercase tracking-wider bg-accent-500 text-ink-900 rounded px-2 py-0.5 mb-3">Most teams</span>}
               <h2 className="text-lg font-semibold text-text-primary">{t.name}</h2>
               <p className="text-sm text-text-secondary mt-1 min-h-[40px]">{t.blurb}</p>
@@ -40,10 +40,10 @@ export default async function PricingPage() {
           <Eyebrow>Usage prices</Eyebrow>
           <H2 className="text-[1.6rem] sm:text-[2rem] mb-3">What each thing costs.</H2>
           <p className="text-sm text-text-secondary max-w-2xl mb-8">These are the prices in force today, read from our price catalogue. A price is published by one person and approved by another, and takes effect on its date. Prices are in US dollars.</p>
-          {listed === null && <p className="rounded-xl border border-border px-5 py-4 text-sm text-text-secondary bg-surface">Prices could not be loaded just now. <a className="underline" href="/contact">Ask us</a> and we will send the current list.</p>}
-          {listed !== null && listed.length === 0 && <p className="rounded-xl border border-border px-5 py-4 text-sm text-text-secondary bg-surface">Usage prices are being finalised. <a className="underline" href="/contact">Ask us</a> for the current list.</p>}
+          {listed === null && <p className="rounded-xl border border-border px-5 py-4 text-sm text-text-secondary">Prices could not be loaded just now. <a className="underline" href="/contact">Ask us</a> and we will send the current list.</p>}
+          {listed !== null && listed.length === 0 && <p className="rounded-xl border border-border px-5 py-4 text-sm text-text-secondary">Usage prices are being finalised. <a className="underline" href="/contact">Ask us</a> for the current list.</p>}
           {listed !== null && listed.length > 0 && (
-            <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+            <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="bg-surface-subtle text-left"><tr><th className="px-5 py-3 font-medium text-text-tertiary">Meter</th><th className="px-5 py-3 font-medium text-text-tertiary">Price</th><th className="px-5 py-3 font-medium text-text-tertiary">Since</th></tr></thead>
                 <tbody>
@@ -67,7 +67,7 @@ export default async function PricingPage() {
       <section className="pb-20">
         <Container>
           <H2 className="text-[1.6rem] sm:text-[2rem] mb-8">Compare plans</H2>
-          <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+          <div className="overflow-x-auto rounded-xl border border-border">
             <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-surface-subtle text-left">
                 <tr>

@@ -21,7 +21,10 @@ export const LANES = [
   { id: 3, label: "Code and environment", hint: "What ran" }, { id: 4, label: "Runs", hint: "Training and its results" }, { id: 5, label: "Evaluation and storage", hint: "Gates and artifacts" },
   { id: 6, label: "Registry", hint: "Versions of the model" }, { id: 7, label: "Serving and renewal", hint: "In use, watched, retrained" },
 ];
-export const NODE_W = 252, NODE_H = 172, LANE_GAP = 340, ROW_GAP = 206;
+export const NODE_W = 252;
+export const NODE_H = 172;
+export const LANE_GAP = 340;
+export const ROW_GAP = 206;
 
 export type LineageInput = { experiments: Experiment[]; runs: Run[]; jobs: Job[]; policies: CtPolicy[]; cycles: Cycle[]; catalog: CatalogDataset[]; stores: ArtifactStore[]; projects: Project[]; keys: ApiKey[] };
 const PRIMARY: Record<string, string> = { "exp-support": "f1_macro", "exp-fraud": "auc", "exp-forecast": "mape", "exp-llm": "eval_loss" };

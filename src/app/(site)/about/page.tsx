@@ -1,6 +1,6 @@
 import { Container, PageHero, Eyebrow, H2, CtaBand } from "@/components/site/ui";
 
-export const metadata = { title: "About | tok∑ner" };
+export const metadata = { title: "About | tokener" };
 
 export default function AboutPage() {
   return (
@@ -27,7 +27,7 @@ export default function AboutPage() {
           <div className="text-text-secondary leading-relaxed flex flex-col gap-4">
             <p>A team adds a model to an application and puts a key in a config file. Another team does the same with a different provider. Within a year there are dozens of keys, several invoices and no single answer to a simple question: who is using what, and are they allowed to?</p>
             <p>Finance sees a bill without a cause. Security sees a risk without a record. Engineers see rate limits and outages they cannot route around. Each group builds its own partial fix, and none of them agree on the numbers.</p>
-            <p>tok&#8721;ner puts one control plane in the path of every request, so the answer to each of those questions is a query rather than a project.</p>
+            <p>tokener puts one control plane in the path of every request, so the answer to each of those questions is a query rather than a project.</p>
           </div>
         </Container>
       </section>

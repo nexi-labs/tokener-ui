@@ -149,12 +149,12 @@ export const PLATFORM: UseCase[] = [
       "Provider dashboards show totals, not cause. When the bill arrives nobody can say which key, which feature or which experiment spent it, and the same provider key is in five repositories.",
     ],
     solution: [
-      "Every developer, service and agent gets its own tok∑ner key. Each key has a daily cap and a warning threshold. When the agent's key reaches its cap the gateway stops serving it and tells the owner in Slack. Other keys are unaffected. Provider credentials live in the vault, not in repositories, so a leaked tok∑ner key can be revoked without rotating the provider's.",
+      "Every developer, service and agent gets its own tokener key. Each key has a daily cap and a warning threshold. When the agent's key reaches its cap the gateway stops serving it and tells the owner in Slack. Other keys are unaffected. Provider credentials live in the vault, not in repositories, so a leaked tokener key can be revoked without rotating the provider's.",
       "The console shows spend by key, project and model, so the question \"who spent it\" has an answer in one click. When the team is comfortable, they raise the cap with a click, not a deploy.",
     ],
     steps: [
       { title: "Create a key per developer and per agent", body: "Each key has a daily cap and a warning threshold from the start." },
-      { title: "Change the base URL", body: "The existing OpenAI client points at tok∑ner. The rest of the code stays as it is." },
+      { title: "Change the base URL", body: "The existing OpenAI client points at tokener. The rest of the code stays as it is." },
       { title: "The agent loops", body: "A retry loop sends the same request again and again." },
       { title: "The cap is reached", body: "The gateway stops serving that key, and the owner is told in Slack." },
       { title: "The owner investigates", body: "Spend by key and request shows the loop, and the cap is raised only when the fix is in." },

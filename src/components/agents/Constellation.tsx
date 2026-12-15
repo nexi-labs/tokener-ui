@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import NextLink from "next/link";
 import { Activity, AlertTriangle, ChevronDown, ChevronUp, Cloud, ClipboardList, Eye, Hammer, Hourglass, Layers as Stack, Maximize, Maximize2, Minimize2, Moon, Network, Pause, Plug, RotateCcw, Search, ShieldAlert, ShieldCheck, Sun, Waypoints, X, ZoomIn, ZoomOut } from "lucide-react";
@@ -23,7 +24,8 @@ import { describeWhen } from "@/lib/agents/mesh";
 import { assess, bucketOf, memberCounts, type Bucket, type Posture } from "@/lib/agents/network";
 import { postureColor } from "./NetworkBits";
 import { ConstellationPanel, type Selection } from "./ConstellationPanel";
-import { BandBox, LIVE_COLOR, ResourceNode, resourcePath } from "./ConstellationResources";
+import { BandBox, LIVE_COLOR, RES_COLOR, ResourceNode, resourcePath } from "./ConstellationResources";
+import { useLifecycle, type Fx } from "./useLifecycle";
 
 const CLOUD = "__cloud";
 const MIN_K = 0.2, MAX_K = 3;
@@ -35,6 +37,10 @@ const LEGEND_W = 262, PANEL_W = 444;
 
 type View = { x: number; y: number; k: number };
 type Hover = { kind: "agent" | "link" | "group" | "exposure" | "cloud" | "resource" | "band"; id: string } | null;
+
+/** Every agent has a colour of its own, used for its bubble and for its glow while it works. None of them is the red, amber or green that mean a state. */
+const AGENT_COLORS = ["#2563EB", "#7C3AED", "#0891B2", "#0D9488", "#4F46E5", "#C026D3", "#65A30D", "#0369A1"];
+const agentColor = (id: string) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AGENT_COLORS[h % AGENT_COLORS.length]; };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const ink = "rgb(var(--c-text-primary))";
@@ -67,6 +73,7 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
   const toggleDark = () => setDark((d) => { const n = !d; try { localStorage.setItem("tok.constellation.dark", n ? "1" : "0"); } catch { /* storage unavailable */ } return n; });
   const fitted = useRef(false);
   const pointer = useRef({ x: 0, y: 0 });
+  const lastPos = useRef<Record<string, Pt>>({});
 
   useEffect(() => { const m = window.matchMedia("(prefers-reduced-motion: reduce)"); setReduced(m.matches); const f = () => setReduced(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
 
@@ -74,6 +81,7 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
   const all = useMemo(() => agents.filter((a) => layers.retired || a.state !== "retired"), [agents, layers.retired]);
   const base = useMemo(() => layout(all, PREFERRED), [all]);
   const pos = useMemo(() => ({ ...base.pos, ...moved }), [base, moved]);
+  Object.assign(lastPos.current, pos);
   const cloud = moved[CLOUD] ?? base.cloud;
   // Connections, channels and RAG indexes that agents use, laid out in bands to the right of the departments.
   const use = useMemo(() => usage(all, hub), [all, hub]);
@@ -89,6 +97,8 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
   const departments = useMemo(() => [...new Set(all.map((a) => a.department))].sort(), [all]);
 
   const health = useMemo(() => new Map(agents.map((a) => [a.id, healthOf(a)])), [agents]);
+  // What just happened to an agent (registered, shut down, brought back, failing), so it can be shown as it happens.
+  const fx = useLifecycle(agents, healthOf);
   const applied = useMemo(() => new Map(agents.map((a) => [a.id, policiesFor(a, policies)])), [agents, policies]);
   const expOf = useMemo(() => new Map(exposures.map((e) => [e.agentId, e])), [exposures]);
 
@@ -119,6 +129,8 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
 
   // Live: recent traces replayed as activity, with the autoscaler running on the load they create.
   const flight = useLive({ enabled: liveOn && !isLive, agents: all, traces, only: trace });
+  const anyHop = liveOn && flight.frame.hops.size > 0;
+  const anyRes = liveOn && Object.keys(flight.frame.resources).length > 0;
   const byTitle = useMemo(() => new Map(agents.map((a) => [a.id, a.title])), [agents]);
   const deptPolicies = useMemo(() => new Map(boxes.map((b) => [b.name, policies.filter((p) => "department" in p.scope && p.scope.department === b.name && !off.policies.includes(p.kind))])), [boxes, policies, off.policies]);
 
@@ -266,6 +278,8 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
     security: shown.reduce((m, a) => { m[bucketOf(posture.get(a.id)!)]++; return m; }, { strong: 0, fair: 0, weak: 0, none: 0 } as Record<Bucket, number>),
   }), [links, shown, shownIds, applied, health, exposures, posture]);
 
+  /** A retired agent that stays on the canvas (Show retired) shuts down in place; a hidden one fades out as a ghost. */
+  const fxFor = (id: string, onCanvas: boolean): Fx | undefined => { const f = fx[id]; return f && f.kind === "vanish" && onCanvas ? { ...f, kind: "shutdown" } : f; };
   const selected = sel;
   // Entering or leaving full page changes the size of the canvas, so the agents are fitted again once it has resized.
   const firstFull = useRef(true); const latestFit = useRef(fit); latestFit.current = fit;
@@ -351,15 +365,17 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
               const inbound = e.roles.every((r) => r === "trigger"); const both = e.roles.includes("stream");
               const { d, mid } = resourcePath(from, to, inbound);
               const active = flight.frame.resources[e.nodeKey]?.agentId === e.agentId;
+              const rc = RES_COLOR[nodeBy.get(e.nodeKey)?.kind ?? "connection"];
               const dim = (focusId ? e.agentId !== focusId : resFocus ? e.nodeKey !== resFocus : hl ? true : match ? !match.has(e.agentId) : false);
               const tone = e.status === "problem" ? STATE_COLORS.failed : e.status === "warning" ? STATE_COLORS.waiting : null;
               const marker = both ? undefined : `url(#arrow-res${active ? "-on" : ""})`;
               const showLabel = !dim && (!!focusId || !!resFocus) && lod >= 1;
               return (
-                <g key={e.key} opacity={dim ? 0.1 : 1} pointerEvents="none">
-                  <path d={d} fill="none" stroke={active ? LIVE_COLOR : tone ?? "rgb(var(--c-text-tertiary))"} strokeWidth={active ? 2.8 : 1.5} strokeOpacity={active ? 1 : 0.7} strokeDasharray={tone && !active ? "2 6" : undefined} strokeLinecap="round" markerEnd={inbound ? undefined : marker} markerStart={inbound ? marker : undefined} />
-                  {active && <path d={d} fill="none" stroke={LIVE_COLOR} strokeWidth={2.8} className="tok-flow" strokeLinecap="round" />}
-                  {active && !reduced && [0, 0.45].map((t) => <circle key={t} r={4.5} fill={LIVE_COLOR}><animateMotion dur="1.1s" begin={`${t}s`} repeatCount="indefinite" path={d} /></circle>)}
+                <g key={e.key} opacity={dim ? 0.1 : anyRes && !active ? 0.45 : 1} pointerEvents="none">
+                  {active && <path d={d} fill="none" stroke={rc} strokeOpacity={0.2} strokeWidth={11} strokeLinecap="round" />}
+                  <path d={d} fill="none" stroke={active ? rc : tone ?? "rgb(var(--c-text-tertiary))"} strokeWidth={active ? 3.4 : 1.5} strokeOpacity={active ? 1 : 0.7} style={active ? { filter: "saturate(1.6) brightness(0.92)" } : undefined} strokeDasharray={tone && !active ? "2 6" : undefined} strokeLinecap="round" markerEnd={inbound ? undefined : marker} markerStart={inbound ? marker : undefined} />
+                  {active && <path d={d} fill="none" stroke={rc} strokeWidth={3.4} className="tok-flow" strokeLinecap="round" style={{ filter: "brightness(0.8) saturate(1.8)" }} />}
+                  {active && !reduced && [0, 0.45].map((t) => <circle key={t} r={4.8} fill={rc}><animateMotion dur="1.1s" begin={`${t}s`} repeatCount="indefinite" path={d} /></circle>)}
                   {showLabel && <g transform={`translate(${mid.x} ${mid.y}) scale(${u})`}><rect x={-46} y={-10} width={92} height={20} rx={10} fill={surface} stroke={border} strokeWidth={1.2} /><text textAnchor="middle" y={4} fontSize={10.5} fontWeight={600} fill={soft}>{e.tools[0] ?? ROLE_LABEL[e.roles[0]]}</text></g>}
                 </g>
               );
@@ -371,10 +387,11 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
               const isSel = sel?.kind === "link" && sel.id === l.id; const hot = hover?.kind === "link" && hover.id === l.id;
               const hop = flight.frame.hops.has(`${l.from}>${l.to}`);
               return (
-                <g key={l.id} opacity={dim ? 0.12 : l.measured ? 1 : 0.7}>
-                  <path d={d} fill="none" stroke={c} strokeWidth={w + (isSel || hot ? 1.6 : 0)} strokeDasharray={l.measured ? undefined : "3 6"} strokeLinecap="round" markerEnd={`url(#arrow-${l.protocol})`} />
+                <g key={l.id} opacity={dim ? 0.12 : hop ? 1 : anyHop ? 0.42 : l.measured ? 1 : 0.7}>
+                  {hop && <path d={d} fill="none" stroke={c} strokeOpacity={0.2} strokeWidth={w + 9} strokeLinecap="round" />}
+                  <path d={d} fill="none" stroke={c} strokeWidth={w + (isSel || hot ? 1.6 : 0) + (hop ? 1.8 : 0)} style={hop ? { filter: "saturate(1.7) brightness(0.9)" } : undefined} strokeDasharray={l.measured ? undefined : "3 6"} strokeLinecap="round" markerEnd={`url(#arrow-${l.protocol})`} />
                   <path data-kind="link" data-id={l.id} d={d} fill="none" stroke="transparent" strokeWidth={18} className="cursor-pointer" />
-                  {hop && <path d={d} fill="none" stroke={c} strokeWidth={w + 2.4} className="tok-flow" strokeLinecap="round" />}
+                  {hop && <path d={d} fill="none" stroke={c} strokeWidth={w + 3.4} className="tok-flow" strokeLinecap="round" style={{ filter: "brightness(0.8) saturate(1.8)" }} />}
                   {hop && !reduced && [0, 0.35, 0.7].map((t) => <circle key={t} r={5.5} fill={c} stroke={surface} strokeWidth={1.5}><animateMotion dur="1.2s" begin={`${t}s`} repeatCount="indefinite" path={d} /></circle>)}
                   {layers.traffic && !reduced && l.measured && !dim && Array.from({ length: l.messages24h > 1000 ? 3 : l.messages24h > 100 ? 2 : 1 }, (_, i) => (
                     <circle key={i} r={3.2} fill={c} opacity={liveOn ? 0.3 : 1}><animateMotion dur={`${clamp(9 - Math.log10(l.messages24h + 1) * 1.6, 2.5, 8)}s`} begin={`${i * 1.3}s`} repeatCount="indefinite" path={d} /></circle>
@@ -401,9 +418,14 @@ export function Constellation({ initialSelect, trace, onSwitchView, full, onTogg
 
             {/* agents */}
             {shown.map((a) => (
-              <AgentNode key={a.id} a={a} p={pos[a.id]} lod={lod} k={view.k} u={u} health={health.get(a.id)!} policies={applied.get(a.id)!.filter((p) => !off.policies.includes(p.kind))}
+              <AgentNode key={a.id} a={a} p={pos[a.id]} color={agentColor(a.id)} fx={fxFor(a.id, true)} replaying={liveOn} lod={lod} k={view.k} u={u} health={health.get(a.id)!} policies={applied.get(a.id)!.filter((p) => !off.policies.includes(p.kind))}
                 live={live[a.id]} phase={flight.frame.agents[a.id]} replicas={liveOn ? flight.replicas[a.id] : undefined} scaling={liveOn && flight.scaling[a.id] ? ((flight.events.find((x) => x.agentId === a.id)?.to ?? 0) > (flight.events.find((x) => x.agentId === a.id)?.from ?? 0) ? "up" : "down") : undefined} reduced={reduced} exposed={layers.exposure ? expOf.get(a.id) : undefined} security={layers.security ? posture.get(a.id) : undefined} netColor={layers.zones && a.network?.network ? netColor.get(a.network.network) : undefined} netName={networks.find((n) => n.id === a.network?.network)?.name} meshBadges={layers.meshBadges ? meshesOf.get(a.id) : undefined} labels={layers.labels} dim={agentDim(a)} selected={sel?.kind === "agent" && sel.id === a.id} hot={hover?.kind === "agent" && hover.id === a.id}
                 onKey={() => { setSel({ kind: "agent", id: a.id }); reveal(a.id); }} />
+            ))}
+
+            {/* an agent that was just retired and is hidden fades out where it stood, instead of disappearing at once */}
+            {agents.filter((a) => fx[a.id]?.kind === "vanish" && !shownIds.has(a.id) && lastPos.current[a.id]).map((a) => (
+              <AgentNode key={"gone-" + a.id} a={a} p={lastPos.current[a.id]} color={agentColor(a.id)} fx={fx[a.id]} replaying={false} lod={lod} k={view.k} u={u} health="retired" policies={[]} reduced={reduced} labels={layers.labels} dim={false} selected={false} hot={false} onKey={() => undefined} />
             ))}
 
             {/* the resources themselves, above the lines */}
@@ -464,8 +486,8 @@ function Tool({ label, onClick, children, disabled }: { label: string; onClick: 
 
 // ---------------------------------------------------------------------------------------------------------------------------------------
 
-function AgentNode({ a, p, lod, k, u, health, policies, live, phase, replicas, scaling, reduced, exposed, security, netColor, netName, meshBadges, labels, dim, selected, hot, onKey }: {
-  a: Agent; p: Pt; lod: number; k: number; u: number; health: Health; policies: AppliedPolicy[]; live?: { running: number; queued: number; pendingApprovals: number }; phase?: AgentFrame; replicas?: number; scaling?: "up" | "down"; reduced: boolean; exposed?: Exposure; security?: Posture; netColor?: string; netName?: string; meshBadges?: { id: string; name: string; color: string }[];
+function AgentNode({ a, p, color, fx, replaying, lod, k, u, health, policies, live, phase, replicas, scaling, reduced, exposed, security, netColor, netName, meshBadges, labels, dim, selected, hot, onKey }: {
+  a: Agent; p: Pt; color: string; fx?: Fx; replaying: boolean; lod: number; k: number; u: number; health: Health; policies: AppliedPolicy[]; live?: { running: number; queued: number; pendingApprovals: number }; phase?: AgentFrame; replicas?: number; scaling?: "up" | "down"; reduced: boolean; exposed?: Exposure; security?: Posture; netColor?: string; netName?: string; meshBadges?: { id: string; name: string; color: string }[];
   labels: boolean; dim: boolean; selected: boolean; hot: boolean; onKey: () => void;
 }) {
   const adapter = ADAPTER_BY_ID[a.framework];
@@ -478,7 +500,13 @@ function AgentNode({ a, p, lod, k, u, health, policies, live, phase, replicas, s
   );
   const D = (R + RING + 1) * 0.7071;
   const showAll = lod >= 1;
-  const ph = phase?.phase ?? "idle"; const tone = ph === "running" ? LIVE_COLOR : ph === "waiting" ? STATE_COLORS.waiting : ph === "error" ? STATE_COLORS.failed : null;
+  const ph = phase?.phase ?? "idle"; const tone = ph === "running" ? color : ph === "waiting" ? STATE_COLORS.waiting : ph === "error" ? STATE_COLORS.failed : null;
+  // Working: the bubble trembles and glows in its own colour. A replayed run drives this while Live is on, otherwise the runs the service reports.
+  const operating = !reduced && a.state === "active" && (ph === "running" || (!replaying && (live?.running ?? 0) > 0));
+  const fk = fx?.kind;
+  const bodyFx = fk === "register" ? "tok-pop" : fk === "shutdown" ? "tok-down" : fk === "vanish" ? "tok-vanish" : fk === "resume" ? "tok-up" : fk === "fail" || (ph === "error" && !reduced) ? "tok-shake" : operating ? "tok-vibrate" : undefined;
+  const gid = `bub-${a.id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const alarm = !reduced && a.state === "active" && health === "failing";
   const stateText = ph === "idle" ? HEALTH_LABEL[health] : `${HEALTH_LABEL[health]}, ${phase?.doing ?? ph}`;
   return (
     <g data-kind="agent" data-id={a.id} transform={`translate(${p.x} ${p.y})`} opacity={dim ? 0.22 : 1} className="cursor-pointer outline-none [&:focus-visible>circle.focus]:stroke-[3]"
@@ -489,6 +517,10 @@ function AgentNode({ a, p, lod, k, u, health, policies, live, phase, replicas, s
       {tone && !reduced && <circle className={ph === "waiting" ? "tok-ping-slow" : "tok-ping"} r={R + RING} fill="none" stroke={tone} strokeWidth={4} pointerEvents="none" />}
       {tone && <circle r={R + RING + 6} fill="none" stroke={tone} strokeWidth={2.4} strokeLinecap="round" strokeDasharray={ph === "running" ? "16 12" : ph === "waiting" ? "3 7" : undefined} className={ph === "running" && !reduced ? "tok-spin" : undefined} pointerEvents="none" />}
       {scaling && !reduced && [0, 1].map((i) => <circle key={i} className="tok-ping-slow" style={{ animationDelay: `${i * 0.9}s` }} r={R + RING + 4} fill="none" stroke="#02F5A1" strokeWidth={5} pointerEvents="none" />)}
+      <defs><radialGradient id={gid} cx=".35" cy=".3" r=".85"><stop offset="0" stopColor={color} stopOpacity={operating ? 0.34 : 0.2} /><stop offset=".7" stopColor={color} stopOpacity={0.07} /><stop offset="1" stopColor={color} stopOpacity={0.16} /></radialGradient></defs>
+      {alarm && <circle className="tok-alarm" r={R + RING + 5} fill="none" stroke={STATE_COLORS.failed} strokeWidth={2.4} pointerEvents="none" />}
+      <g className={operating && !fk ? "tok-glow" : undefined} style={operating && !fk ? ({ "--g": color } as React.CSSProperties) : undefined}>
+      <g className={bodyFx}>
       {/* the policies around the agent: one dashed arc each. Long dashes are enforced, dots are advisory because tok∑ner cannot enforce them */}
       {policies.length > 0 && policies.map((pol, i) => {
         const n = policies.length; const span = 360 / n; const from = i * span + 7; const to = (i + 1) * span - 7;
@@ -499,10 +531,27 @@ function AgentNode({ a, p, lod, k, u, health, policies, live, phase, replicas, s
       {segs.length === 0 && <circle r={rr} fill="none" stroke={HEALTH_COLOR[health]} strokeWidth={RING} strokeDasharray={health === "unmeasured" ? "3 5" : undefined} opacity={health === "suspended" ? 0.7 : 0.9} />}
       {segs.length === 1 && <circle r={rr} fill="none" stroke={segs[0].color} strokeWidth={RING} />}
       {segs.length > 1 && segs.map((s) => { const from = at * 360 + gap / 2; at += s.share; const to = at * 360 - gap / 2; return <path key={s.kind} d={arc(0, 0, rr, from, Math.max(to, from + 1.5))} fill="none" stroke={s.color} strokeWidth={RING} strokeLinecap="butt" />; })}
-      <circle r={R} fill={surface} stroke={border} strokeWidth={1.2} />
+      <circle r={R} fill={surface} stroke={operating ? color : border} strokeWidth={operating ? 2.2 : 1.2} />
+      <circle r={R} fill={`url(#${gid})`} pointerEvents="none" />
+      <ellipse cx={-R * 0.34} cy={-R * 0.44} rx={R * 0.3} ry={R * 0.14} transform={`rotate(-32 ${-R * 0.34} ${-R * 0.44})`} fill="#fff" opacity={0.6} className="tok-hl" pointerEvents="none" />
       {tone && <circle r={R - 1} fill={tone} opacity={0.12} pointerEvents="none" />}
       <foreignObject x={-14} y={-14} width={28} height={28} pointerEvents="none"><div className="grid place-items-center h-7 w-7">{adapter ? <NodeIcon icon={adapter.icon} size={26} /> : <Plug size={24} />}</div></foreignObject>
 
+      </g>
+      </g>
+      {/* what just happened, drawn outside the bubble so it does not shake or shrink with it */}
+      {fk === "register" && !reduced && <><circle className="tok-states" r={R + RING + 9} fill="none" strokeWidth={4} pointerEvents="none" /><circle className="tok-ping-slow" r={R + RING} fill="none" stroke={color} strokeWidth={4} pointerEvents="none" /></>}
+      {fk === "shutdown" && !reduced && <circle className="tok-implode" r={R + RING + 12} fill="none" stroke="#9CA3AF" strokeWidth={3} pointerEvents="none" />}
+      {fk === "vanish" && !reduced && <circle className="tok-implode" r={R + RING + 12} fill="none" stroke="#9CA3AF" strokeWidth={3} pointerEvents="none" />}
+      {fk === "resume" && !reduced && [0, 0.4].map((i) => <circle key={i} className="tok-ping-x3" style={{ animationDelay: `${i}s` }} r={R + RING} fill="none" stroke={STATE_COLORS.ok} strokeWidth={4} pointerEvents="none" />)}
+      {fk === "fail" && !reduced && <><circle className="tok-flash" r={R + 2} fill={STATE_COLORS.failed} pointerEvents="none" /><circle className="tok-ping-x3" r={R + RING} fill="none" stroke={STATE_COLORS.failed} strokeWidth={4} pointerEvents="none" /></>}
+      {fk && (
+        <g transform={`translate(0 ${-(R + RING + 26 * u)}) scale(${u})`} pointerEvents="none" className={fk === "register" ? undefined : "tok-fade-in"}>
+          <rect x={-62} y={-11} width={124} height={22} rx={11} className={fk === "register" ? "tok-states-fill" : undefined} fill={fk === "fail" ? STATE_COLORS.failed : fk === "resume" ? "#059669" : "#6B7280"} />
+          {fk === "register" ? <g fontSize={11.5} fontWeight={600} fill="#fff" textAnchor="middle"><text className="tok-stage-1" y={4}>Registering</text><text className="tok-stage-2" y={4}>Checking policy</text><text className="tok-stage-3" y={4}>Verifying</text><text className="tok-stage-4" y={4}>Active</text></g>
+            : <text textAnchor="middle" y={4} fontSize={11.5} fontWeight={600} fill="#fff">{fk === "fail" ? "Failed" : fk === "resume" ? "Starting up" : fk === "vanish" ? "Retired" : "Shutting down"}</text>}
+        </g>
+      )}
       {showAll && dec(-D, -D, a.control === "governed" ? <ShieldCheck x={-6} y={-6} size={12} strokeWidth={2.2} color={STATE_COLORS.ok} /> : a.control === "observed" ? <Eye x={-6} y={-6} size={12} strokeWidth={2.2} color="#2563EB" /> : <ClipboardList x={-6} y={-6} size={12} strokeWidth={2.2} color={faint} />)}
       {showAll && exposed && dec(D, -D, <Cloud x={-6.5} y={-6.5} size={13} strokeWidth={2.2} color={exposed.auth === "none" ? STATE_COLORS.failed : ink} />, exposed.auth === "none" ? STATE_COLORS.failed : undefined)}
       {showAll && a.state === "suspended" && dec(-D, D, <Pause x={-6} y={-6} size={12} strokeWidth={2.4} color={soft} />)}

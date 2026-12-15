@@ -214,3 +214,59 @@ body {
 .tok-slide-in { animation: tok-slide-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes tok-fade-in { from { opacity: 0; } to { opacity: 1; } }
 .tok-fade-in { animation: tok-fade-in 0.5s ease both; }
+
+/* Constellation: agents and resources as bubbles. These follow the reduced-motion setting (the global override above collapses them). */
+/* Working: a fast, small tremble, and a glow in the node's own colour (--g) that breathes. */
+@keyframes tok-vibrate {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(-1.2px, 0.6px) rotate(-0.35deg); }
+  35% { transform: translate(1.1px, -0.9px) rotate(0.3deg); }
+  55% { transform: translate(-0.8px, -1px) rotate(-0.2deg); }
+  75% { transform: translate(1px, 0.8px) rotate(0.35deg); }
+}
+.tok-vibrate { transform-box: fill-box; transform-origin: center; animation: tok-vibrate 0.2s linear infinite; }
+@keyframes tok-glow {
+  0%, 100% { filter: drop-shadow(0 0 3px var(--g)) drop-shadow(0 0 8px var(--g)); }
+  50% { filter: drop-shadow(0 0 6px var(--g)) drop-shadow(0 0 20px var(--g)); }
+}
+.tok-glow { animation: tok-glow 1.5s ease-in-out infinite; }
+/* Failing: a hard shake with a red flash, then a slow red alarm. */
+@keyframes tok-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-3.4px, 1px) rotate(-1.2deg); }
+  40% { transform: translate(3px, -1.4px) rotate(1deg); }
+  60% { transform: translate(-2.6px, -1px) rotate(-0.8deg); }
+  80% { transform: translate(3.2px, 1.2px) rotate(1.2deg); }
+}
+.tok-shake { transform-box: fill-box; transform-origin: center; animation: tok-shake 0.1s linear 14; }
+@keyframes tok-flash { 0%, 100% { opacity: 0; } 50% { opacity: 0.42; } }
+.tok-flash { animation: tok-flash 0.4s ease-in-out 6; }
+@keyframes tok-alarm { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.8; } }
+.tok-alarm { animation: tok-alarm 1.8s ease-in-out infinite; }
+.tok-ping-x3 { transform-box: fill-box; transform-origin: center; animation: tok-ping 0.9s ease-out 3; }
+/* Registered: it pops in, its ring moves through the states, and a chip names each one. */
+@keyframes tok-pop { 0% { transform: scale(0.1); opacity: 0; } 55% { transform: scale(1.14); opacity: 1; } 78% { transform: scale(0.96); } 100% { transform: scale(1); opacity: 1; } }
+.tok-pop { transform-box: fill-box; transform-origin: center; animation: tok-pop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes tok-states { 0%, 8% { stroke: #9CA3AF; } 26%, 36% { stroke: #F59E0B; } 54%, 64% { stroke: #2563EB; } 82%, 100% { stroke: #10B981; } }
+.tok-states { animation: tok-states 3.2s ease-in-out both; }
+@keyframes tok-states-fill { 0%, 8% { fill: #6B7280; } 26%, 36% { fill: #D97706; } 54%, 64% { fill: #2563EB; } 82%, 100% { fill: #059669; } }
+.tok-states-fill { animation: tok-states-fill 3.2s ease-in-out both; }
+@keyframes tok-stage-1 { 0% { opacity: 0; } 4%, 22% { opacity: 1; } 26%, 100% { opacity: 0; } }
+@keyframes tok-stage-2 { 0%, 26% { opacity: 0; } 30%, 48% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes tok-stage-3 { 0%, 52% { opacity: 0; } 56%, 74% { opacity: 1; } 78%, 100% { opacity: 0; } }
+@keyframes tok-stage-4 { 0%, 78% { opacity: 0; } 82%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.tok-stage-1 { animation: tok-stage-1 3.2s linear both; }
+.tok-stage-2 { animation: tok-stage-2 3.2s linear both; }
+.tok-stage-3 { animation: tok-stage-3 3.2s linear both; }
+.tok-stage-4 { animation: tok-stage-4 3.2s linear both; }
+/* Shutting down: it loses its glow and colour, shrinks a little and a ring closes in on it. A retired one fades away. */
+@keyframes tok-down { 0% { transform: scale(1); filter: none; opacity: 1; } 25% { transform: scale(1.05); } 100% { transform: scale(0.9); filter: grayscale(1) brightness(1.05); opacity: 0.7; } }
+.tok-down { transform-box: fill-box; transform-origin: center; animation: tok-down 1.4s ease-in both; }
+@keyframes tok-vanish { 0% { transform: scale(1); filter: none; opacity: 1; } 100% { transform: scale(0.6); filter: grayscale(1); opacity: 0; } }
+.tok-vanish { transform-box: fill-box; transform-origin: center; animation: tok-vanish 1.6s ease-in both; }
+@keyframes tok-implode { 0% { transform: scale(1.7); opacity: 0.7; } 100% { transform: scale(0.85); opacity: 0; } }
+.tok-implode { transform-box: fill-box; transform-origin: center; animation: tok-implode 1.2s ease-in 2; }
+@keyframes tok-up { 0% { transform: scale(0.88); filter: grayscale(1); opacity: 0.6; } 60% { transform: scale(1.06); filter: none; opacity: 1; } 100% { transform: scale(1); } }
+.tok-up { transform-box: fill-box; transform-origin: center; animation: tok-up 1.2s ease-out both; }
+
+.tok-dark .tok-hl { opacity: 0.2; }

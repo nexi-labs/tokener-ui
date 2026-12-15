@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { SECTIONS } from "@/lib/docs/registry";
 import { DocsSearch } from "@/components/docs/DocsSearch";
 import { InfraSkyline } from "@/components/site/hw/InfraSkyline";
+import { HeroField } from "@/components/site/HeroField";
 import { RackScene } from "@/components/site/hw/RackScene";
 import { ChipBadge, HW_ICONS, type HwName } from "@/components/site/hw/icons";
 
@@ -23,14 +24,15 @@ export default function DocsHome() {
   const pages = SECTIONS.reduce((n, s) => n + s.pages.length, 0);
   return (
     <div className="px-4 sm:px-8 lg:px-12 py-10 lg:py-14 max-w-[1180px]">
-      <div className="grid lg:grid-cols-[1fr_0.9fr] gap-8 items-center">
-        <div>
+      <div className="relative grid lg:grid-cols-[1fr_0.9fr] gap-8 items-center">
+        <HeroField spots={[{ x: 0.8, y: 0.35, k: 0.7 }, { x: 0.5, y: 0.04, k: 0.4 }]} />
+        <div className="relative">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent-700 mb-4">Documentation</p>
         <h1 className="text-[2.4rem] sm:text-[3rem] leading-[1.06] font-semibold tracking-[-0.03em] text-text-primary max-w-[18ch]">How to use every part of tok∑ner</h1>
         <p className="text-lg leading-relaxed text-text-secondary mt-4 max-w-[58ch]">{pages} guides, each with screenshots of the console, diagrams of how the feature works and, where it helps, something to try. The screenshots use a sample workspace and the sample user James Doe.</p>
         <div className="mt-7 max-w-xl"><DocsSearch large /></div>
         </div>
-        <RackScene interactive={false} className="hidden lg:block w-full max-w-[470px] mx-auto" />
+        <RackScene interactive={false} className="relative hidden lg:block w-full max-w-[470px] mx-auto" />
       </div>
       <div aria-hidden className="relative mt-10 h-[104px] overflow-hidden rounded-xl border border-border bg-surface-subtle">
         <div className="absolute inset-x-0 bottom-0"><InfraSkyline tone="light" seed={2} /></div>

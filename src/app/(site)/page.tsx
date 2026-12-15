@@ -85,7 +85,7 @@ export default function HomePage() {
   return (
     <>
       <section className="bg-surface relative overflow-hidden">
-        <HeroField ambient />
+        <HeroField spots={[{ x: 0.14, y: 0.26, k: 0.75 }, { x: 0.52, y: 0.07, k: 0.5 }, { x: 0.05, y: 0.8, k: 0.45 }]} />
         <div aria-hidden className="absolute inset-x-0 bottom-0"><InfraSkyline tone="light" seed={3} /></div>
         <Container className="relative pt-14 sm:pt-20 pb-40 sm:pb-52 grid lg:grid-cols-[0.82fr_1.18fr] gap-6 lg:gap-4 items-center">
           <div>

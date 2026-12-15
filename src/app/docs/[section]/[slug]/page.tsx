@@ -6,6 +6,7 @@ import { Blocks } from "@/components/docs/Blocks";
 import { Inline } from "@/components/docs/Inline";
 import { Toc } from "@/components/docs/Toc";
 import { HwArt, SECTION_ART } from "@/components/site/hw/HwArt";
+import { HeroField } from "@/components/site/HeroField";
 import { InfraSkyline } from "@/components/site/hw/InfraSkyline";
 import { SECTIONS } from "@/lib/docs/registry";
 
@@ -20,6 +21,12 @@ export async function generateMetadata({ params }: P) {
 }
 
 const ROLE: Record<string, string> = { viewer: "Any role can read this", developer: "Developers and above can change things here", approver: "Approvers and above can change things here", admin: "Admins can change things here", operator: "Platform operators only" };
+
+/** Each page gets its own places for the dotted patches, worked out from its address, so no two pages look the same. */
+function fieldSpots(href: string) {
+  let h = 0; for (const ch of href) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return [{ x: 0.08 + (h % 84) / 100, y: 0.3 + ((h >> 2) % 40) / 100, k: 0.8 }, { x: 0.08 + ((h * 7) % 84) / 100, y: 0.25 + ((h >> 3) % 40) / 100, k: 0.55 }];
+}
 
 export default async function DocPage({ params }: P) {
   const { section, slug } = await params; const f = find(section, slug);
@@ -41,6 +48,7 @@ export default async function DocPage({ params }: P) {
           <div className="hidden lg:block w-[300px] shrink-0 mt-5"><HwArt kind={SECTION_ART[f.section.id] ?? "gpu"} /></div>
         </div>
         <div aria-hidden className="relative mt-7 h-[88px] overflow-hidden rounded-xl border border-border bg-surface-subtle">
+          <HeroField spots={fieldSpots(f.href)} />
           <div className="absolute inset-x-0 bottom-0"><InfraSkyline tone="light" labels={false} seed={3 + SECTIONS.findIndex((x) => x.id === f.section.id)} /></div>
         </div>
         <div className="mt-6"><Blocks blocks={f.page.blocks} /></div>

@@ -41,6 +41,7 @@ export const AGENTS: DocSection = {
       role: "viewer",
       blocks: [
         { t: "p", text: "Constellation draws each agent as a node and each connection between agents as a line. It shows which agents talk to which, over which protocol, and which agents can be called from outside the organization." },
+        { t: "p", text: "Each agent is a bubble in a colour of its own. While a run is in progress the bubble trembles and glows in that colour, and the lines the work travels along grow brighter while the others fade back. Connections, channels and RAG indexes do the same when an agent uses them. A new agent arrives with its ring moving from grey through amber and blue to green as it is registered, checked and verified. An agent that is suspended or retired closes down and loses its colour, and one that fails shakes and flashes red. Turn **Live** on to watch recent runs replay." },
         { t: "shot", src: "agents-constellation", alt: "The Constellation map with departments as boxes, agents as nodes and lines between them, and a legend on the left", caption: "Departments are boxes. Lines are coloured by the protocol the agents use." },
         { t: "h2", text: "Read the map" },
         { t: "list", items: [

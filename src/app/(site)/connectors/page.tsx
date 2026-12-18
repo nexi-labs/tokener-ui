@@ -18,7 +18,7 @@ export default function ConnectorsPage() {
         <LinkButton href="/developers/docs" variant="ghost-dark">Read the docs</LinkButton>
       </PageHero>
 
-      <section className="bg-ink-800 border-b border-white/10 py-14 sm:py-20">
+      <section className="bg-ink-800 border-b border-white/10 py-12 sm:py-16">
         <Container>
           <Eyebrow dark>How it fits</Eyebrow>
           <H2 dark>One endpoint in front, every provider behind.</H2>
@@ -26,11 +26,11 @@ export default function ConnectorsPage() {
         </Container>
       </section>
 
-      <section className="py-14 sm:py-20">
+      <section className="py-12 sm:py-16">
         <Container><ConnectorsExplorer /></Container>
       </section>
 
-      <section className="py-14 sm:py-20 bg-surface-subtle border-y border-border">
+      <section className="py-12 sm:py-16 bg-surface-subtle border-y border-border">
         <Container>
           <Eyebrow>Not on the list</Eyebrow>
           <H2>Bring your own, through a contract that stays small.</H2>

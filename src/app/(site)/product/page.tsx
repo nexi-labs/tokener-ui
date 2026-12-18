@@ -13,7 +13,7 @@ export default function ProductPage() {
         title="One control plane for the AI you call and the AI you run."
         lead="Every product shares one identity, one policy layer and one audit trail."
       />
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="flex flex-col gap-20">
           {PRODUCTS.map((p, i) => {
             const Icon = p.icon;

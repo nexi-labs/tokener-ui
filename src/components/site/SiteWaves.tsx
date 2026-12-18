@@ -165,7 +165,7 @@ export function SiteWaves() {
           return (
             <span key={i} title="" className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${k.x * 100}%`, top: `${k.y * 100}%` }}>
               <span
-                className={`grid place-items-center rounded-xl border border-white/80 bg-white/50 backdrop-blur-[2px] shadow-[0_10px_28px_-14px_rgba(7,25,30,0.28)] ${i % 4 === 1 ? "text-accent-700/60" : "text-ink-800/30"}`}
+                className={`grid place-items-center rounded-xl border border-white/80 bg-white/70 shadow-md ${i % 4 === 1 ? "text-accent-700/60" : "text-ink-800/30"}`}
                 style={{ width: k.size, height: k.size }}
               >
                 {m.kind === "brand"

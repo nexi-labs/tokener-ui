@@ -79,7 +79,7 @@ export function NetworkCanvas({ network, onEdit }: { network: AgentNetwork | nul
           {edges.map((e) => { const a = geo.pts.get(e.from), b = geo.pts.get(e.to); if (!a || !b) return null; return <path key={e.id} d={curve(a.r, b.l)} fill="none" stroke={TONE[e.tone]} strokeOpacity={0.55} strokeWidth={1.6} strokeDasharray={e.dashed ? "4 4" : undefined} />; })}
         </svg>
 
-        {["How callers arrive", noNet ? "Outside every network" : "The network", "Agents", "What each may call"].map((h, i) => <div key={h} className="text-[11px] font-medium uppercase tracking-wide text-text-tertiary" style={{ gridColumn: i + 1, gridRow: 1 }}>{h}</div>)}
+        {["How clients connect", noNet ? "Not in any network" : "The network", "Agents", "What each may call"].map((h, i) => <div key={h} className="text-[11px] font-medium uppercase tracking-wide text-text-tertiary" style={{ gridColumn: i + 1, gridRow: 1 }}>{h}</div>)}
 
         {model.entries.map((e, i) => (
           <div key={e.id} style={{ gridColumn: 1, gridRow: i + 2 }} className="flex justify-end">

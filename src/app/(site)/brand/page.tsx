@@ -60,7 +60,7 @@ export default function BrandPage() {
   return (
     <>
       <PageHero eyebrow="Brand" title="The tokener logo, in every version." lead="Use the files as they are. Do not recolor, stretch, rotate the Sigma, or redraw the letters." />
-      <section className="py-16 sm:py-20">
+      <section className="py-12 sm:py-16">
         <Container>
           <Group title="Long logo" items={WORD} />
           <Group title="Short logo and Sigma" items={MARK} />

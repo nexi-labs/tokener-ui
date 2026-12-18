@@ -33,7 +33,7 @@ const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /** Everything that changes between the black and the light canvas. */
 const THEMES = {
-  dark: { bg: "#000", label: "#F2F5F7", dim: "#AEB8C0", edge: "#6B7480", edgeA: 0.42, resFill: "#05070A", res: { ready: "#7B8794", warning: "#FFC857", problem: "#FF5C6C" }, icon: "#05080C", rim: "rgba(255,255,255,0.4)", sel: "#FFFFFF", glow: true, halo: 0.07, haloLine: 0.28, haloGrey: "#8A94A0" },
+  dark: { bg: "#000", label: "#F2F5F7", dim: "#AEB8C0", edge: "#6B7480", edgeA: 0.42, resFill: "#05070A", res: { ready: "#7B8794", warning: "#FFC857", problem: "#FF5C6C" }, icon: "#05080C", rim: "rgba(255,255,255,0.4)", sel: "#FFFFFF", glow: false, halo: 0.07, haloLine: 0.28, haloGrey: "#8A94A0" },
   light: { bg: "#F5F6F8", label: "#10161C", dim: "#56616B", edge: "#7C8794", edgeA: 0.5, resFill: "#FFFFFF", res: { ready: "#7C8794", warning: "#C98A06", problem: "#D1343F" }, icon: "#0A0F14", rim: "rgba(0,0,0,0.22)", sel: "#10161C", glow: false, halo: 0.1, haloLine: 0.4, haloGrey: "#7C8794" },
 } as const;
 

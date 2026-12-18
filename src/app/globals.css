@@ -90,6 +90,42 @@
   color: rgb(var(--c-text-primary));
 }
 
+/*
+ * Flat design with depth. Surfaces are solid colours with crisp borders: no blur, no glow, no soft shadows. Depth comes from drawing a raised thing as a flat face
+ * with a solid edge under it (--slab), which reads as a slab you could press, the same way the isometric illustrations are built from flat faces.
+ * --slab is declared wherever the border tokens are redefined, because a custom property is resolved where it is declared and not where it is used.
+ */
+:root, .tok-site { --slab: rgb(var(--c-border-strong)); }
+.tok-dark { --slab: rgba(0, 0, 0, 0.75); }
+/* On a dark band the edge is a darker shade of the band, not a pale line. */
+.bg-ink-700, .bg-ink-800, .bg-ink-900, .bg-emph { --slab: rgba(0, 0, 0, 0.55); }
+
+/* Frosted glass is a blur effect, so it goes. The surfaces that used it are already almost solid. */
+[class*="backdrop-blur"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/*
+ * Every top-level bordered panel (a card, a tile, a figure) sits on its edge. Panels inside a panel stay flat so the slabs do not pile up.
+ * A panel that is a link or a button lifts when pointed at and sinks when pressed.
+ */
+.tok-site :is(.rounded-lg, .rounded-xl, .rounded-2xl).border:not(input, select, textarea, .border-transparent, .border-0):not(:is(.rounded-lg, .rounded-xl, .rounded-2xl).border *) {
+  box-shadow: 0 3px 0 0 var(--slab);
+}
+.tok-site :is(a, button):is(.rounded-lg, .rounded-xl, .rounded-2xl).border:not(.border-transparent, :disabled, [aria-disabled="true"], :is(.rounded-lg, .rounded-xl, .rounded-2xl).border *) {
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+.tok-site :is(a, button):is(.rounded-lg, .rounded-xl, .rounded-2xl).border:not(.border-transparent, :disabled, [aria-disabled="true"], :is(.rounded-lg, .rounded-xl, .rounded-2xl).border *):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 0 var(--slab);
+}
+.tok-site :is(a, button):is(.rounded-lg, .rounded-xl, .rounded-2xl).border:not(.border-transparent, :disabled, [aria-disabled="true"], :is(.rounded-lg, .rounded-xl, .rounded-2xl).border *):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--slab);
+}
+/* Buttons made with the shared components press the same way. */
+.tok-press { transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease; }
+.tok-press:hover:not(:disabled) { transform: translateY(-1px); }
+.tok-press:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 0 var(--press-edge, var(--slab)); }
+
 html,
 body {
   height: 100%;
@@ -214,9 +250,11 @@ body {
 .tok-slide-in { animation: tok-slide-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes tok-fade-in { from { opacity: 0; } to { opacity: 1; } }
 .tok-fade-in { animation: tok-fade-in 0.5s ease both; }
+@keyframes tok-focus-in { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: scale(1); } }
+.tok-focus-in { animation: tok-focus-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 
 /* Constellation: agents and resources as bubbles. These follow the reduced-motion setting (the global override above collapses them). */
-/* Working: a fast, small tremble, and a glow in the node's own colour (--g) that breathes. */
+/* Working: a fast, small tremble, and its splash deepens. */
 @keyframes tok-vibrate {
   0%, 100% { transform: translate(0, 0) rotate(0deg); }
   15% { transform: translate(-1.2px, 0.6px) rotate(-0.35deg); }
@@ -225,11 +263,6 @@ body {
   75% { transform: translate(1px, 0.8px) rotate(0.35deg); }
 }
 .tok-vibrate { transform-box: fill-box; transform-origin: center; animation: tok-vibrate 0.2s linear infinite; }
-@keyframes tok-glow {
-  0%, 100% { filter: drop-shadow(0 0 3px var(--g)) drop-shadow(0 0 8px var(--g)); }
-  50% { filter: drop-shadow(0 0 6px var(--g)) drop-shadow(0 0 20px var(--g)); }
-}
-.tok-glow { animation: tok-glow 1.5s ease-in-out infinite; }
 /* Failing: a hard shake with a red flash, then a slow red alarm. */
 @keyframes tok-shake {
   0%, 100% { transform: translate(0, 0) rotate(0deg); }
@@ -269,4 +302,3 @@ body {
 @keyframes tok-up { 0% { transform: scale(0.88); filter: grayscale(1); opacity: 0.6; } 60% { transform: scale(1.06); filter: none; opacity: 1; } 100% { transform: scale(1); } }
 .tok-up { transform-box: fill-box; transform-origin: center; animation: tok-up 1.2s ease-out both; }
 
-.tok-dark .tok-hl { opacity: 0.2; }

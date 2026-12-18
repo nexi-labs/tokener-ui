@@ -11,7 +11,7 @@ export default async function PricingPage() {
   return (
     <>
       <PageHero eyebrow="Pricing" title="Start free. Pay for what you use." lead="Free credit to start, no card. Then pay for usage, not seats." />
-      <section className="py-16 sm:py-20 -mt-1">
+      <section className="py-12 sm:py-16 -mt-1">
         <Container className="grid lg:grid-cols-3 gap-5 items-stretch">
           {TIERS.map((t) => (
             <div key={t.name} className={clsx("rounded-2xl border p-8 flex flex-col", t.featured ? "border-ink-800 border-2 shadow-popover" : "border-border")}>

@@ -37,7 +37,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
     <>
       <section className="bg-ink-800 relative overflow-hidden">
         <GridBackdrop />
-        <Container className="relative py-16 sm:py-24 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 items-center">
+        <Container className="relative py-12 sm:py-16 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 items-center">
           <div>
             <Eyebrow dark>{s.name}</Eyebrow>
             <h1 className="text-[2.1rem] sm:text-[2.9rem] leading-[1.1] font-semibold tracking-[-0.025em] text-text-inverse max-w-2xl">{s.headline}</h1>
@@ -52,7 +52,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
       </section>
 
       {c && (
-        <section className="py-16 sm:py-24">
+        <section className="py-12 sm:py-16">
           <Container className="grid lg:grid-cols-[0.8fr_1.2fr] gap-12">
             <div>
               <Eyebrow>Overview</Eyebrow>
@@ -66,7 +66,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
       )}
 
       {c && (
-        <section className="pb-16 sm:pb-24">
+        <section className="pb-12 sm:pb-16">
           <Container>
             <Eyebrow>The pressures</Eyebrow>
             <H2 className="text-[1.7rem] sm:text-[2.1rem] max-w-3xl">Why the usual approach stalls.</H2>
@@ -83,7 +83,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
       )}
 
       {flow && (
-        <section className="bg-ink-800 py-16 sm:py-20">
+        <section className="bg-ink-800 py-12 sm:py-16">
           <Container>
             <Eyebrow dark>How it fits</Eyebrow>
             <H2 dark>Where tokener sits in {s.name.toLowerCase()}.</H2>
@@ -94,7 +94,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
       )}
 
       {c && (
-        <section className="py-16 sm:py-24">
+        <section className="py-12 sm:py-16">
           <Container>
             <Eyebrow>What the platform does for you</Eyebrow>
             <H2 className="text-[1.7rem] sm:text-[2.1rem] max-w-3xl">Four capabilities, shaped for this sector.</H2>
@@ -112,7 +112,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
       )}
 
       {flagship && (
-        <section className="bg-ink-900 py-16 sm:py-20">
+        <section className="bg-ink-900 py-12 sm:py-16">
           <Container>
             <Eyebrow dark>Watch one run</Eyebrow>
             <H2 dark className="text-[1.7rem] sm:text-[2.1rem]">{flagship.title}</H2>
@@ -124,7 +124,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
       )}
 
       {deep && (
-        <section className="py-16 sm:py-24">
+        <section className="py-12 sm:py-16">
           <Container className="grid lg:grid-cols-[1.2fr_0.8fr] gap-12">
             <div>
               <Eyebrow>A typical flow</Eyebrow>
@@ -151,7 +151,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
       )}
 
       {cases.length > 0 && (
-        <section id="use-cases" className="py-16 sm:py-24 bg-surface-subtle border-y border-border scroll-mt-20">
+        <section id="use-cases" className="py-12 sm:py-16 bg-surface-subtle border-y border-border scroll-mt-20">
           <Container>
             <div className="flex items-end justify-between gap-4 mb-10">
               <div>
@@ -172,7 +172,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
       </section>
 
       {c && (
-        <section className="pb-16 sm:pb-24">
+        <section className="pb-12 sm:pb-16">
           <Container className="grid lg:grid-cols-2 gap-12">
             <div>
               <Eyebrow>Standards and requirements</Eyebrow>
@@ -204,7 +204,7 @@ export default async function SolutionDetail({ params }: { params: Promise<{ slu
       )}
 
       {c && (
-        <section className="py-16 sm:py-20 bg-surface-subtle border-t border-border">
+        <section className="py-12 sm:py-16 bg-surface-subtle border-t border-border">
           <Container className="grid lg:grid-cols-[0.8fr_1.2fr] gap-12">
             <div>
               <Eyebrow>Questions</Eyebrow>

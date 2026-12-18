@@ -62,7 +62,7 @@ export function ProviderButtons({ intent, organization, next, prepare, config }:
           const offline = cfg !== null && !cfg.providers.some((p) => p.id === id);
           return (
             <button key={id} type="button" onClick={() => go(id)} disabled={busy !== null || offline} title={offline ? `${LABELS[id]} sign-in is not configured on this installation` : undefined}
-              className="w-full h-11 rounded-md border border-border-strong bg-surface hover:bg-surface-subtle disabled:opacity-50 disabled:hover:bg-surface transition-colors flex items-center justify-center gap-2.5 text-sm font-medium text-text-primary">
+              className="tok-press shadow-[0_2px_0_0_var(--slab)] w-full h-11 rounded-md border border-border-strong bg-surface hover:bg-surface-subtle disabled:opacity-50 disabled:hover:bg-surface flex items-center justify-center gap-2.5 text-sm font-medium text-text-primary">
               {id === "google" ? <GoogleG size={18} /> : id === "microsoft" ? <MicrosoftLogo size={18} /> : <SimpleIcon icon={siGithub} size={18} />}
               {busy === id ? "Redirecting..." : `${verb} ${LABELS[id]}`}
             </button>

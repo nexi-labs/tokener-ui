@@ -9,10 +9,10 @@ export default function SolutionsPage() {
   return (
     <>
       <PageHero eyebrow="Solutions" title="Whatever you build, someone will ask how it is governed." lead="The same control plane, with different guardrails for each industry." />
-      <section className="pt-14 sm:pt-20">
+      <section className="pt-12 sm:pt-16">
         <Container><IndustryExplorer /></Container>
       </section>
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
           {SOLUTIONS.map((s) => {
             const Icon = s.icon;

@@ -18,7 +18,7 @@ export default async function UseCasesPage({ searchParams }: { searchParams: Pro
     <>
       <section className="bg-ink-800 relative overflow-hidden">
         <GridBackdrop />
-        <Container className="relative py-16 sm:py-24 grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
+        <Container className="relative py-12 sm:py-16 grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
           <div>
             <Eyebrow dark>Use cases</Eyebrow>
             <h1 className="text-[2.2rem] sm:text-5xl leading-[1.08] font-semibold tracking-[-0.025em] text-text-inverse max-w-2xl">How real operations run AI under control.</h1>
@@ -32,7 +32,7 @@ export default async function UseCasesPage({ searchParams }: { searchParams: Pro
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-start">
           <div>
             <Eyebrow>Retrieval and knowledge</Eyebrow>
@@ -52,7 +52,7 @@ export default async function UseCasesPage({ searchParams }: { searchParams: Pro
         </Container>
       </section>
 
-      <section id="all" className="py-16 sm:py-20 bg-surface-subtle border-y border-border scroll-mt-20">
+      <section id="all" className="py-12 sm:py-16 bg-surface-subtle border-y border-border scroll-mt-20">
         <Container>
           <Eyebrow>All use cases</Eyebrow>
           <H2 className="text-[1.7rem] sm:text-[2.1rem] mb-10">Pick your industry.</H2>

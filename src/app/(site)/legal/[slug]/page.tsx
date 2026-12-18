@@ -33,7 +33,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
         </Container>
       </div>
 
-      <section className="py-14 sm:py-20">
+      <section className="py-12 sm:py-16">
         <Container className="grid lg:grid-cols-[230px_minmax(0,720px)] gap-10 lg:gap-16 justify-center">
           <nav aria-label="On this page" className="hidden lg:block">
             <div className="sticky top-24">

@@ -42,7 +42,7 @@ export function compile(trace: Trace): Compiled {
 const VERB: Record<string, string> = {
   send_email: "Sending an email", send_sms: "Sending a text", notify_channel: "Posting a message", request_approval: "Asking for a decision", post_message: "Posting a message",
 };
-const KIND_DOING: Record<string, string> = { llm: "Thinking", tool: "Calling a tool", mcp: "Calling a tool", retrieval: "Searching knowledge", delegation: "Handing work on", memory: "Using memory", guardrail: "Checking policy", eval: "Scoring" };
+const KIND_DOING: Record<string, string> = { llm: "Thinking", tool: "Calling a tool", mcp: "Calling a tool", retrieval: "Searching knowledge", delegation: "Delegating", memory: "Using memory", guardrail: "Checking policy", eval: "Scoring" };
 
 /** What is going on at playback time t, in a trace compiled with `compile`. `agents` resolves peers named in hand-offs. */
 export function frameAt(c: Compiled, t: number, agents: Agent[]): Frame {
@@ -57,7 +57,7 @@ export function frameAt(c: Compiled, t: number, agents: Agent[]): Frame {
     if (span.status === "error" && (on || justFailed)) { bump(span.agentId, "error", "Failed"); }
     if (!on) continue;
     if (span.kind === "delegation") {
-      const peer = byName.get(String(span.attrs?.["peer.agent"] ?? "")); if (peer) { f.hops.add(`${span.agentId}>${peer}`); bump(span.agentId, "running", "Handing work on"); }
+      const peer = byName.get(String(span.attrs?.["peer.agent"] ?? "")); if (peer) { f.hops.add(`${span.agentId}>${peer}`); bump(span.agentId, "running", "Delegating"); }
       continue;
     }
     if (span.parent === null) { f.load[span.agentId] = (f.load[span.agentId] ?? 0) + 1; bump(span.agentId, "running"); continue; }

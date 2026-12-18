@@ -16,7 +16,7 @@ export default function StatusPage() {
   return (
     <>
       <PageHero eyebrow="Status" title="All systems operational." lead="The health of the gateway, the console and the API." />
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="max-w-[820px]">
           <div className="rounded-xl border border-border divide-y divide-border">
             {COMPONENTS.map(([n, u]) => (

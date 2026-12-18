@@ -50,7 +50,7 @@ export function FormAlert({ children, tone = "error" }: { children: React.ReactN
 
 export function SubmitButton({ busy, children, className }: { busy?: boolean; children: React.ReactNode; className?: string }) {
   return (
-    <button type="submit" disabled={busy} className={clsx("w-full h-11 rounded-md bg-ink-800 text-text-inverse font-medium text-sm hover:bg-ink-700 disabled:opacity-70 transition-colors inline-flex items-center justify-center gap-2", className)}>
+    <button type="submit" disabled={busy} className={clsx("tok-press shadow-[0_3px_0_0_rgba(0,0,0,0.55)] [--press-edge:rgba(0,0,0,0.55)] w-full h-11 rounded-md bg-ink-800 text-text-inverse font-medium text-sm hover:bg-ink-700 disabled:opacity-70 inline-flex items-center justify-center gap-2", className)}>
       {busy && <Loader2 size={15} className="animate-spin" />}{children}
     </button>
   );

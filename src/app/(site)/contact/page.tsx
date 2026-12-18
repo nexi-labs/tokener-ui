@@ -7,7 +7,7 @@ export default function ContactPage() {
   return (
     <>
       <PageHero eyebrow="Contact" title="Talk to the team." lead="Sales, security reviews, partnerships, and support all start here." />
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="grid lg:grid-cols-[1fr_1.2fr] gap-12">
           <div className="flex flex-col gap-6 text-sm">
             {[["Sales", "sales@tokener.io"], ["Security", "security@tokener.io"], ["Support", "support@tokener.io"], ["Careers", "careers@tokener.io"]].map(([l, e]) => (

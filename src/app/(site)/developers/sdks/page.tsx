@@ -11,7 +11,7 @@ const SDKS = [
 
 export default function SdksPage() {
   return (
-    <Container className="py-14 sm:py-20 max-w-[960px]">
+    <Container className="py-12 sm:py-16 max-w-[960px]">
       <Eyebrow>SDKs</Eyebrow>
       <H2>Generated from the spec, typed end to end.</H2>
       <p className="text-text-secondary mt-4 leading-relaxed max-w-2xl">

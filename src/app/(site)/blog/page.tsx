@@ -11,7 +11,7 @@ export default function BlogPage() {
   return (
     <>
       <PageHero eyebrow="Blog" title="Engineering notes and product updates." />
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container>
           <Link href={`/blog/${lead.slug}`} className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center rounded-2xl border border-border p-5 sm:p-8 hover:border-border-strong hover:shadow-card transition-all group">
             <IndustryArt kind={lead.art} caption={false} />

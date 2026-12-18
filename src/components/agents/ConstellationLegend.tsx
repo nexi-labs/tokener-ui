@@ -44,7 +44,7 @@ export function Legend({ off, setOff, layers, setLayers, counts, highlight, setH
           <div className={head}><span>Reach</span></div>
           <button type="button" aria-pressed={layers.exposure} className={clsx(row, !layers.exposure && "opacity-45")} onClick={() => setLayers({ ...layers, exposure: !layers.exposure })} {...hot({ type: "exposure", id: "exposure" })}
             title="Agents that can be called from outside the organisation.">
-            <span className="w-[26px] grid place-items-center"><Cloud size={16} /></span><span className={clsx("flex-1", !layers.exposure && "line-through")}>Exposed to the internet</span><span className="text-xs text-text-tertiary tabular-nums">{counts.exposed}</span>
+            <span className="w-[26px] grid place-items-center"><Cloud size={16} /></span><span className={clsx("flex-1", !layers.exposure && "line-through")}>Internet-facing</span><span className="text-xs text-text-tertiary tabular-nums">{counts.exposed}</span>
           </button>
 
           <div className={head}><span>Network security</span></div>
@@ -100,7 +100,7 @@ export function Legend({ off, setOff, layers, setLayers, counts, highlight, setH
             <Dot c={STATE_COLORS.ok} t="succeeded" /><Dot c={STATE_COLORS.waiting} t="waiting for a person" /><Dot c={STATE_COLORS.failed} t="failed" /></p>
 
           <div className={head}><span>While live</span></div>
-          {([["#2563EB", "Working, with what it is doing"], [STATE_COLORS.waiting, "Waiting for a person"], [STATE_COLORS.failed, "A step failed"], ["#02F5A1", "Replicas changing, count in a chip"]] as const).map(([c, t]) => (
+          {([["#2563EB", "Working, with what it is doing"], [STATE_COLORS.waiting, "Awaiting approval"], [STATE_COLORS.failed, "A step failed"], ["#02F5A1", "Replicas changing, count in a chip"]] as const).map(([c, t]) => (
             <div key={t} className="flex items-center gap-2.5 px-2 py-1 text-[13px]"><span className="w-[26px] grid place-items-center"><span className="h-3 w-3 rounded-full border-[2.5px]" style={{ borderColor: c }} /></span>{t}</div>
           ))}
           <p className="px-2 pt-1 text-[11px] leading-snug text-text-tertiary">Lines carry moving dashes while work is handed on. A connection, channel or RAG index lights up when an agent calls it.</p>

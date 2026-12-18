@@ -32,7 +32,7 @@ export function Pipeline({ steps, dense, vertical, animated }: { steps: Step[]; 
                   (!s.tone || s.tone === "default") && "border-border bg-surface"
                 )}
               >
-                {animated && <span aria-hidden className="tok-step tok-keep absolute inset-0 rounded-md border-2 border-accent-500 shadow-[0_0_0_4px_rgba(2,245,161,0.12)]" style={{ animationDuration: `${total}s`, animationDelay: `${i * per}s` }} />}
+                {animated && <span aria-hidden className="tok-step tok-keep absolute inset-0 rounded-md border-2 border-accent-500" style={{ animationDuration: `${total}s`, animationDelay: `${i * per}s` }} />}
                 <div className="flex items-center gap-2">
                   {Icon && <Icon size={15} strokeWidth={1.75} className="text-text-secondary shrink-0" />}
                   <span className={clsx("font-medium text-text-primary", dense ? "text-xs" : "text-[13px]")}>{s.title}</span>

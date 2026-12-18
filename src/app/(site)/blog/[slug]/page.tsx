@@ -95,7 +95,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const more = [1, 2].map((k) => POSTS[(i + k) % POSTS.length]);
   return (
     <>
-      <article className="py-14 sm:py-20">
+      <article className="py-12 sm:py-16">
         <Container className="max-w-[860px]">
           <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text-primary mb-8"><ArrowLeft size={14} /> Blog</Link>
           <div className="font-mono text-xs uppercase tracking-wider text-accent-700">{p.tag} &middot; {p.date} &middot; {p.read} read</div>

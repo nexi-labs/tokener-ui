@@ -222,15 +222,12 @@ export function RackScene({ className, interactive = true, auto = false, tone = 
         <svg viewBox="0 0 700 560" className="w-full h-auto block" style={dark ? { filter: "brightness(1.45) drop-shadow(0 0 0.7px rgba(140,255,215,.75))" } : undefined} role="group" aria-label="A server rack whose units are the parts of the platform. Point at a unit to slide it out and see its features.">
           <defs>
             <linearGradient id="rk-shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".10" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /></linearGradient>
-            <radialGradient id="rk-floor" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor={dark ? GREEN : INK} stopOpacity={dark ? ".16" : ".16"} /><stop offset="1" stopColor={dark ? GREEN : INK} stopOpacity="0" /></radialGradient>
-            <radialGradient id="rk-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor={GREEN} stopOpacity=".09" /><stop offset="1" stopColor={GREEN} stopOpacity="0" /></radialGradient>
             <radialGradient id="fl-g" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff" /><stop offset=".5" stopColor="#fff" /><stop offset="1" stopColor="#000" /></radialGradient>
             <mask id="fl-m"><ellipse cx="300" cy="340" rx="290" ry="170" fill="url(#fl-g)" /></mask>
             <clipPath id="rk-clip"><rect x="0" y="0" width={W} height={H} /></clipPath>
           </defs>
 
-          {dark && <ellipse cx="330" cy="290" rx="330" ry="260" fill="url(#rk-halo)" />}
-          <ellipse cx={CX + 10 + 20 * g} cy={CY + 120} rx={215 + 25 * g} ry={92} fill="url(#rk-floor)" />
+          <ellipse cx={CX + 10 + 20 * g} cy={CY + 120} rx={215 + 25 * g} ry={92} fill={dark ? "#000" : INK} fillOpacity={dark ? 0.38 : 0.07} />
           <g stroke={dark ? GREEN : INK} strokeOpacity={dark ? ".16" : ".15"} fill="none" mask="url(#fl-m)" transform="translate(-10 0)">
             {floor.map((i) => {
               const a = pt(i * 60 - 60, -120, 0), b = pt(i * 60 - 60, 420, 0), c = pt(-120, i * 60 - 60, 0), d = pt(420, i * 60 - 60, 0);

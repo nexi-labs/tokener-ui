@@ -9,7 +9,7 @@ BASE = os.environ.get("BASE", "http://localhost:3111")
 DST = os.environ.get("DST", "public/screens") + "/"
 ONLY = set(sys.argv[1:])
 TMP = "/tmp/agentos-shot.png"
-INIT = "sessionStorage.setItem('tok.demo','1');sessionStorage.setItem('tok.demo.user',JSON.stringify({name:'James Doe',email:'jdoe@example.com',role:'admin'}));"
+INIT = "sessionStorage.setItem('tok.demo','1');localStorage.setItem('tok.tour.done:jdoe@example.com','1');localStorage.setItem('tok.stories.off','1');sessionStorage.setItem('tok.demo.user',JSON.stringify({name:'James Doe',email:'jdoe@example.com',role:'admin'}));"
 SCROLL = """(a)=>{const [t,off]=a; const el=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.textContent.trim()==t); if(!el) return false; el.scrollIntoView({block:'start'}); let p=el; while(p){ if(p.scrollTop>0){p.scrollTop-=off;} p=p.parentElement;} window.scrollBy(0,-off); return true;}"""
 
 def keep(n): return not ONLY or n in ONLY

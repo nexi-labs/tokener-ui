@@ -70,6 +70,21 @@
   "wait": 1500
  },
  {
+  "name": "agents-runs",
+  "path": "/agents/runs",
+  "wait": 1500
+ },
+ {
+  "name": "agents-releases",
+  "path": "/agents/releases",
+  "wait": 1500
+ },
+ {
+  "name": "agents-identity",
+  "path": "/agents/identity",
+  "wait": 1500
+ },
+ {
   "name": "agents-forge",
   "path": "/agents/forge",
   "wait": 1500

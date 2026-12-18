@@ -147,7 +147,7 @@ export function NetworkPanel({ a }: { a: Agent }) {
         <CardHeader title="Ingress" subtitle="Who may call, from where, how often, and what the call may say." />
         <CardBody className="space-y-6">
           <fieldset>
-            <legend className="text-[13px] font-medium mb-2">How callers prove who they are</legend>
+            <legend className="text-[13px] font-medium mb-2">How clients authenticate</legend>
             <div className="grid sm:grid-cols-3 gap-2">
               {(["api-key", "jwt", "mtls"] as IngressAuth[]).map((x) => (
                 <label key={x} className={clsx("flex items-start gap-2.5 rounded-md border px-3 py-2.5 cursor-pointer text-sm", draft.ingress.auth.includes(x) ? "border-emph bg-surface-subtle" : "border-border hover:bg-surface-subtle")}>

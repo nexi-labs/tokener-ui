@@ -30,7 +30,7 @@ const GANTRIES = [{ x: 150, label: "GATEWAY" }, { x: 790, label: "POLICY" }, { x
 export function InfraSkyline({ tone = "light", seed = 7, labels = true, className = "" }: { tone?: "light" | "dark"; seed?: number; labels?: boolean; className?: string }) {
   const c = tone === "dark"
     ? { block: "#10242B", mark: "#1A3640", frame: "#1F3A45", text: "#3F6470", rail: "#1F3A45" }
-    : { block: "#E9EFED", mark: "#D6E0DD", frame: "#C6D3CF", text: "#8FA39E", rail: "#C6D3CF" };
+    : { block: "#D8E3DF", mark: "#AFC2BC", frame: "#7F9A92", text: "#678079", rail: "#7F9A92" };
   const blocks = build(seed);
   return (
     <svg aria-hidden viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className={`w-full pointer-events-none select-none ${className}`}>

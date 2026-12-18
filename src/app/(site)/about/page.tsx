@@ -6,7 +6,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHero eyebrow="About" title="AI should be as governable as any other infrastructure." lead="Spend, access and accountability for AI were scattered. We built one place for them." />
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="grid lg:grid-cols-2 gap-12">
           <div>
             <Eyebrow>Why the name</Eyebrow>
@@ -18,7 +18,7 @@ export default function AboutPage() {
           </div>
         </Container>
       </section>
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="grid lg:grid-cols-2 gap-12">
           <div>
             <Eyebrow>The problem</Eyebrow>

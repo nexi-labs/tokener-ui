@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/Card";
 const COLOR = { s1: "var(--chart-s1)", s2: "var(--chart-s2)", s3: "var(--chart-s3)", grey: "var(--chart-tick)" } as const;
 export type Ser = { key: string; name: string; color: keyof typeof COLOR; dash?: boolean };
 
-const tip = { fontSize: 12, borderRadius: 8, border: "1px solid rgb(var(--c-border))", background: "rgb(var(--c-surface))", color: "rgb(var(--c-text-primary))", boxShadow: "0 8px 24px rgba(7,25,30,0.12)" };
+const tip = { fontSize: 12, borderRadius: 8, border: "1px solid rgb(var(--c-border))", background: "rgb(var(--c-surface))", color: "rgb(var(--c-text-primary))", boxShadow: "0 3px 0 0 rgb(var(--c-border-strong))" };
 const tick = { fontSize: 11, fill: "var(--chart-tick)" };
 
 export function Plot({ kind, data, series, unit = "", domain, refY, refX, height = 220, xKey = "t" }: {

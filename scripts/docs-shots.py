@@ -60,7 +60,7 @@ with sync_playwright() as p:
         vw, vh = s.get("viewport", [1440, 900])
         ctx = b.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=1.5)
         role = s.get("role", "org_admin")
-        ctx.add_init_script(f"try{{sessionStorage.setItem('tok.demo','1');sessionStorage.setItem('tok.demo.user',{json.dumps(json.dumps(USER))});localStorage.setItem('tokener.role',{json.dumps(role)});localStorage.setItem('tokener.sidebar','open')}}catch(e){{}}")
+        ctx.add_init_script(f"try{{sessionStorage.setItem('tok.demo','1');localStorage.setItem('tok.tour.done:jdoe@example.com','1');localStorage.setItem('tok.stories.off','1');sessionStorage.setItem('tok.demo.user',{json.dumps(json.dumps(USER))});localStorage.setItem('tokener.role',{json.dumps(role)});localStorage.setItem('tokener.sidebar','open')}}catch(e){{}}")
         pg = ctx.new_page()
         try:
             pg.goto(BASE + s["path"], wait_until="load", timeout=60000)

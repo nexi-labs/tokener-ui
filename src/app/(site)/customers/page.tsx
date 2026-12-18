@@ -57,7 +57,7 @@ export default function CustomersPage() {
   return (
     <>
       <PageHero eyebrow="Customers" title="How teams put tokener to work." lead="Six scenarios, each with the configuration that answers it." />
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="flex flex-col gap-10">
           {SCENARIOS.map((s) => (
             <div key={s.who} className="grid lg:grid-cols-2 gap-8 items-center rounded-2xl border border-border p-6 sm:p-10">

@@ -144,7 +144,7 @@ export function ControlPlaneDiagram() {
   const finished = step >= STORY.length;
 
   return (
-    <figure ref={root} className="tok-keep rounded-2xl bg-ink-800 border border-ink-600 shadow-[0_30px_80px_-30px_rgba(7,25,30,0.55)] overflow-hidden" aria-label="How tokener sits between your applications and your models, agents and infrastructure">
+    <figure ref={root} className="tok-keep rounded-2xl bg-ink-800 border border-ink-600 shadow-xl overflow-hidden" aria-label="How tokener sits between your applications and your models, agents and infrastructure">
       <p className="px-6 sm:px-8 pt-6 text-left text-lg sm:text-xl font-semibold text-text-inverse tracking-tight">One request, one control plane: from the gateway to the audit trail</p>
 
       {/* Wide screens: nodes placed around the centre with links to it. */}
@@ -167,7 +167,7 @@ export function ControlPlaneDiagram() {
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center">
           <span className="relative">
             {step >= 0 && !finished && <span aria-hidden className="tok-ping absolute inset-0 rounded-full border border-accent-500/40" />}
-            <span className={`h-[170px] w-[170px] xl:h-[200px] xl:w-[200px] rounded-full border bg-ink-700 flex items-center justify-center transition-all duration-700 ${finished ? "border-accent-500 shadow-[0_0_80px_-8px_rgba(2,245,161,0.55)]" : "border-accent-500/60 shadow-[0_0_60px_-10px_rgba(2,245,161,0.3)]"}`}>
+            <span className={`h-[170px] w-[170px] xl:h-[200px] xl:w-[200px] rounded-full border bg-ink-700 flex items-center justify-center transition-all duration-700 ${finished ? "border-accent-500 shadow-[0_6px_0_0_rgba(0,0,0,0.5)]" : "border-accent-500/60 shadow-[0_6px_0_0_rgba(0,0,0,0.5)]"}`}>
               <Image src="/brand/logo-dark.svg" alt="tokener" width={593} height={186} className="w-[116px] xl:w-[136px] h-auto" />
             </span>
           </span>
@@ -178,7 +178,7 @@ export function ControlPlaneDiagram() {
           <Card key={n.id} n={n} v={view[n.id]} className="absolute -translate-y-1/2 w-[290px]" style={{ top: `${n.y}%`, [n.side === "l" ? "left" : "right"]: "3%" }} />
         ))}
 
-        <span ref={dot} aria-hidden className={`absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 ${bad ? "bg-[#FF7A7A] shadow-[0_0_14px_3px_rgba(255,122,122,0.7)]" : "bg-accent-500 shadow-[0_0_14px_3px_rgba(2,245,161,0.7)]"} ${moving ? "" : "invisible"}`} />
+        <span ref={dot} aria-hidden className={`absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 ${bad ? "bg-[#FF7A7A]" : "bg-accent-500"} ${moving ? "" : "invisible"}`} />
       </div>
 
       {/* Phones and tablets: the same six, with the same verdicts, in a column under the logo. */}

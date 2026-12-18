@@ -5,7 +5,7 @@ export const metadata = { title: "Errors | tokener" };
 
 export default function ErrorsPage() {
   return (
-    <Container className="py-14 sm:py-20 max-w-[860px]">
+    <Container className="py-12 sm:py-16 max-w-[860px]">
       <Eyebrow>Errors</Eyebrow>
       <H2>A typed contract, not a message to parse.</H2>
       <p className="text-text-secondary mt-4 leading-relaxed">

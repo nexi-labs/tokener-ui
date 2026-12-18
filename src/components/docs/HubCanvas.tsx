@@ -122,7 +122,7 @@ export function HubCanvas({ center, left, right, leftTitle, rightTitle }: Props)
           <div className="flex flex-col gap-2.5 flex-1">{left.map((n, i) => <div key={n.label} className="flex-1"><Card n={n} side="l" active={active === `l${i}`} onEnter={enter(`l${i}`)} onLeave={leave} innerRef={(el) => { lefts.current[i] = el; }} /></div>)}</div>
         </div>
         <div className="flex items-center justify-center">
-          <div ref={mid} className="relative z-10 rounded-2xl bg-ink-800 border border-ink-600 text-center px-5 py-7 w-full shadow-[0_18px_50px_-24px_rgba(7,25,30,0.55)]">
+          <div ref={mid} className="relative z-10 rounded-2xl bg-ink-800 border border-ink-600 text-center px-5 py-7 w-full shadow-lg">
             <div className="mx-auto mb-3 h-10 w-10 rounded-full border border-accent-500/60 grid place-items-center text-accent-500"><Sparkles size={18} strokeWidth={1.5} aria-hidden /></div>
             <div className="text-[15px] font-semibold text-text-inverse leading-snug">{center.label}</div>
             {center.sub && <div className="mt-1 font-mono text-[11px] leading-snug text-white/55">{center.sub}</div>}

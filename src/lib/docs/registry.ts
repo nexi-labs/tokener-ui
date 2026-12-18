@@ -2,6 +2,7 @@ import type { Block, DocPage, DocSection } from "./types";
 import { START } from "./content/start";
 import { GOVERNANCE } from "./content/governance";
 import { AGENTS } from "./content/agents";
+import { TELECOM } from "./content/telecom";
 import { MODELS } from "./content/models";
 import { CRUCIBLE } from "./content/crucible";
 import { REFINERY } from "./content/refinery";
@@ -11,7 +12,7 @@ import { ORGANIZATION } from "./content/organization";
 import { DEVELOPER } from "./content/developer";
 import { PLATFORM } from "./content/platform";
 
-export const SECTIONS: DocSection[] = [START, GOVERNANCE, AGENTS, MODELS, CRUCIBLE, REFINERY, MLOPS, OBSERVABILITY, ORGANIZATION, DEVELOPER, PLATFORM].filter((s) => s.pages.length > 0);
+export const SECTIONS: DocSection[] = [START, GOVERNANCE, AGENTS, TELECOM, MODELS, CRUCIBLE, REFINERY, MLOPS, OBSERVABILITY, ORGANIZATION, DEVELOPER, PLATFORM].filter((s) => s.pages.length > 0);
 
 export type Located = { section: DocSection; page: DocPage; href: string };
 

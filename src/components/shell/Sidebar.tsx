@@ -137,6 +137,7 @@ export function Sidebar() {
                 <Link
                   key={group.id}
                   href={group.items[0].href}
+                  data-tour={`nav-${group.id}`}
                   title={group.label}
                   className={clsx(
                     "hidden lg:flex h-9 shrink-0 items-center justify-center rounded-md transition-colors",
@@ -152,6 +153,7 @@ export function Sidebar() {
               <div key={group.id} className="flex flex-col shrink-0">
                 <button
                   onClick={() => toggle(group.id)}
+                  data-tour={`nav-${group.id}`}
                   aria-expanded={isOpen}
                   className={clsx(
                     "flex items-center gap-3 h-9 shrink-0 px-2.5 rounded-md text-[13px] transition-colors",

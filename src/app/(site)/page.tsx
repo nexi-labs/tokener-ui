@@ -1,3 +1,4 @@
+import { SectionSplash } from "@/components/site/SectionSplash";
 import { InfraSkyline } from "@/components/site/hw/InfraSkyline";
 import { RackScene } from "@/components/site/hw/RackScene";
 import { TelemetryStrip } from "@/components/site/hw/TelemetryStrip";
@@ -10,7 +11,7 @@ import { siOpenai, siAnthropic, siGooglegemini, siAmazonwebservices, siGoogleclo
 import { ShieldCheck, Gauge, KeyRound, Network, Cloud, Server, Lock, Boxes, Plane } from "lucide-react";
 import { SimpleIcon } from "@/components/icons/SimpleIcon";
 import { Container, Eyebrow, H2, Lead, LinkButton, TextLink, Screenshot, CtaBand, GridBackdrop } from "@/components/site/ui";
-import { ControlPlaneDiagram } from "@/components/site/ControlPlaneDiagram";
+import { AgentZoomScene } from "@/components/site/AgentZoomScene";
 import { HeroField } from "@/components/site/HeroField";
 import { CodeTabs } from "@/components/site/CodeTabs";
 import { Pipeline } from "@/components/flow/Pipeline";
@@ -22,6 +23,7 @@ import { KeyRound as K2, FileSearch, Calculator, Route, Receipt, Wallet, Shrink 
 import { FlowScene } from "@/components/site/FlowScene";
 import { SCENES } from "@/lib/scenes";
 import { IntegrationHub } from "@/components/site/IntegrationHub";
+import { ConnectorHubScene } from "@/components/site/ConnectorHubScene";
 import { IndustryExplorer } from "@/components/site/IndustryExplorer";
 import { IndustryArt } from "@/components/site/IndustryArt";
 
@@ -87,7 +89,7 @@ export default function HomePage() {
       <section className="bg-surface relative overflow-hidden">
         <HeroField spots={[{ x: 0.14, y: 0.26, k: 0.75 }, { x: 0.52, y: 0.07, k: 0.5 }, { x: 0.05, y: 0.8, k: 0.45 }]} />
         <div aria-hidden className="absolute inset-x-0 bottom-0"><InfraSkyline tone="light" seed={3} /></div>
-        <Container className="relative pt-14 sm:pt-20 pb-40 sm:pb-52 grid lg:grid-cols-[0.82fr_1.18fr] gap-6 lg:gap-4 items-center">
+        <Container className="relative pt-12 sm:pt-16 pb-40 sm:pb-52 grid lg:grid-cols-[0.82fr_1.18fr] gap-6 lg:gap-4 items-center">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent-700">The enterprise AI control plane</p>
             <h1 className="mt-6 font-canela text-[2.8rem] sm:text-[4rem] xl:text-[4.9rem] leading-[1.02] font-light tracking-[-0.02em] text-text-primary">
@@ -112,7 +114,8 @@ export default function HomePage() {
 
       <TelemetryStrip />
 
-      <section className="py-20 sm:py-28 bg-surface">
+      <section className="relative isolate overflow-hidden py-12 sm:py-16 bg-surface">
+        <SectionSplash side="left" set="sea" seed={5} />
         <Container>
           <Eyebrow>Where it sits</Eyebrow>
           <H2>Between everything that asks and everything that answers.</H2>
@@ -121,11 +124,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <div className="pb-20 sm:pb-24">
-        <Container>
-          <ControlPlaneDiagram />
-        </Container>
-      </div>
+      <AgentZoomScene />
 
       <section className="py-14 border-b border-border">
         <Container>
@@ -141,7 +140,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-28 border-b border-border">
+      <section className="py-12 sm:py-16 border-b border-border">
         <Container>
           <Eyebrow>Why a control plane</Eyebrow>
           <H2>The same questions, answered in seconds instead of weeks.</H2>
@@ -166,7 +165,8 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-28">
+      <section className="relative isolate overflow-hidden py-12 sm:py-16">
+        <SectionSplash side="right" set="cool" seed={3} tall />
         <Container>
           <Eyebrow>The platform</Eyebrow>
           <H2>Control the calls. Run the work.</H2>
@@ -217,7 +217,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="pt-20 sm:pt-28 pb-44 sm:pb-52 bg-ink-800 relative overflow-hidden">
+      <section className="pt-14 sm:pt-20 pb-44 sm:pb-52 bg-ink-800 relative overflow-hidden">
         <GridBackdrop />
         <div aria-hidden className="absolute inset-x-0 bottom-0"><InfraSkyline tone="dark" seed={9} labels={false} /></div>
         <Container className="relative">
@@ -248,7 +248,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-28 bg-surface-subtle border-y border-border">
+      <section className="py-12 sm:py-16 bg-surface-subtle border-y border-border">
         <Container>
           <Eyebrow>Request lifecycle</Eyebrow>
           <H2>Eight gates between your app and the model.</H2>
@@ -279,7 +279,7 @@ export default function HomePage() {
         { p: PRODUCTS[3], flip: false },
         { p: PRODUCTS[4], flip: true },
       ].map(({ p, flip }, i) => (
-        <section key={p.slug} className={i % 2 === 0 ? "py-20 sm:py-28" : "py-20 sm:py-28 bg-surface-subtle border-y border-border"}>
+        <section key={p.slug} className={i % 2 === 0 ? "py-12 sm:py-16" : "py-12 sm:py-16 bg-surface-subtle border-y border-border"}>
           <Container className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div className={flip ? "lg:order-2" : ""}>
               <Eyebrow>{p.name}</Eyebrow>
@@ -302,7 +302,7 @@ export default function HomePage() {
         </section>
       ))}
 
-      <section className="py-20 sm:py-28 bg-surface-subtle border-y border-border">
+      <section className="py-12 sm:py-16 bg-surface-subtle border-y border-border">
         <Container>
           <Eyebrow>In practice</Eyebrow>
           <H2>One control plane, drawn for six kinds of work.</H2>
@@ -325,7 +325,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-28 bg-ink-800 relative overflow-hidden">
+      <section className="py-12 sm:py-16 bg-ink-800 relative overflow-hidden">
         <GridBackdrop />
         <Container className="relative grid lg:grid-cols-[0.82fr_1.18fr] gap-12 items-center">
           <div>
@@ -344,7 +344,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-28">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>AI infrastructure</Eyebrow>
           <H2>Govern the models you host, not only the ones you call.</H2>
@@ -368,7 +368,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="bg-ink-800 py-20 sm:py-28 border-y border-white/10">
+      <section className="bg-ink-800 py-12 sm:py-16 border-y border-white/10">
         <Container>
           <Eyebrow dark>Connectors</Eyebrow>
           <H2 dark>One endpoint in front. Every model, system and team around it.</H2>
@@ -378,7 +378,30 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-28">
+      <section className="py-12 sm:py-16 bg-surface-subtle border-y border-border">
+        <Container>
+          <Eyebrow>Connector Hub</Eyebrow>
+          <H2>Approved once. Connected in minutes.</H2>
+          <Lead className="mt-4 max-w-2xl">The Connector Hub is the one list of systems your teams may connect. Platform administrators approve each connector. A team picks one, points it at a secret held in your vault, and sees it tested before it is saved.</Lead>
+          <div className="mt-12"><ConnectorHubScene /></div>
+          <div className="mt-10 grid md:grid-cols-2 xl:grid-cols-4 gap-5">
+            {[
+              { t: "One approved list", b: "Teams choose from connectors your platform team has approved. A draft stays hidden until it is ready, and a request for a missing one goes to the people who decide." },
+              { t: "Secrets stay as references", b: "A connection stores where the secret lives, not the secret. Rotate it in your vault and every connection that points at it keeps working." },
+              { t: "Tested before it is saved", b: "The wizard checks that the system is reachable and that the credentials work, then shows what it found, so a wrong key fails at the start and not at 2 a.m." },
+              { t: "Used by the whole platform", b: "The gateway, agents, pipelines and alerts all pick from the same connections, under the same policy, and the audit trail records who connected what." },
+            ].map((c) => (
+              <div key={c.t} className="rounded-xl border border-border bg-surface p-6">
+                <h3 className="font-semibold text-text-primary">{c.t}</h3>
+                <p className="text-sm text-text-secondary mt-2 leading-relaxed">{c.b}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2"><TextLink href="/connectors">Browse the connectors</TextLink><TextLink href="/product/mlops/integrations">Integration catalogue with versions and permissions</TextLink></div>
+        </Container>
+      </section>
+
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>Industries</Eyebrow>
           <H2>The same control plane, shaped by how your industry works.</H2>
@@ -392,7 +415,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-28">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>Deploy anywhere</Eyebrow>
           <H2>Run it our way or yours.</H2>
@@ -411,7 +434,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section className="pb-20 sm:pb-28">
+      <section className="pb-12 sm:pb-16">
         <Container>
           <div className="rounded-2xl bg-ink-800 p-8 sm:p-12 grid md:grid-cols-3 gap-8 text-text-inverse">
             {[

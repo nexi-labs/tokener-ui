@@ -12,7 +12,7 @@ import { INDUSTRY_FLOWS, type IndustryFlow } from "@/lib/industry-flows";
 /** One industry: workloads on the left, tokener controls in the middle, models on the right, systems underneath. */
 function Diagram({ flow, paused = false }: { flow: IndustryFlow; paused?: boolean }) {
   return (
-    <div className={clsx(paused && "[&_.tok-flow]:[animation-play-state:paused] [&_.tok-float]:[animation-play-state:paused] [&_.tok-pulse]:[animation-play-state:paused]")}>
+    <div className={clsx(paused && "[&_.tok-flow]:[animation-play-state:paused] [&_.tok-float]:[animation-play-state:paused]")}>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_10%_minmax(250px,300px)_10%_minmax(0,1fr)] gap-y-5 items-stretch">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-tertiary h-7">Workloads</p>
@@ -22,8 +22,7 @@ function Diagram({ flow, paused = false }: { flow: IndustryFlow; paused?: boolea
         </div>
         <div className="hidden lg:block pt-7"><div className="h-[300px]"><Lines dir="in" n={flow.workloads.length} /></div></div>
         <div className="lg:pt-7">
-          <div className="relative rounded-2xl border border-accent-500/40 bg-ink-700/60 p-5 lg:h-[300px] flex flex-col justify-center">
-            <span className="tok-pulse tok-keep absolute inset-0 rounded-2xl border border-accent-500/50 bg-surface" aria-hidden />
+          <div className="rounded-2xl border border-accent-500/40 bg-ink-700/60 p-5 lg:h-[300px] flex flex-col justify-center">
             <Image src="/brand/logo-dark.svg" alt="tokener" width={112} height={35} className="mb-4" />
             <ul className="space-y-2.5">
               {flow.controls.map((c) => (

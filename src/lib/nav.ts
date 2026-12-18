@@ -2,6 +2,7 @@ import { AgentNetworkIcon, AgentMeshIcon, ConstellationIcon } from "@/components
 import {
   Share2,
   FlaskConical,
+  History,
   Terminal,
   LayoutDashboard,
   Building2,
@@ -103,14 +104,17 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Agent OS",
     icon: ArenaGlyph,
     items: [
-      { label: "Control Arena", href: "/agents", icon: ArenaGlyph, excludes: ["/agents/constellation", "/agents/networks", "/agents/mesh", "/agents/registry", "/agents/forge", "/agents/conductor", "/agents/traces", "/agents/adapters", "/agents/protocols", "/agents/approvals", "/agents/context", "/agents/evals", "/agents/cli"], section: "Govern" },
+      { label: "Control Arena", href: "/agents", icon: ArenaGlyph, excludes: ["/agents/constellation", "/agents/networks", "/agents/mesh", "/agents/registry", "/agents/forge", "/agents/conductor", "/agents/traces", "/agents/adapters", "/agents/protocols", "/agents/approvals", "/agents/context", "/agents/evals", "/agents/runs", "/agents/releases", "/agents/identity", "/agents/cli"], section: "Govern" },
       { label: "Constellation", href: "/agents/constellation", icon: ConstellationIcon },
       { label: "Agents", href: "/agents/registry", icon: Bot },
       { label: "Agent Networks", href: "/agents/networks", icon: AgentNetworkIcon },
       { label: "Agent Mesh", href: "/agents/mesh", icon: AgentMeshIcon },
       { label: "Approvals", href: "/agents/approvals", icon: ClipboardCheck },
       { label: "Agent Traces", href: "/agents/traces", icon: TracesGlyph },
+      { label: "Runs", href: "/agents/runs", icon: History },
       { label: "Evals", href: "/agents/evals", icon: FlaskConical },
+      { label: "Releases", href: "/agents/releases", icon: Rocket },
+      { label: "Identity", href: "/agents/identity", icon: KeyRound },
       { label: "Audit trail", href: "/agents/audit", icon: ScrollText },
       { label: "Agent Forge", href: "/agents/forge", icon: ForgeGlyph, section: "Build" },
       { label: "Conductor", href: "/agents/conductor", icon: ConductorGlyph },
@@ -118,6 +122,17 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Framework Adapters", href: "/agents/adapters", icon: Blocks },
       { label: "CLI", href: "/agents/cli", icon: Terminal },
       { label: "Protocols", href: "/agents/protocols", icon: ProtocolsGlyph, section: "Connect" },
+    ],
+  },
+  {
+    id: "telecom",
+    label: "Telecom Hub",
+    icon: Radio,
+    items: [
+      { label: "Hub overview", href: "/telecom", icon: Radio, excludes: ["/telecom/deploy", "/telecom/sites", "/telecom/gateway"] },
+      { label: "Deploy an agent", href: "/telecom/deploy", icon: Rocket },
+      { label: "Sites", href: "/telecom/sites", icon: Server },
+      { label: "Gateway", href: "/telecom/gateway", icon: ShieldCheck },
     ],
   },
   {
@@ -248,7 +263,10 @@ export const AGENT_PAGES: NavItem[] = [
   { label: "Agent Mesh", href: "/agents/mesh", icon: AgentMeshIcon },
   { label: "Approvals", href: "/agents/approvals", icon: ClipboardCheck },
   { label: "Agent Traces", href: "/agents/traces", icon: TracesGlyph },
+  { label: "Runs", href: "/agents/runs", icon: History },
   { label: "Evals", href: "/agents/evals", icon: FlaskConical },
+  { label: "Releases", href: "/agents/releases", icon: Rocket },
+  { label: "Identity", href: "/agents/identity", icon: KeyRound },
   { label: "Audit trail", href: "/agents/audit", icon: ScrollText },
   { label: "Agent Forge", href: "/agents/forge", icon: ForgeGlyph },
   { label: "Conductor", href: "/agents/conductor", icon: ConductorGlyph },
@@ -257,6 +275,13 @@ export const AGENT_PAGES: NavItem[] = [
   { label: "CLI", href: "/agents/cli", icon: Terminal },
   { label: "Protocols", href: "/agents/protocols", icon: ProtocolsGlyph },
 ];
+
+/**
+ * The tabs shown along the top of Agent OS pages. Only the ones used most are here; every page is still in the Agent OS section of the sidebar.
+ * A page that is not a tab (Releases, say) is added to the end of the bar while it is open, so the bar always shows where you are.
+ */
+export const AGENT_TAB_HREFS = ["/agents", "/agents/constellation", "/agents/registry", "/agents/approvals", "/agents/traces", "/agents/runs"];
+export const agentTabs = (activeHref?: string): NavItem[] => AGENT_PAGES.filter((p) => AGENT_TAB_HREFS.includes(p.href) || p.href === activeHref);
 
 /** MLOps pages reached through the in-page tab bar. They exist here so breadcrumbs resolve. */
 export const MLOPS_PAGES: NavItem[] = [

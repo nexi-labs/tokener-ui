@@ -5,6 +5,7 @@ import { INTEGRATIONS } from "@/lib/mlops/catalog";
 import { MLOPS_FLOW, MLOPS_STATUS, MLOPS_TOPICS } from "@/lib/mlops-site";
 import { TUTORIALS } from "@/lib/mlops/tutorials";
 import { FlowScene } from "@/components/site/FlowScene";
+import { DataToModelScene } from "@/components/site/hw/StackScene";
 import { SCENES, SCENE_COPY } from "@/lib/scenes";
 
 export const metadata = { title: "MLOps and AI infrastructure | tokener", description: "Connect the infrastructure you already run, build pipelines visually or with a wizard, and deploy, observe and roll back models with approvals and an audit trail." };
@@ -24,7 +25,7 @@ export default function MlopsOverview() {
         </Container>
       </div>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>How it works</Eyebrow>
           <H2>From a connection to a safe rollout.</H2>
@@ -42,7 +43,16 @@ export default function MlopsOverview() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16 bg-surface-subtle border-y border-border">
+        <Container>
+          <Eyebrow>Refinery and Crucible</Eyebrow>
+          <H2>Connect the data. Clean it. Train on it.</H2>
+          <Lead>The Refinery reads your sources, cleans them and builds the features and vectors a model learns from. Crucible trains on an exact version of that dataset, so every model traces back to the data that made it.</Lead>
+          <div className="mt-10"><DataToModelScene /></div>
+        </Container>
+      </section>
+
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>Agents</Eyebrow>
           <H2>{SCENE_COPY.automation.title}</H2>
@@ -52,7 +62,7 @@ export default function MlopsOverview() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24 bg-surface-subtle border-y border-border">
+      <section className="py-12 sm:py-16 bg-surface-subtle border-y border-border">
         <Container>
           <Eyebrow>Payments</Eyebrow>
           <H2>{SCENE_COPY.payments.title}</H2>
@@ -62,7 +72,7 @@ export default function MlopsOverview() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>MCP</Eyebrow>
           <H2>{SCENE_COPY.mcp.title}</H2>
@@ -86,7 +96,7 @@ export default function MlopsOverview() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>Capabilities</Eyebrow>
           <H2>Everything an AI platform team needs in one place.</H2>

@@ -1,6 +1,9 @@
 "use client";
 
 import type React from "react";
+import { useEffect, useState } from "react";
+import { Splash } from "./Splash";
+import { DEFAULT_SPLASH, iconHex } from "@/lib/agents/brand";
 import { AlertTriangle } from "lucide-react";
 import { NodeIcon } from "@/components/studio/icons";
 import { NODE, iconFor, type Band, type UsageNode } from "@/lib/agents/connectors";
@@ -38,24 +41,32 @@ export function BandBox({ band, count, u, dim }: { band: Band; count: number; u:
 
 const TONE: Record<UsageNode["status"], string> = { ready: "", warning: STATE_COLORS.waiting, problem: STATE_COLORS.failed };
 
-export function ResourceNode({ n, p, lod, u, doing, dim, selected, hot, reduced, labels }: {
-  n: UsageNode; p: Pt; lod: number; u: number; doing?: string; dim: boolean; selected: boolean; hot: boolean; reduced: boolean; labels: boolean;
+export function ResourceNode({ n, p, lod, u, doing, dim, selected, hot, reduced, labels, splash = true, still, splashScale = 1 }: {
+  n: UsageNode; p: Pt; lod: number; u: number; doing?: string; dim: boolean; selected: boolean; hot: boolean; reduced: boolean; labels: boolean; splash?: boolean; /** drawn inside the focus layer: not a control */ still?: boolean; splashScale?: number;
 }) {
   const h = NODE / 2; const on = !!doing; const tone = TONE[n.status]; const square = n.kind === "knowledge"; const color = RES_COLOR[n.kind];
-  const gid = `bub-${n.key.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const shape = (extra: Record<string, unknown>) => square ? <rect x={-h} y={-h} width={NODE} height={NODE} rx={16} {...extra} /> : <circle r={h} {...extra} />;
   const working = on && !reduced;
+  // RAG indexes keep their splash, like agents: still and dull until they are used. A connection or a channel has none until a request reaches it;
+  // the splash then comes up, moves while the request is there, and fades out a moment after it has gone.
+  const always = n.kind === "knowledge";
+  const [linger, setLinger] = useState(false);
+  useEffect(() => {
+    if (always) return;
+    if (on) { setLinger(true); return; }
+    const t = setTimeout(() => setLinger(false), 1600); return () => clearTimeout(t);
+  }, [on, always]);
+  const splashColor = iconHex(iconFor(n)) ?? DEFAULT_SPLASH;
+  const showSplash = splash && (always || on || linger);
   return (
-    <g data-kind="resource" data-id={n.key} transform={`translate(${p.x} ${p.y})`} opacity={dim ? 0.22 : 1} className="cursor-pointer outline-none" tabIndex={0} role="button" aria-label={`${n.name}, ${n.subtitle}${on ? `, ${doing}` : ""}`}>
-      <defs><radialGradient id={gid} cx=".35" cy=".3" r=".85"><stop offset="0" stopColor={color} stopOpacity={on ? 0.34 : 0.2} /><stop offset=".7" stopColor={color} stopOpacity={0.07} /><stop offset="1" stopColor={color} stopOpacity={0.16} /></radialGradient></defs>
+    <g data-kind={still ? undefined : "resource"} data-id={still ? undefined : n.key} transform={`translate(${p.x} ${p.y})`} opacity={dim ? 0.22 : 1} className={still ? "outline-none" : "cursor-pointer outline-none"} tabIndex={still ? undefined : 0} role={still ? undefined : "button"} aria-label={still ? undefined : `${n.name}, ${n.subtitle}${on ? `, ${doing}` : ""}`}>
       {working && <g pointerEvents="none">{shape({ className: "tok-ping", fill: "none", stroke: color, strokeWidth: 3 })}</g>}
       {n.status === "problem" && !reduced && <g pointerEvents="none">{shape({ className: "tok-alarm", fill: "none", stroke: STATE_COLORS.failed, strokeWidth: 2.4, transform: "scale(1.12)" })}</g>}
       {(selected || hot) && shape({ fill: "none", stroke: selected ? "#02F5A1" : border, strokeWidth: selected ? 3 : 1.5, transform: "scale(1.16)" })}
-      <g className={working ? "tok-glow" : undefined} style={working ? ({ "--g": color } as React.CSSProperties) : undefined}>
+      <g>
         <g className={working ? "tok-vibrate" : undefined}>
+          {showSplash && <g style={always ? undefined : { opacity: on ? 1 : 0, transition: "opacity 1.4s ease" }}><Splash id={n.key} r={(h + 10) * splashScale} color={splashColor} active={always ? on : on || linger} /></g>}
           {shape({ fill: surface, stroke: on ? color : tone || border, strokeWidth: on ? 2.6 : tone ? 2 : 1.3 })}
-          {shape({ fill: `url(#${gid})`, pointerEvents: "none" })}
-          <ellipse cx={-h * 0.34} cy={-h * 0.46} rx={h * 0.3} ry={h * 0.14} transform={`rotate(-32 ${-h * 0.34} ${-h * 0.46})`} fill="#fff" opacity={0.55} className="tok-hl" pointerEvents="none" />
           <foreignObject x={-14} y={-14} width={28} height={28} pointerEvents="none"><div className="grid place-items-center h-7 w-7"><NodeIcon icon={iconFor(n)} size={26} /></div></foreignObject>
         </g>
       </g>

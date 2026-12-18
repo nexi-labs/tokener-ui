@@ -59,7 +59,7 @@ export function NetworkSetup({ subject, value, onChange }: { subject: Subject; v
         <div className="rounded-lg border border-border bg-surface-subtle p-3.5 space-y-3">
           <div className="flex items-center gap-2 flex-wrap"><span className="text-[13px] font-medium">Result</span><PostureBadge p={posture} /><span className="text-xs text-text-tertiary tabular-nums">{posture.score} of 100</span></div>
           <ul className="text-xs text-text-secondary space-y-1 list-disc pl-4">
-            <li>{value.reach === "public" ? `Callers prove who they are (${value.ingress.auth.length} ways), within ${value.ingress.rate.perMin} calls a minute.` : value.reach === "private" ? "Members prove who they are with certificates." : "Callers sign in with your organisation identity."}</li>
+            <li>{value.reach === "public" ? `Clients authenticate (${value.ingress.auth.length} ways), within ${value.ingress.rate.perMin} calls a minute.` : value.reach === "private" ? "Members prove who they are with certificates." : "Callers sign in with your organisation identity."}</li>
             <li>{value.ingress.shield.injection === "block" ? "Prompt injection is blocked at the edge." : "Prompt injection is not blocked."}</li>
             <li>{value.egress.mode === "allowlist" ? `Outbound calls are limited to ${value.egress.rules.length} ${value.egress.rules.length === 1 ? "destination" : "destinations"}: what it already uses.` : value.egress.mode === "deny-all" ? "It cannot call out." : "It may call anywhere."}</li>
             {subject.control !== "governed" && <li>It runs elsewhere, so the origin is locked to the tok∑ner edge. Outbound rules apply once it calls through the gateway.</li>}

@@ -24,10 +24,10 @@ export const AGENT_OS_CASES: UseCase[] = [
       { title: "Read the grades", body: "Two agents grade E because they are public with no authentication. The next fix is listed beside each, and the Constellation shows them in red." },
     ],
     scene: {
-      alt: "An outside caller reaches the public edge with an app key, then the support triage agent, which is peered with Finance core and can call the refund agent. An agent with no network is blocked from calling the refund agent.",
+      alt: "An external client reaches the public edge with an app key, then the support triage agent, which is peered with Finance core and can call the refund agent. An agent with no network is blocked from calling the refund agent.",
       caption: "Peering is a decision. A call that crosses a boundary without one is refused, and the reason is written down.",
       cols: [
-        [["caller", "Outside caller", "web page or app", "l:Globe", true]],
+        [["caller", "External client", "web page or app", "l:Globe", true]],
         [["edge", "Public edge", "key, limits, shield", "l:ShieldCheck"]],
         [["triage", "Support triage", "Support edge", "l:Bot"], ["faq", "FAQ assistant", "no network", "l:Bot"]],
         [["refund", "Refund assistant", "Finance core", "l:Wallet"], ["match", "Invoice matcher", "Finance core", "l:Receipt"]],

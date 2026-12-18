@@ -12,6 +12,17 @@ const ART: Record<string, "gpu" | "policy" | "budgets" | "optimize" | "documents
   documents: "documents", observability: "observability", "provider-registry": "providers",
 };
 
+/** Each product page gets its own big background splash: a different colour set, side and shape. */
+const SPLASH: Record<string, { side: "left" | "right" | "both"; set: "cool" | "warm" | "sea" | "fresh"; seed: number }> = {
+  gateway: { side: "right", set: "cool", seed: 2 },
+  "policy-engine": { side: "left", set: "sea", seed: 4 },
+  "cost-and-budgets": { side: "right", set: "fresh", seed: 6 },
+  "cost-optimization": { side: "both", set: "warm", seed: 8 },
+  documents: { side: "left", set: "cool", seed: 10 },
+  observability: { side: "right", set: "sea", seed: 12 },
+  "provider-registry": { side: "left", set: "warm", seed: 14 },
+};
+
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
 }
@@ -34,7 +45,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
 
   return (
     <>
-      <PageHero eyebrow={p.name} title={p.headline} lead={p.short} art={ART[p.slug] ?? "gpu"}>
+      <PageHero eyebrow={p.name} title={p.headline} lead={p.short} art={ART[p.slug] ?? "gpu"} splash={SPLASH[p.slug] ?? { side: "right", set: "cool", seed: 1 }}>
         <LinkButton href="/signup" arrow>Get started free</LinkButton>
         <LinkButton href="/demo" variant="ghost-dark">Book a demo</LinkButton>
       </PageHero>
@@ -45,7 +56,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
         </Container>
       </div>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>What you get</Eyebrow>
           <div className="grid md:grid-cols-3 gap-8 mt-2">
@@ -60,7 +71,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
       </section>
 
       {scene && copy && (
-        <section className="pb-16 sm:pb-24">
+        <section className="pb-12 sm:pb-16">
           <Container>
             <Eyebrow>How it works</Eyebrow>
             <H2 className="text-[1.6rem] sm:text-[2rem]">{copy.title}</H2>
@@ -90,7 +101,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
       </section>
 
       {deep && (
-        <section className="py-16 sm:py-24">
+        <section className="py-12 sm:py-16">
           <Container>
             <Eyebrow>Step by step</Eyebrow>
             <H2 className="text-[1.6rem] sm:text-[2rem]">What happens, in plain terms.</H2>
@@ -123,7 +134,7 @@ export default async function ProductDetail({ params }: { params: Promise<{ slug
         </section>
       )}
 
-      <section className="py-16 sm:py-20">
+      <section className="py-12 sm:py-16">
         <Container>
           <h2 className="text-xl font-semibold text-text-primary mb-6">Explore more of the platform</h2>
           <div className="grid md:grid-cols-3 gap-5">

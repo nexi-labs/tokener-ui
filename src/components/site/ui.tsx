@@ -1,3 +1,4 @@
+import { SectionSplash, splashFor, type SplashSet, type SplashSide } from "@/components/site/SectionSplash";
 import Link from "next/link";
 import Image from "next/image";
 import clsx from "clsx";
@@ -41,11 +42,11 @@ export function LinkButton({
     <Link
       href={href}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md text-sm font-semibold transition-colors whitespace-nowrap",
-        variant === "accent" && "bg-accent-500 text-ink-900 hover:bg-accent-300",
-        variant === "ink" && "bg-ink-800 text-text-inverse hover:bg-ink-700",
+        "tok-press inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md text-sm font-semibold whitespace-nowrap",
+        variant === "accent" && "bg-accent-500 text-ink-900 hover:bg-accent-300 shadow-[0_4px_0_0_#00A06A] [--press-edge:#00A06A]",
+        variant === "ink" && "bg-ink-800 text-text-inverse hover:bg-ink-700 shadow-[0_4px_0_0_#000] [--press-edge:#000]",
         variant === "ghost-dark" && "border border-white/25 text-text-inverse hover:bg-white/10",
-        variant === "outline" && "border border-border-strong text-text-primary hover:bg-surface-muted",
+        variant === "outline" && "border border-border-strong bg-surface text-text-primary hover:bg-surface-muted shadow-[0_3px_0_0_var(--slab)]",
         className
       )}
     >
@@ -92,15 +93,17 @@ function pickArt(eyebrow: string, title: string): HeroArt {
 }
 
 export function PageHero({
-  eyebrow, title, lead, children, art,
-}: { eyebrow: string; title: string; lead?: string; children?: React.ReactNode; art?: HeroArt }) {
+  eyebrow, title, lead, children, art, splash,
+}: { eyebrow: string; title: string; lead?: string; children?: React.ReactNode; art?: HeroArt; /** Every hero gets a splash picked from its title; pass your own, or `false` for none. */ splash?: { side?: SplashSide; set?: SplashSet; seed?: number } | false }) {
+  const sp = splash === false ? null : splash ?? splashFor(title);
   const kind = art ?? pickArt(eyebrow, title);
   // Buttons written for the old dark hero ask for the ghost-dark look, which would vanish on white.
   const buttons = Children.map(children, (c) => (isValidElement<{ variant?: string }>(c) && c.props.variant === "ghost-dark" ? cloneElement(c, { variant: "outline" }) : c));
   return (
-    <section className="bg-surface relative overflow-hidden border-b border-border">
+    <section className="bg-surface relative isolate overflow-hidden border-b border-border">
+      {sp && <SectionSplash {...sp} />}
       <div aria-hidden className="absolute inset-x-0 bottom-0"><InfraSkyline tone="light" seed={11} labels={false} /></div>
-      <Container className={clsx("relative pt-14 sm:pt-20 pb-40 sm:pb-48", kind !== "none" && "grid lg:grid-cols-[1.1fr_0.9fr] gap-8 items-center")}>
+      <Container className={clsx("relative pt-12 sm:pt-16 pb-40 sm:pb-48", kind !== "none" && "grid lg:grid-cols-[1.1fr_0.9fr] gap-8 items-center")}>
         <div>
           <Eyebrow>{eyebrow}</Eyebrow>
           <h1 className="font-canela text-[2.4rem] sm:text-[3.3rem] leading-[1.07] font-light tracking-[-0.015em] text-text-primary max-w-3xl">{title}</h1>

@@ -28,7 +28,7 @@ export default function AgentOsPage() {
         </Container>
       </div>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>How it works</Eyebrow>
           <H2>From a registered agent to a run you can explain.</H2>
@@ -47,7 +47,7 @@ export default function AgentOsPage() {
       </section>
 
       {AGENT_OS_TOPICS.slice(0, 6).map((t, i) => (
-        <section key={t.slug} id={t.slug} className={i % 2 === 0 ? "py-16 sm:py-24 bg-surface-subtle border-y border-border" : "py-16 sm:py-24"}>
+        <section key={t.slug} id={t.slug} className={i % 2 === 0 ? "py-12 sm:py-16 bg-surface-subtle border-y border-border" : "py-12 sm:py-16"}>
           <Container className="grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16 items-center">
             <div className={i % 2 === 0 ? "" : "lg:order-2"}>
               <t.icon size={24} strokeWidth={1.6} className="text-ink-500 mb-4" />
@@ -69,7 +69,7 @@ export default function AgentOsPage() {
         </section>
       ))}
 
-      <section id="networks-and-mesh" className="py-16 sm:py-24 bg-ink-800 relative overflow-hidden scroll-mt-20">
+      <section id="networks-and-mesh" className="py-12 sm:py-16 bg-ink-800 relative overflow-hidden scroll-mt-20">
         <Container className="relative">
           <Eyebrow dark>Networks and mesh</Eyebrow>
           <H2 dark>Who can reach an agent is one question. Who works with whom is another.</H2>
@@ -100,7 +100,7 @@ export default function AgentOsPage() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>Runtime</Eyebrow>
           <H2>Run each agent the way its work needs.</H2>
@@ -119,7 +119,7 @@ export default function AgentOsPage() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24 bg-surface-subtle border-y border-border">
+      <section className="py-12 sm:py-16 bg-surface-subtle border-y border-border">
         <Container>
           <Eyebrow>Connections</Eyebrow>
           <H2>Agents reach your systems through the connections you already govern.</H2>
@@ -129,7 +129,7 @@ export default function AgentOsPage() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>And the rest</Eyebrow>
           <H2>Everything around the agent.</H2>
@@ -177,7 +177,7 @@ export default function AgentOsPage() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="grid lg:grid-cols-[0.7fr_1.3fr] gap-10">
           <div><Eyebrow>Common questions</Eyebrow><H2 className="text-[1.6rem] sm:text-[2rem]">Before you ask.</H2></div>
           <dl className="divide-y divide-border">
@@ -191,7 +191,7 @@ export default function AgentOsPage() {
         </Container>
       </section>
 
-      <section className="pb-16 sm:pb-20">
+      <section className="pb-12 sm:pb-16">
         <Container>
           <h2 className="text-xl font-semibold text-text-primary mb-6">Explore more of the platform</h2>
           <div className="grid md:grid-cols-3 gap-5">

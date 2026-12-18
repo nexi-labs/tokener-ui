@@ -18,7 +18,7 @@ export default function LegalHub() {
   return (
     <>
       <PageHero eyebrow="Legal" title="Every agreement and policy, in one place." lead="Each document has a version, a date and a short plain summary above the full text." />
-      <section className="py-14 sm:py-20">
+      <section className="py-12 sm:py-16">
         <Container className="max-w-[920px]">
           <div className="flex gap-3 rounded-lg border border-border bg-surface-subtle p-4 text-sm text-text-secondary leading-relaxed">
             <Info size={18} className="shrink-0 mt-0.5 text-ink-500" />

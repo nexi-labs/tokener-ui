@@ -18,7 +18,7 @@ export default function SecurityPage() {
       <PageHero eyebrow="Security and trust" title="Designed so one mistake is never enough." lead="Layered controls, secrets in a vault, and an audit trail you cannot rewrite.">
         <LinkButton href="/contact" arrow>Request the security pack</LinkButton>
       </PageHero>
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
           {BLOCKS.map((b) => {
             const Icon = b.icon;

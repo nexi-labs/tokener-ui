@@ -7,7 +7,7 @@ export default function IntegrationsPage() {
   return (
     <>
       <PageHero eyebrow="MLOps / Integrations" title="Every integration, with an honest status." lead="Every connector, with its real status and what it needs." />
-      <section className="py-14 sm:py-20"><Container><IntegrationCatalogue /></Container></section>
+      <section className="py-12 sm:py-16"><Container><IntegrationCatalogue /></Container></section>
       <CtaBand />
     </>
   );

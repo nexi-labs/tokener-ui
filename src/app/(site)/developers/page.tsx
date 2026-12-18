@@ -46,7 +46,7 @@ export default function DevelopersPage() {
         <LinkButton href="/developers/api" variant="ghost-dark">API reference</LinkButton>
       </PageHero>
 
-      <section className="py-16 sm:py-20">
+      <section className="py-12 sm:py-16">
         <Container>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {CARDS.map((c) => {
@@ -63,7 +63,7 @@ export default function DevelopersPage() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-20 bg-ink-800">
+      <section className="py-12 sm:py-16 bg-ink-800">
         <Container className="grid lg:grid-cols-[0.8fr_1.2fr] gap-10 items-center">
           <div>
             <Eyebrow dark>Examples</Eyebrow>
@@ -74,7 +74,7 @@ export default function DevelopersPage() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="grid lg:grid-cols-2 gap-10 items-center">
           <div>
             <Eyebrow>Keys and service accounts</Eyebrow>

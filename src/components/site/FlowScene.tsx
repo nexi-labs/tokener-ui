@@ -118,7 +118,7 @@ export function FlowScene({ id, className, scene: given, bare }: { id: string; c
                     const delay = `${s.at + s.dur}s`;
                     return (
                       <span key={i}>
-                        <span aria-hidden className={clsx("tok-lit tok-keep absolute rounded-lg", compact ? "inset-x-0 mx-auto top-0 h-8 w-8" : "inset-0")} style={{ border: `1.5px solid ${col}`, boxShadow: `0 0 18px ${col}55`, animationDuration: `${C}s`, animationDelay: delay }} />
+                        <span aria-hidden className={clsx("tok-lit tok-keep absolute rounded-lg", compact ? "inset-x-0 mx-auto top-0 h-8 w-8" : "inset-0")} style={{ border: `1.5px solid ${col}`, animationDuration: `${C}s`, animationDelay: delay }} />
                         {s.verdict && (
                           <span aria-hidden className={clsx("absolute top-full mt-1.5 flex left-0 right-0", n.x > (compact ? 560 : 780) ? "justify-end" : n.x < (compact ? 300 : 220) ? "justify-start" : "justify-center")}>
                             <span className={"tok-lit tok-keep whitespace-nowrap rounded px-1.5 py-0.5 font-mono " + (compact ? "text-[8.5px]" : "text-[10.5px]")} style={{ color: col, background: `${col}1f`, animationDuration: `${C}s`, animationDelay: delay }}>{s.verdict}</span>

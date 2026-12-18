@@ -7,7 +7,7 @@ export default function DemoPage() {
   return (
     <>
       <PageHero eyebrow="Book a demo" title="See your own policies and budgets running." lead="A 30 minute walkthrough tailored to your providers, your teams, and your compliance questions." />
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="grid lg:grid-cols-2 gap-12 items-start">
           <LeadForm
             submit="Request a demo"

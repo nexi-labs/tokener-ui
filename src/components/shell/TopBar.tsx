@@ -5,7 +5,8 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Search, Bell, HelpCircle, Menu, LogOut, Settings, CreditCard } from "lucide-react";
+import { HelpMenu } from "@/components/stories/HelpMenu";
+import { ChevronDown, Search, Bell, Menu, LogOut, Settings, CreditCard } from "lucide-react";
 import { ALL_NAV_ITEMS, isActive } from "@/lib/nav";
 import { useShell } from "./ShellContext";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -47,14 +48,14 @@ export function TopBar() {
 
       <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <CreditChip />
-        <button aria-label="Search" className="h-9 px-2.5 sm:px-3 rounded-md flex items-center gap-2 text-sm text-text-secondary hover:bg-surface-muted transition-colors">
+        <button aria-label="Search" data-tour="search" className="h-9 px-2.5 sm:px-3 rounded-md flex items-center gap-2 text-sm text-text-secondary hover:bg-surface-muted transition-colors">
           <Search size={16} />
           <span className="hidden sm:inline">Search</span>
           <kbd className="hidden sm:inline text-[10px] text-text-tertiary bg-surface-muted border border-border rounded px-1.5 py-0.5 ml-1">
             ⌘K
           </kbd>
         </button>
-        <span className="hidden sm:block"><IconButton icon={HelpCircle} label="Help" /></span>
+        <span className="hidden sm:block"><HelpMenu /></span>
         <IconButton icon={Bell} label="Notifications" dot />
         <div className="h-5 w-px bg-border mx-1" />
         <UserMenu />
@@ -71,7 +72,7 @@ function OrgSwitcher() {
   const sub = real ? (org ? "Organization" : "Operator") : "prod";
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
   return (
-    <button className="flex items-center gap-2 h-9 px-2.5 rounded-md hover:bg-surface-muted transition-colors">
+    <button data-tour="org" className="flex items-center gap-2 h-9 px-2.5 rounded-md hover:bg-surface-muted transition-colors">
       <div className="h-6 w-6 rounded bg-emph text-on-emph text-[11px] font-semibold flex items-center justify-center shrink-0">
         {real ? initials : "NX"}
       </div>

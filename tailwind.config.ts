@@ -69,8 +69,15 @@ const config: Config = {
       },
       animation: { "slide-in": "slide-in 450ms ease-out" },
       boxShadow: {
-        card: "0 1px 2px rgba(7,25,30,0.04), 0 1px 0 rgba(7,25,30,0.03)",
-        popover: "0 8px 24px rgba(7,25,30,0.12), 0 2px 6px rgba(7,25,30,0.06)",
+        // Flat design with depth: no blur, no glow. A raised surface is a flat face with a solid edge under it, in the colour --slab (set in globals.css).
+        sm: "0 1px 0 0 var(--slab)",
+        DEFAULT: "0 2px 0 0 var(--slab)",
+        md: "0 3px 0 0 var(--slab)",
+        lg: "0 4px 0 0 var(--slab)",
+        xl: "0 5px 0 0 var(--slab)",
+        "2xl": "0 6px 0 0 var(--slab)",
+        card: "0 3px 0 0 var(--slab)",
+        popover: "0 5px 0 0 var(--slab)",
       },
     },
   },

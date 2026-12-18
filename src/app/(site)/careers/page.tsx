@@ -14,7 +14,7 @@ export default function CareersPage() {
   return (
     <>
       <PageHero eyebrow="Careers" title="Build the control layer for AI." lead="We are a small team working on hard infrastructure problems. Open roles are listed by team below." />
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>Teams</Eyebrow>
           <div className="divide-y divide-border border-y border-border">

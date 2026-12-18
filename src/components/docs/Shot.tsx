@@ -16,7 +16,7 @@ export function Shot({ src, alt, caption, narrow }: { src: string; alt: string; 
   }, [open]);
   return (
     <figure className={narrow ? "my-7 max-w-[300px]" : "my-7"}>
-      <button type="button" onClick={() => setOpen(true)} className="block w-full rounded-xl border border-border bg-surface overflow-hidden shadow-[0_1px_2px_rgba(7,25,30,0.06),0_8px_24px_-12px_rgba(7,25,30,0.18)] hover:border-border-strong transition-colors cursor-zoom-in" aria-label={`Enlarge: ${alt}`}>
+      <button type="button" onClick={() => setOpen(true)} className="block w-full rounded-xl border border-border bg-surface overflow-hidden shadow-md hover:border-border-strong transition-colors cursor-zoom-in" aria-label={`Enlarge: ${alt}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={url(src)} alt={alt} loading="lazy" className="w-full h-auto block" />
       </button>

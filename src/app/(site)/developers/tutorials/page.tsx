@@ -7,7 +7,7 @@ export const metadata = { title: "Tutorials | Developers | tokener", description
 
 export default function Tutorials() {
   return (
-    <section className="py-14 sm:py-20">
+    <section className="py-12 sm:py-16">
       <Container>
         <Eyebrow>Tutorials</Eyebrow>
         <H2>Learn by doing, with real commands.</H2>

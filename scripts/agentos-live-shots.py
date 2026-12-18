@@ -16,6 +16,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     c = b.new_context(viewport={"width": 1600, "height": 1000}, device_scale_factor=1.5)
     c.set_default_navigation_timeout(180000); c.set_default_timeout(30000)
+    c.add_init_script("try{localStorage.setItem('tok.tour.off','1');localStorage.setItem('tok.stories.off','1')}catch(e){}")
     pg = c.new_page()
     def save(name): pg.screenshot(path=f"{DST}{name}.png"); print("saved", name, flush=True)
     def go(path, wait=1800):

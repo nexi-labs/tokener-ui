@@ -17,7 +17,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 
 export default function QuickstartPage() {
   return (
-    <Container className="py-14 sm:py-20 max-w-[900px]">
+    <Container className="py-12 sm:py-16 max-w-[900px]">
       <Eyebrow>Quickstart</Eyebrow>
       <H2>Your first governed request in five minutes.</H2>
       <div className="mt-12 flex flex-col gap-14">

@@ -61,7 +61,7 @@ export default function DocsPage() {
   }).filter((i) => i.list.length > 0);
 
   return (
-    <Container className="py-14 sm:py-20 max-w-[1040px]">
+    <Container className="py-12 sm:py-16 max-w-[1040px]">
       <Eyebrow>Documentation</Eyebrow>
       <H2>Understand the platform, then see it applied.</H2>
       <p className="text-text-secondary mt-3 max-w-2xl leading-relaxed">Concepts first, then a guide for every product area, the patterns that recur across use cases, and worked examples for {industries.length} industries. The engineering reference for the repository lives in the docs folder next to the code.</p>

@@ -9,7 +9,7 @@ import type { Diagram } from "@/lib/product-diagrams";
 export function ProductDiagrams({ diagrams, product }: { diagrams: Diagram[]; product: string }) {
   if (diagrams.length === 0) return null;
   return (
-    <section className="pb-16 sm:pb-24" aria-labelledby="diagrams-heading">
+    <section className="pb-12 sm:pb-16" aria-labelledby="diagrams-heading">
       <Container>
         <Eyebrow>See it work</Eyebrow>
         <H2 className="text-[1.6rem] sm:text-[2rem]"><span id="diagrams-heading">{product}, one feature at a time.</span></H2>

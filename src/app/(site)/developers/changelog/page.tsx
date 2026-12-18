@@ -5,7 +5,7 @@ export const metadata = { title: "Platform scope | tokener" };
 
 export default function RoadmapPage() {
   return (
-    <Container className="py-14 sm:py-20 max-w-[860px]">
+    <Container className="py-12 sm:py-16 max-w-[860px]">
       <Eyebrow>Platform scope</Eyebrow>
       <H2>What the platform covers, area by area.</H2>
       <p className="text-text-secondary mt-4 leading-relaxed">Every area below ships as part of one platform. The list grows as capabilities are added, and nothing here needs a separate product.</p>

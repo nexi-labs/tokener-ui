@@ -4,10 +4,11 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RotateCcw } from "lucide-react";
-import { AGENT_PAGES } from "@/lib/nav";
+import { AGENT_PAGES, agentTabs } from "@/lib/nav";
 import { SampleGate } from "@/components/gateway/SampleGate";
 import { Toaster } from "@/components/mlops/ui";
 import { resetAgents } from "@/lib/agents/store";
+import { resetDurable } from "@/lib/agents/durable-store";
 import { loadSim } from "@/lib/agents/loadsim";
 import { AutoSwitchDriver } from "@/components/agents/AutoSwitchDriver";
 import { toast } from "@/lib/mlops/toast";
@@ -31,7 +32,7 @@ export default function AgentsLayout({ children }: { children: React.ReactNode }
         <AutoSwitchDriver />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Agent OS sections" className="flex flex-wrap gap-x-0.5 gap-y-1">
-            {AGENT_PAGES.map((p) => {
+            {agentTabs(active?.href).map((p) => {
               const on = active?.href === p.href;
               return (
                 <Link key={p.href} href={p.href} aria-current={on ? "page" : undefined}
@@ -41,7 +42,7 @@ export default function AgentsLayout({ children }: { children: React.ReactNode }
               );
             })}
           </nav>
-          <button onClick={() => { resetAgents(); loadSim.reset(); toast("Sample data reset to the seeded state", "info"); }} className="h-8 px-2 inline-flex items-center gap-1.5 rounded-md hover:bg-surface-muted text-text-secondary text-xs">
+          <button onClick={() => { resetAgents(); resetDurable(); loadSim.reset(); toast("Sample data reset to the seeded state", "info"); }} className="h-8 px-2 inline-flex items-center gap-1.5 rounded-md hover:bg-surface-muted text-text-secondary text-xs">
             <RotateCcw size={13} /> Reset sample data
           </button>
         </div>
@@ -60,7 +61,7 @@ function LiveAgents({ pathname, children }: { pathname: string; children: React.
     <>
       <div className="space-y-6">
         <nav aria-label="Agent OS sections" className="flex flex-wrap gap-x-0.5 gap-y-1">
-          {AGENT_PAGES.map((p) => {
+          {agentTabs(here?.href).map((p) => {
             const on = here?.href === p.href; const backed = LIVE_HREFS.includes(p.href);
             return (
               <Link key={p.href} href={p.href} aria-current={on ? "page" : undefined}

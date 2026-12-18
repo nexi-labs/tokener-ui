@@ -1,0 +1,14 @@
+[
+  { "id": "agents.run", "product": "Agent OS", "name": "Agent runs", "unit": "run", "description": "One completed run of an agent, however many steps it took." },
+  { "id": "agents.trace", "product": "Agent OS", "name": "Agent traces kept", "unit": "1,000 spans", "description": "Spans stored for Agent Traces, counted per thousand." },
+  { "id": "agents.eval", "product": "Agent OS", "name": "Evaluation cases", "unit": "case", "description": "One case of an eval suite scored against an agent." },
+  { "id": "gateway.requests", "product": "AI Gateway", "name": "Gateway requests", "unit": "1,000 requests", "description": "Requests routed through the AI Gateway, counted per thousand. Model usage is billed by the provider, not here." },
+  { "id": "rag.query", "product": "Retrieval", "name": "Retrieval queries", "unit": "1,000 queries", "description": "Queries against a knowledge base, counted per thousand." },
+  { "id": "documents.page", "product": "Documents", "name": "Document pages processed", "unit": "page", "description": "One page read by document processing." },
+  { "id": "refinery.rows", "product": "Data Refinery", "name": "Rows refined", "unit": "1,000,000 rows", "description": "Rows that pass through a batch refinery pipeline, counted per million." },
+  { "id": "refinery.stream", "product": "Data Refinery", "name": "Streaming throughput", "unit": "GB", "description": "Data that passes through a streaming pipeline." },
+  { "id": "crucible.gpu", "product": "Crucible", "name": "Training GPU time", "unit": "GPU-hour", "description": "GPU time used by a training or tuning job." },
+  { "id": "mlops.deploy", "product": "MLOps", "name": "Model deployments", "unit": "deployment-month", "description": "One model deployment kept running for a month." },
+  { "id": "mlops.gpu", "product": "MLOps", "name": "Serving GPU time", "unit": "GPU-hour", "description": "GPU time used to serve a deployed model." },
+  { "id": "observability.retention", "product": "Observability", "name": "Telemetry retention", "unit": "GB-month", "description": "Telemetry kept beyond the included retention, per gigabyte per month." }
+]

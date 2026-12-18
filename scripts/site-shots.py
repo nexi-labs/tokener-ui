@@ -35,7 +35,7 @@ def fit(pg, zoom=0):
 with sync_playwright() as p:
     b = p.chromium.launch()
     # Sample workspace, signed in as James Doe. A dev server compiles each route on first visit, so allow for it.
-    INIT = "sessionStorage.setItem('tok.demo','1');sessionStorage.setItem('tok.demo.user',JSON.stringify({name:'James Doe',email:'jdoe@example.com',role:'admin'}));"
+    INIT = "sessionStorage.setItem('tok.demo','1');localStorage.setItem('tok.tour.done:jdoe@example.com','1');localStorage.setItem('tok.stories.off','1');sessionStorage.setItem('tok.demo.user',JSON.stringify({name:'James Doe',email:'jdoe@example.com',role:'admin'}));"
     _new = b.new_context
     def _ctx(*a, **k):
         c = _new(*a, **k); c.add_init_script(INIT); c.set_default_navigation_timeout(180000); c.set_default_timeout(30000); return c

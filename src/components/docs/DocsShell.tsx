@@ -4,11 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { SectionSplash, splashFor } from "@/components/site/SectionSplash";
 import { DocsNav } from "./DocsNav";
 import { DocsSearch } from "./DocsSearch";
 
 export function DocsShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const path = usePathname() ?? "/docs";
   useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [open]);
   return (
     <div className="tok-site min-h-screen bg-surface text-text-primary">
@@ -25,7 +28,10 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       </header>
       <div className="max-w-[1560px] mx-auto lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
         <aside className="hidden lg:block sticky top-14 self-start h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-border px-4 py-6"><DocsNav /></aside>
-        <div className="min-w-0">{children}</div>
+        <div className="min-w-0 relative isolate">
+          <SectionSplash {...splashFor(path)} tall strength={0.8} />
+          {children}
+        </div>
       </div>
       {open && (
         <div className="lg:hidden fixed inset-0 z-50">

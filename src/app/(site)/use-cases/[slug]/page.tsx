@@ -40,7 +40,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
     <>
       <section className="bg-ink-800 relative overflow-hidden">
         <GridBackdrop />
-        <Container className="relative pt-10 pb-14 sm:pb-20">
+        <Container className="relative pt-10 pb-12 sm:pb-16">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[13px] text-text-tertiary">
             <Link href="/use-cases" className="hover:text-text-inverse">Use cases</Link>
             <ChevronRight size={13} />
@@ -66,7 +66,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
         </Container>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-14">
           <article className="max-w-3xl">
             <Eyebrow>The challenge</Eyebrow>
@@ -132,7 +132,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
       </section>
 
       {tpl && (
-        <section className="py-16 sm:py-20 bg-surface-subtle border-y border-border">
+        <section className="py-12 sm:py-16 bg-surface-subtle border-y border-border">
           <Container>
             <Eyebrow>The pipeline</Eyebrow>
             <H2 className="text-[1.7rem] sm:text-[2.1rem]">The same flow in the builder.</H2>
@@ -147,7 +147,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
       )}
 
       {u.console && (
-        <section className="py-16 sm:py-20">
+        <section className="py-12 sm:py-16">
           <Container>
             <Eyebrow>In the console</Eyebrow>
             <H2 className="text-[1.7rem] sm:text-[2.1rem]">Where you see it working.</H2>
@@ -158,7 +158,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ slug: 
       )}
 
       {related.length > 0 && (
-        <section className="py-16 sm:py-20 bg-surface-subtle border-t border-border">
+        <section className="py-12 sm:py-16 bg-surface-subtle border-t border-border">
           <Container>
             <div className="flex items-end justify-between gap-4 mb-8">
               <H2 className="text-[1.6rem] sm:text-[2rem]">Related use cases</H2>

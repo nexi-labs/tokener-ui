@@ -318,7 +318,7 @@ export const SCENES: Record<string, Scene> = {
     id: "agentnet", cycle: 14, alt: "A caller reaches the public edge with an app key and is let through to the support triage agent. Support edge is peered with Finance core, so triage can call the refund agent. An agent with no network tries to call the refund agent and is refused.",
     caption: "A network decides who can reach an agent. Peering is a decision, a call across a boundary without one is refused, and the reason is recorded.",
     nodes: [
-      n("caller", 90, 180, "Outside caller", L(Cloud), "web page or app"),
+      n("caller", 90, 180, "External client", L(Cloud), "web page or app"),
       n("edge", 290, 180, "Public edge", L(ShieldCheck), "key, limits, shield", true),
       n("triage", 520, 90, "Support triage", L(Bot), "Support edge"),
       n("faq", 520, 280, "FAQ assistant", L(Bot), "no network"),
@@ -464,7 +464,7 @@ export const HERO_SLIDES: { id: string; tag: string; title: string; scene: Scene
   { id: "agentmesh", tag: "Agent OS", title: "Agents in a mesh, behind a network", scene: {
     id: "h-agentmesh", cycle: 12, height: 250, alt: "A claim moves through intake, documents and review agents. A person approves before the payout agent runs. A call from outside the network is refused.",
     caption: "", nodes: [
-      n("in", 90, 75, "Claims intake", L(Workflow)), n("out", 90, 165, "Outside caller", L(Cloud)), n("net", 300, 120, "Agent network", L(ShieldCheck)),
+      n("in", 90, 75, "Claims intake", L(Workflow)), n("out", 90, 165, "External client", L(Cloud)), n("net", 300, 120, "Agent network", L(ShieldCheck)),
       M("core", 500, 120, "Agent Mesh"),
       n("doc", 910, 50, "Documents", L(ScanSearch)), n("rev", 910, 120, "Review", L(FileCheck)), n("per", 910, 190, "A person", L(UserCheck)),
     ],

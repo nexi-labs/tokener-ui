@@ -4,6 +4,7 @@ import { Container, PageHero, Eyebrow, H2, Screenshot, CtaBand, LinkButton, Text
 import { MLOPS_STATUS, MLOPS_TOPICS, topicBySlug } from "@/lib/mlops-site";
 import { tutorialBySlug } from "@/lib/mlops/tutorials";
 import { FlowScene } from "@/components/site/FlowScene";
+import { DataToModelScene } from "@/components/site/hw/StackScene";
 import { SCENES, SCENE_COPY } from "@/lib/scenes";
 import { ProductDiagrams } from "@/components/site/ProductDiagrams";
 import { diagramsFor } from "@/lib/product-diagrams";
@@ -43,7 +44,7 @@ export default async function Topic({ params }: { params: Promise<{ topic: strin
         </Container>
       </div>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-16">
         <Container>
           <Eyebrow>What you get</Eyebrow>
           <div className="grid md:grid-cols-3 gap-8 mt-2">
@@ -58,12 +59,23 @@ export default async function Topic({ params }: { params: Promise<{ topic: strin
       </section>
 
       {scene && copy && (
-        <section className="pb-16 sm:pb-24">
+        <section className="pb-12 sm:pb-16">
           <Container>
             <Eyebrow>How it works</Eyebrow>
             <H2 className="text-[1.6rem] sm:text-[2rem]">{copy.title}</H2>
             <p className="text-text-secondary mt-3 max-w-2xl leading-relaxed">{copy.lead}</p>
             <div className="mt-8"><FlowScene id={scene.id} /></div>
+          </Container>
+        </section>
+      )}
+
+      {t.slug === "refinery" && (
+        <section className="pb-12 sm:pb-16">
+          <Container>
+            <Eyebrow>From data to model</Eyebrow>
+            <H2 className="text-[1.6rem] sm:text-[2rem]">Connect it, clean it, shape it, then train on it.</H2>
+            <p className="text-text-secondary mt-3 max-w-2xl leading-relaxed">A recipe turns raw sources into a versioned dataset of clean rows, features and vectors. Expose it to Crucible and every training run pins the exact version it learned from.</p>
+            <div className="mt-8"><DataToModelScene /></div>
           </Container>
         </section>
       )}
@@ -94,7 +106,7 @@ export default async function Topic({ params }: { params: Promise<{ topic: strin
         </section>
       )}
 
-      <section className="py-16 sm:py-20">
+      <section className="py-12 sm:py-16">
         <Container>
           <h2 className="text-xl font-semibold text-text-primary mb-6">More from MLOps</h2>
           <div className="grid md:grid-cols-3 gap-5">
